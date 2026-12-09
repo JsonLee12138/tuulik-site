@@ -149,7 +149,7 @@ export default function HeroSandbox({ copy }: HeroSandboxProps) {
           <div className="border-b border-hairline px-4 py-3 space-y-1.5">
             <div className="flex items-center justify-between gap-2">
               <span
-                className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11px] font-medium ${tierMeta.pillClass}`}
+                className={`inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 rounded-full px-2.5 py-0.5 text-[11px] font-medium ${tierMeta.pillClass}`}
               >
                 <span
                   className={`h-1.5 w-1.5 rounded-full ${tierMeta.dotClass}`}
