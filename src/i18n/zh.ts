@@ -50,7 +50,7 @@ export const zh: SiteCopy = {
     headlineLine1: "只在真正重要时",
     headlineLine2: "清脆响起的风铃邮箱。",
     subcopy:
-      "Tuulik（风铃）是一款安静、本地优先的智能邮件客户端。纯 Rust 后台守护进程在本地同步你的邮箱，将重复杂讯蒸馏为零成本本地规则，凭据始终加密保存在本机——当前提供桌面端，移动端正在规划中。",
+      "Tuulik（风铃）是一款安静、本地优先的开源桌面智能邮件客户端，支持直连 Gmail 与各大国内外 IMAP 邮箱。纯 Rust 后台守护进程在本地同步邮件并加密保存 OAuth 凭据，将重复杂讯蒸馏为零成本本地规则——当前提供桌面端，移动端正在规划中。",
     primaryCta: "下载桌面端",
     secondaryCta: "查看 GitHub",
     privacyCta: "隐私权政策",
@@ -384,7 +384,7 @@ export const zh: SiteCopy = {
         id: "overview",
         heading: "1. 概述与本地优先架构",
         paragraphs: [
-          "Tuulik（风铃）是由 JsonLee12138 开发的开源、隐私优先跨平台邮件客户端。Tuulik 直接在你的桌面设备本地运行（当前支持 macOS、Windows 与 Linux；移动端将在后续发布），并通过加密 TLS 连接直连你选择的邮箱服务商。",
+          "Tuulik（官方网站：https://tuulik.jsonlee12138.com/）是由 JsonLee12138 开发的开源、隐私优先跨平台邮件客户端。Tuulik 直接在你的桌面设备本地运行（当前支持 macOS、Windows 与 Linux；移动端将在后续发布），并通过加密 TLS 连接直连你选择的邮箱服务商。",
           "Tuulik 不运营任何云端邮箱代理服务器、统计分析服务、广告网络或存储你邮件与授权令牌的远程数据库。",
         ],
       },

@@ -52,7 +52,7 @@ export const en: SiteCopy = {
     headlineLine1: "Email that rings",
     headlineLine2: "only when it matters.",
     subcopy:
-      "Tuulik is a quiet, privacy-first email client. A headless Rust daemon syncs your mailboxes locally, distills noisy senders into zero-token rules, and keeps credentials encrypted on your machine — available now on Desktop, with Mobile coming next.",
+      "Tuulik is an open-source, privacy-first desktop email client for Gmail and IMAP mailboxes. A headless Rust daemon syncs your folders locally, triages notifications into calm tiers, and keeps OAuth credentials encrypted on your machine — available now on Desktop, with Mobile coming next.",
     primaryCta: "Download for Desktop",
     secondaryCta: "View on GitHub",
     privacyCta: "Privacy Policy",
@@ -405,7 +405,7 @@ export const en: SiteCopy = {
         id: "overview",
         heading: "1. Overview & Local-First Architecture",
         paragraphs: [
-          "Tuulik is an open-source, privacy-first email client developed by JsonLee12138. Tuulik runs locally on your desktop device (currently macOS, Windows, and Linux; mobile apps are planned for future release) and communicates directly with your chosen email providers over encrypted TLS connections.",
+          "Tuulik (official website: https://tuulik.jsonlee12138.com/) is an open-source, privacy-first desktop email client developed by JsonLee12138. Tuulik runs locally on your desktop device (currently macOS, Windows, and Linux; mobile apps are planned for future release) and communicates directly with your chosen email providers over encrypted TLS connections.",
           "Tuulik does not operate a cloud email proxy, analytics service, advertising network, or remote database containing your mailbox content or authentication tokens.",
         ],
       },
@@ -416,7 +416,7 @@ export const en: SiteCopy = {
           "When you choose to sign in with a Gmail or Google Workspace account via OAuth 2.0, Tuulik requests only the permissions strictly required to function as your desktop email client:",
         ],
         bullets: [
-          "`openid` and `https://www.googleapis.com/auth/userinfo.email`: to identify your Google email address and display your account inside Tuulik.",
+          "`openid` and `email` (`https://www.googleapis.com/auth/userinfo.email`): to identify your Google email address and display your connected account inside Tuulik.",
           "`https://mail.google.com/`: standard IMAP and SMTP XOAUTH2 access required for a native desktop email client to synchronize folders, read and search messages, manage labels/flags, and send emails on your behalf.",
         ],
       },
