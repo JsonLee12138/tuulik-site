@@ -8,6 +8,13 @@ interface Props {
   locale: Locale;
 }
 
+function formatInlineCode(text: string): string {
+  return text.replace(
+    /`([^`]+)`/g,
+    '<code class="rounded-[2px] border border-hairline bg-inset px-1 py-0.5 font-mono text-[12px] text-ink">$1</code>',
+  );
+}
+
 const { locale } = Astro.props;
 const copy = getCopy(locale);
 const page = copy.privacyPage;
@@ -60,14 +67,14 @@ const page = copy.privacyPage;
             <section id={section.id} class="slab p-5 sm:p-6 space-y-3 scroll-mt-20">
               <h2 class="text-[18px] sm:text-[20px] font-bold text-ink m-0">{section.heading}</h2>
               {section.paragraphs.map((p) => (
-                <p class="text-[14px] leading-relaxed text-ink-secondary m-0">{p}</p>
+                <p class="text-[14px] leading-relaxed text-ink-secondary m-0" set:html={formatInlineCode(p)} />
               ))}
               {section.bullets && (
                 <ul class="m-0 list-none p-0 space-y-2 text-[13.5px] text-ink-secondary">
                   {section.bullets.map((b) => (
                     <li class="flex items-start gap-2.5">
                       <span class="mt-2 h-1.5 w-1.5 shrink-0 bg-chime" aria-hidden="true" />
-                      <span>{b}</span>
+                      <span set:html={formatInlineCode(b)} />
                     </li>
                   ))}
                 </ul>
