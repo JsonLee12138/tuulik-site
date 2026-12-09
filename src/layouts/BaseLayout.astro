@@ -1,0 +1,246 @@
+---
+import "../styles/global.css";
+import releasesData from "../data/releases.json";
+import { LOCALES, getCopy, localePath, type Locale } from "../i18n";
+import { pickLatestTag } from "../lib/releases-client";
+
+interface Props {
+  locale: Locale;
+  title: string;
+  description: string;
+  subpath?: string;
+}
+
+const { locale, title, description, subpath = "" } = Astro.props;
+const copy = getCopy(locale);
+const siteOrigin = (Astro.site?.toString() || "https://tuulik.jsonlee12138.com").replace(/\/$/, "");
+const canonicalUrl = `${siteOrigin}${localePath(locale, subpath)}`;
+const ogImageUrl = `${siteOrigin}/logo-256.png`;
+const latestVersion = pickLatestTag(releasesData, "v0.1.0-beta.4").replace(/^v/, "");
+
+const OG_LOCALE_MAP: Record<Locale, string> = {
+  en: "en_US",
+  zh: "zh_CN",
+};
+
+const websiteJsonLd = {
+  "@type": "WebSite",
+  "@id": `${siteOrigin}/#website`,
+  name: "Tuulik",
+  alternateName: ["tuulik", "Tuulik Mail", "风铃"],
+  url: siteOrigin,
+  inLanguage: copy.htmlLang,
+};
+
+const softwareJsonLd = {
+  "@type": "SoftwareApplication",
+  "@id": `${siteOrigin}/#software`,
+  name: "Tuulik",
+  alternateName: copy.meta.alternateNames,
+  applicationCategory: "CommunicationApplication",
+  applicationSubCategory: copy.meta.applicationSubCategory,
+  operatingSystem: "macOS, Windows, Linux",
+  softwareVersion: latestVersion,
+  inLanguage: copy.htmlLang,
+  description,
+  url: siteOrigin,
+  downloadUrl: `${siteOrigin}${localePath(locale, "download")}`,
+  releaseNotes: `${siteOrigin}${localePath(locale, "changelog")}`,
+  image: ogImageUrl,
+  featureList: copy.meta.featureList,
+  license: "https://www.gnu.org/licenses/gpl-3.0.html",
+  codeRepository: "https://github.com/JsonLee12138/Tuulik",
+  sameAs: ["https://github.com/JsonLee12138/Tuulik"],
+  author: {
+    "@type": "Person",
+    name: "JsonLee12138",
+    url: "https://github.com/JsonLee12138",
+  },
+  offers: {
+    "@type": "Offer",
+    price: "0",
+    priceCurrency: "USD",
+  },
+};
+
+const jsonLdGraph = {
+  "@context": "https://schema.org",
+  "@graph": [websiteJsonLd, softwareJsonLd],
+};
+---
+
+<!doctype html>
+<html lang={copy.htmlLang} data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="keywords" content={copy.meta.keywords} />
+    <meta name="robots" content="index, follow" />
+    <link rel="canonical" href={canonicalUrl} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" href="/favicon.ico" />
+    <link rel="apple-touch-icon" href="/logo-256.png" />
+    <meta name="theme-color" content="#f8f8f7" />
+
+    {
+      LOCALES.map((loc) => (
+        <link rel="alternate" hreflang={loc} href={`${siteOrigin}${localePath(loc, subpath)}`} />
+      ))
+    }
+    <link rel="alternate" hreflang="x-default" href={`${siteOrigin}${localePath("en", subpath)}`} />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Tuulik" />
+    <meta property="og:locale" content={OG_LOCALE_MAP[locale]} />
+    {
+      LOCALES.filter((loc) => loc !== locale).map((loc) => (
+        <meta property="og:locale:alternate" content={OG_LOCALE_MAP[loc]} />
+      ))
+    }
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:image" content={ogImageUrl} />
+    <meta property="og:image:alt" content={copy.meta.ogImageAlt} />
+
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImageUrl} />
+    <meta name="twitter:image:alt" content={copy.meta.ogImageAlt} />
+
+    <script type="application/ld+json" set:html={JSON.stringify(jsonLdGraph)} />
+
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+    <link rel="preconnect" href="https://fontsapi.zeoseven.com" crossorigin />
+
+    <script is:inline>
+      (function () {
+        try {
+          const saved = localStorage.getItem('tuulik-theme');
+          const theme = saved === 'dark' || saved === 'light' ? saved : 'light';
+          document.documentElement.dataset.theme = theme;
+          const meta = document.querySelector('meta[name="theme-color"]');
+          if (meta) {
+            meta.setAttribute('content', theme === 'dark' ? '#090a0c' : '#f8f8f7');
+          }
+        } catch {}
+      })();
+    </script>
+
+    {
+      locale === 'en' && (
+        <script is:inline define:vars={{ supportedLocales: LOCALES }}>
+          (function () {
+            try {
+              if (navigator.webdriver) return;
+              if (
+                /bot|crawl|spider|slurp|bingpreview|mediapartners|lighthouse|headlesschrome/i.test(
+                  navigator.userAgent || '',
+                )
+              )
+                return;
+              var saved = localStorage.getItem('tuulik-locale');
+              if (saved === 'en') return;
+
+              var target = null;
+              if (saved && supportedLocales.indexOf(saved) !== -1) {
+                target = saved;
+              } else {
+                var langs =
+                  Array.isArray(navigator.languages) && navigator.languages.length
+                    ? navigator.languages
+                    : navigator.language
+                      ? [navigator.language]
+                      : [];
+                for (var i = 0; i < langs.length; i++) {
+                  var primary = String(langs[i] || '')
+                    .toLowerCase()
+                    .split(/[-_]/)[0];
+                  if (supportedLocales.indexOf(primary) !== -1) {
+                    target = primary;
+                    break;
+                  }
+                }
+              }
+
+              if (target && target !== 'en') {
+                var clean = window.location.pathname
+                  .replace(/\/index\.html$/, '')
+                  .replace(/^\/+/, '')
+                  .replace(/\/+$/, '');
+                var nextPath = clean ? '/' + target + '/' + clean + '/' : '/' + target + '/';
+                window.location.replace(
+                  nextPath + window.location.search + window.location.hash,
+                );
+              }
+            } catch {}
+          })();
+        </script>
+      )
+    }
+  </head>
+  <body class="bg-canvas text-ink font-sans antialiased">
+    <div id="scroll-progress-bar" aria-hidden="true"></div>
+    <slot />
+
+    <script>
+      import Lenis from 'lenis';
+
+      const progressBar = document.getElementById('scroll-progress-bar');
+      const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      const updateProgress = (progress: number) => {
+        if (!progressBar) return;
+        const clamped = Math.max(0, Math.min(1, progress));
+        progressBar.style.transform = `scaleX(${clamped})`;
+      };
+
+      if (!prefersReduced) {
+        const lenis = new Lenis({
+          autoRaf: true,
+          lerp: 0.1,
+          anchors: { offset: -64 },
+          allowNestedScroll: true,
+          respectReducedMotion: true,
+        });
+
+        window.__lenis = lenis;
+        lenis.on('scroll', (inst) => {
+          updateProgress(inst.progress);
+        });
+      } else {
+        window.addEventListener(
+          'scroll',
+          () => {
+            const max = document.documentElement.scrollHeight - window.innerHeight;
+            updateProgress(max > 0 ? window.scrollY / max : 0);
+          },
+          { passive: true },
+        );
+      }
+
+      const revealEls = document.querySelectorAll<HTMLElement>('[data-reveal]');
+      if (prefersReduced || !('IntersectionObserver' in window)) {
+        revealEls.forEach((el) => {
+          el.dataset.reveal = 'visible';
+        });
+      } else {
+        const observer = new IntersectionObserver(
+          (entries) => {
+            for (const entry of entries) {
+              if (entry.isIntersecting) {
+                (entry.target as HTMLElement).dataset.reveal = 'visible';
+                observer.unobserve(entry.target);
+              }
+            }
+          },
+          { threshold: 0.08, rootMargin: '0px 0px -32px 0px' },
+        );
+        revealEls.forEach((el) => observer.observe(el));
+      }
+    </script>
+  </body>
+</html>

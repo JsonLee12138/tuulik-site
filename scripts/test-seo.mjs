@@ -1,0 +1,63 @@
+import assert from "node:assert/strict";
+import { existsSync, readFileSync } from "node:fs";
+import test from "node:test";
+import { en } from "../src/i18n/en.ts";
+import { zh } from "../src/i18n/zh.ts";
+
+const LOCALES = { en, zh };
+
+function readRepoFile(relativePath) {
+  return readFileSync(new URL(`../${relativePath}`, import.meta.url), "utf8");
+}
+
+function assertNonEmptyString(value, label) {
+  assert.equal(typeof value, "string", `${label} must be a string`);
+  assert.ok(value.trim().length > 0, `${label} must be non-empty`);
+}
+
+test("2-locale SEO and Privacy Policy metadata fields are non-empty", () => {
+  for (const [locale, copy] of Object.entries(LOCALES)) {
+    assertNonEmptyString(copy.meta.homeTitle, `${locale}.meta.homeTitle`);
+    assertNonEmptyString(copy.meta.privacyTitle, `${locale}.meta.privacyTitle`);
+    assertNonEmptyString(copy.meta.termsTitle, `${locale}.meta.termsTitle`);
+    assertNonEmptyString(copy.meta.downloadTitle, `${locale}.meta.downloadTitle`);
+    assertNonEmptyString(copy.meta.changelogTitle, `${locale}.meta.changelogTitle`);
+    assert.ok(copy.privacyPage.sections.length >= 6, `${locale} privacy sections >= 6`);
+  }
+});
+
+test("Built dist/ outputs include llms.txt, sitemap with privacy/terms, and Google Limited Use disclosure", () => {
+  const builtDir = existsSync(new URL("../dist/client/index.html", import.meta.url))
+    ? "dist/client"
+    : null;
+  if (!builtDir) return;
+
+  const llms = readRepoFile(`${builtDir}/llms.txt`);
+  assert.ok(llms.startsWith("# Tuulik"), "llms.txt must start with # Tuulik");
+
+  const sitemap = readRepoFile(`${builtDir}/sitemap.xml`);
+  assert.ok(
+    sitemap.includes("https://tuulik.jsonlee12138.com/privacy/"),
+    "sitemap must include /privacy/",
+  );
+  assert.ok(
+    sitemap.includes("https://tuulik.jsonlee12138.com/terms/"),
+    "sitemap must include /terms/",
+  );
+  assert.ok(sitemap.includes("https://tuulik.jsonlee12138.com/zh/"), "sitemap must include /zh/");
+
+  const enPrivacy = readRepoFile(`${builtDir}/privacy/index.html`);
+  assert.ok(
+    enPrivacy.includes("Google API Services User Data Policy") && enPrivacy.includes("Limited Use"),
+    "privacy/index.html must include Google API Services User Data Policy Limited Use disclosure",
+  );
+  assert.ok(
+    enPrivacy.includes("https://mail.google.com/"),
+    "privacy/index.html must disclose mail.google.com scope",
+  );
+
+  const enHome = readRepoFile(`${builtDir}/index.html`);
+  assert.ok(enHome.includes('"@type":"SoftwareApplication"'), "index.html must emit JSON-LD");
+  assert.ok(enHome.includes('href="/privacy/"'), "index.html must link to /privacy/");
+  assert.ok(enHome.includes("/logo-128.png"), "index.html must render Tuulik logo");
+});

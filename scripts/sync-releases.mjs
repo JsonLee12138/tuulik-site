@@ -1,0 +1,51 @@
+import fs from "node:fs";
+import path from "node:path";
+import {
+  DEFAULT_REPO,
+  DEFAULT_SITE_ORIGIN,
+  fetchGitHubReleasesPayload,
+} from "../src/lib/releases-core.ts";
+
+const OUT_PATH = path.resolve(process.cwd(), "src/data/releases.json");
+
+function readFallbackStars() {
+  if (!fs.existsSync(OUT_PATH)) return 0;
+  try {
+    const existing = JSON.parse(fs.readFileSync(OUT_PATH, "utf8"));
+    return typeof existing?.stars === "number" ? existing.stars : 0;
+  } catch {
+    return 0;
+  }
+}
+
+async function main() {
+  try {
+    const payload = await fetchGitHubReleasesPayload({
+      repo: DEFAULT_REPO,
+      siteOrigin: DEFAULT_SITE_ORIGIN,
+      token: process.env.GITHUB_TOKEN,
+      fallbackStars: readFallbackStars(),
+      userAgent: "tuulik-site-sync/1.0",
+    });
+
+    fs.mkdirSync(path.dirname(OUT_PATH), { recursive: true });
+    fs.writeFileSync(OUT_PATH, `${JSON.stringify(payload, null, 2)}\n`, "utf8");
+    console.log(
+      `[sync-releases] Updated ${OUT_PATH} (stable: ${payload.stable?.tag ?? "none"}, beta: ${payload.beta?.tag ?? "none"}, changelog entries: ${payload.changelog.length})`,
+    );
+  } catch (error) {
+    if (fs.existsSync(OUT_PATH)) {
+      const message = error instanceof Error ? error.message : String(error);
+      console.warn(
+        `[sync-releases] Network sync skipped (${message}); preserving existing ${OUT_PATH}`,
+      );
+      return;
+    }
+    throw error;
+  }
+}
+
+main().catch((err) => {
+  console.error("[sync-releases] Fatal error:", err);
+  process.exit(1);
+});

@@ -1,0 +1,343 @@
+---
+import releasesData from '../data/releases.json';
+import { getCopy, localePath, type Locale } from '../i18n';
+import { pickLatestTag } from '../lib/releases-client';
+import HeroSandbox from './HeroSandbox';
+import McpShowcase from './McpShowcase';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Header from './Header.astro';
+import Footer from './Footer.astro';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const copy = getCopy(locale);
+const latestTag = pickLatestTag(releasesData, 'v0.1.0-beta.4');
+const downloadHref = localePath(locale, 'download');
+const changelogHref = localePath(locale, 'changelog');
+const privacyHref = localePath(locale, 'privacy');
+---
+
+<BaseLayout
+  locale={locale}
+  title={copy.meta.homeTitle}
+  description={copy.meta.homeDescription}
+  subpath=""
+>
+  <Header locale={locale} subpath="" />
+
+  <main>
+    <!-- HERO SECTION -->
+    <section class="drafting-grid border-b border-hairline">
+      <div class="mx-auto max-w-[1200px] px-4 pt-12 pb-16 sm:px-6 sm:pt-16 sm:pb-20">
+        <div class="max-w-[840px] space-y-6">
+          <div class="inline-flex flex-wrap items-center gap-2 rounded-[2px] border border-hairline bg-surface px-2.5 py-1 font-mono text-[11.5px] text-ink-secondary">
+            <span class="font-semibold text-chime" data-latest-tag>{latestTag}</span>
+            <span class="text-ink-muted">·</span>
+            <span>{copy.hero.eyebrowPrefix}</span>
+            <span class="text-ink-muted">·</span>
+            <span>{copy.hero.eyebrowTech}</span>
+          </div>
+
+          <h1 class="text-[38px] sm:text-[52px] lg:text-[60px] font-bold tracking-[-0.03em] leading-[1.08] text-ink m-0">
+            <span class="block">{copy.hero.headlineLine1}</span>
+            <span class="block">{copy.hero.headlineLine2}</span>
+          </h1>
+
+          <p class="max-w-[680px] text-[15.5px] sm:text-[17.5px] leading-[1.65] text-ink-secondary m-0">
+            {copy.hero.subcopy}
+          </p>
+
+          <div class="flex flex-wrap items-center gap-3 pt-1">
+            <a href={downloadHref} class="btn-primary px-5 py-2.5 text-[14px] no-underline">
+              {copy.hero.primaryCta}
+            </a>
+            <a
+              href="https://github.com/JsonLee12138/Tuulik"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn-secondary px-4 py-2.5 text-[14px] no-underline"
+            >
+              <span>{copy.hero.secondaryCta}</span>
+              <span aria-hidden="true">↗</span>
+            </a>
+            <a
+              href={privacyHref}
+              class="inline-flex items-center gap-1.5 px-3 py-2 text-[13px] font-medium text-ink-secondary no-underline hover:text-chime transition-colors"
+            >
+              <span>{copy.hero.privacyCta}</span>
+            </a>
+          </div>
+          <p class="font-mono text-[11.5px] text-ink-muted m-0">{copy.hero.platformNote}</p>
+        </div>
+
+        <div class="mt-10">
+          <HeroSandbox client:load copy={copy.sandbox} />
+        </div>
+      </div>
+    </section>
+
+    <!-- CORE ARCHITECTURE -->
+    <section id="capabilities" class="border-b border-hairline bg-canvas">
+      <div class="mx-auto max-w-[1200px] px-4 py-16 sm:px-6 sm:py-24 space-y-12">
+        <div class="max-w-[740px] space-y-3" data-reveal>
+          <span class="badge-mono text-chime">{copy.capabilities.sectionEyebrow}</span>
+          <h2 class="text-[28px] sm:text-[38px] font-bold tracking-[-0.025em] leading-[1.15] text-ink m-0">
+            {copy.capabilities.sectionTitle}
+          </h2>
+          <p class="text-[15px] sm:text-[16px] leading-relaxed text-ink-secondary m-0">
+            {copy.capabilities.sectionSubtitle}
+          </p>
+        </div>
+
+        <!-- 01: Headless Daemon + 02: Hybrid AI -->
+        <div class="grid gap-6 lg:grid-cols-2">
+          <article class="slab p-6 sm:p-7 flex flex-col justify-between gap-6" data-reveal>
+            <div class="space-y-3 min-w-0">
+              <span class="font-mono text-[11.5px] font-semibold text-chime uppercase tracking-wider">
+                {copy.capabilities.daemon.eyebrow}
+              </span>
+              <h3 class="text-[20px] sm:text-[23px] font-bold tracking-[-0.02em] text-ink m-0">
+                {copy.capabilities.daemon.title}
+              </h3>
+              <p class="text-[14px] leading-relaxed text-ink-secondary m-0">
+                {copy.capabilities.daemon.description}
+              </p>
+              <ul class="m-0 list-none p-0 pt-1 space-y-1.5 text-[13px] text-ink-secondary">
+                {
+                  copy.capabilities.daemon.bullets.map((b) => (
+                    <li class="flex items-start gap-2">
+                      <span class="mt-1.5 h-1.5 w-1.5 shrink-0 bg-chime" aria-hidden="true" />
+                      <span>{b}</span>
+                    </li>
+                  ))
+                }
+              </ul>
+            </div>
+
+            <div class="border border-hairline bg-inset/60 rounded-[2px] divide-y divide-hairline">
+              {
+                copy.capabilities.daemon.specs.map((spec) => (
+                  <div class="flex items-center justify-between gap-3 px-3.5 py-2.5 text-[12.5px]">
+                    <span class="font-mono text-ink-muted">{spec.label}</span>
+                    <span class="font-mono font-medium text-ink text-right">{spec.value}</span>
+                  </div>
+                ))
+              }
+            </div>
+          </article>
+
+          <article class="slab p-6 sm:p-7 flex flex-col justify-between gap-6" data-reveal>
+            <div class="space-y-3 min-w-0">
+              <span class="font-mono text-[11.5px] font-semibold text-chime uppercase tracking-wider">
+                {copy.capabilities.aiPipeline.eyebrow}
+              </span>
+              <h3 class="text-[20px] sm:text-[23px] font-bold tracking-[-0.02em] text-ink m-0">
+                {copy.capabilities.aiPipeline.title}
+              </h3>
+              <p class="text-[14px] leading-relaxed text-ink-secondary m-0">
+                {copy.capabilities.aiPipeline.description}
+              </p>
+              <ul class="m-0 list-none p-0 pt-1 space-y-1.5 text-[13px] text-ink-secondary">
+                {
+                  copy.capabilities.aiPipeline.bullets.map((b) => (
+                    <li class="flex items-start gap-2">
+                      <span class="mt-1.5 h-1.5 w-1.5 shrink-0 bg-chime" aria-hidden="true" />
+                      <span>{b}</span>
+                    </li>
+                  ))
+                }
+              </ul>
+            </div>
+
+            <div class="border border-hairline bg-inset/60 rounded-[2px] divide-y divide-hairline">
+              {
+                copy.capabilities.aiPipeline.stages.map((stage) => (
+                  <div class="flex items-center justify-between gap-3 px-3.5 py-2.5 text-[12.5px]">
+                    <div class="flex items-center gap-2.5 min-w-0">
+                      <span class="font-mono text-[11px] font-bold text-chime bg-chime-soft px-1.5 py-0.5 rounded-[1px]">
+                        {stage.code}
+                      </span>
+                      <div class="min-w-0">
+                        <span class="font-semibold text-ink">{stage.name}</span>
+                        <span class="text-ink-secondary text-[12px] ml-2 hidden sm:inline">{stage.detail}</span>
+                      </div>
+                    </div>
+                    <span class="font-mono text-[11px] text-ink-muted shrink-0">{stage.cost}</span>
+                  </div>
+                ))
+              }
+            </div>
+          </article>
+        </div>
+
+        <!-- 03: Providers -->
+        <article class="slab p-6 sm:p-8" data-reveal>
+          <div class="grid gap-6 lg:grid-cols-[1fr_1.15fr] lg:items-start">
+            <div class="space-y-3 min-w-0">
+              <span class="font-mono text-[11.5px] font-semibold text-chime uppercase tracking-wider">
+                {copy.capabilities.providers.eyebrow}
+              </span>
+              <h3 class="text-[22px] sm:text-[26px] font-bold tracking-[-0.02em] text-ink m-0">
+                {copy.capabilities.providers.title}
+              </h3>
+              <p class="text-[14.5px] leading-relaxed text-ink-secondary m-0">
+                {copy.capabilities.providers.description}
+              </p>
+              <ul class="m-0 list-none p-0 pt-1 space-y-1.5 text-[13px] text-ink-secondary">
+                {
+                  copy.capabilities.providers.bullets.map((b) => (
+                    <li class="flex items-start gap-2">
+                      <span class="mt-1.5 h-1.5 w-1.5 shrink-0 bg-chime" aria-hidden="true" />
+                      <span>{b}</span>
+                    </li>
+                  ))
+                }
+              </ul>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              {
+                copy.capabilities.providers.list.map((provider) => (
+                  <div class="rounded-[2px] border border-hairline bg-canvas/60 p-3 space-y-1">
+                    <div class="flex items-center justify-between gap-2">
+                      <span class="text-[13px] font-semibold text-ink">{provider.name}</span>
+                      <span class="rounded-[1px] bg-inset px-1.5 py-0.5 font-mono text-[10px] text-ink-secondary">
+                        {provider.note}
+                      </span>
+                    </div>
+                    <div class="font-mono text-[11.5px] text-chime">{provider.auth}</div>
+                  </div>
+                ))
+              }
+            </div>
+          </div>
+        </article>
+
+        <!-- 04: Desktop Now / Mobile Roadmap -->
+        <article class="slab p-6 sm:p-8 space-y-6" data-reveal>
+          <div class="max-w-[740px] space-y-2">
+            <span class="font-mono text-[11.5px] font-semibold text-chime uppercase tracking-wider">
+              {copy.capabilities.platforms.eyebrow}
+            </span>
+            <h3 class="text-[22px] sm:text-[26px] font-bold tracking-[-0.02em] text-ink m-0">
+              {copy.capabilities.platforms.title}
+            </h3>
+            <p class="text-[14.5px] leading-relaxed text-ink-secondary m-0">
+              {copy.capabilities.platforms.description}
+            </p>
+          </div>
+
+          <div class="grid gap-4 md:grid-cols-2">
+            <div class="rounded-[2px] border border-strong bg-canvas/50 p-5 space-y-3">
+              <div class="flex items-center justify-between gap-2">
+                <h4 class="text-[16px] font-bold text-ink m-0">{copy.capabilities.platforms.desktop.title}</h4>
+                <span class="rounded-[2px] bg-chime-soft px-2 py-0.5 font-mono text-[10.5px] font-semibold text-chime">
+                  {copy.capabilities.platforms.desktop.badge}
+                </span>
+              </div>
+              <p class="text-[13.5px] leading-relaxed text-ink-secondary m-0">
+                {copy.capabilities.platforms.desktop.summary}
+              </p>
+              <ul class="m-0 list-none p-0 space-y-1.5 text-[12.5px] font-mono text-ink">
+                {
+                  copy.capabilities.platforms.desktop.targets.map((target) => (
+                    <li class="flex items-start gap-2">
+                      <span class="mt-1.5 h-1.5 w-1.5 shrink-0 bg-chime" aria-hidden="true" />
+                      <span>{target}</span>
+                    </li>
+                  ))
+                }
+              </ul>
+            </div>
+
+            <div class="rounded-[2px] border border-hairline bg-canvas/40 p-5 space-y-3">
+              <div class="flex items-center justify-between gap-2">
+                <h4 class="text-[16px] font-bold text-ink m-0">{copy.capabilities.platforms.mobile.title}</h4>
+                <span class="badge-mono">{copy.capabilities.platforms.mobile.badge}</span>
+              </div>
+              <p class="text-[13.5px] leading-relaxed text-ink-secondary m-0">
+                {copy.capabilities.platforms.mobile.summary}
+              </p>
+              <ul class="m-0 list-none p-0 space-y-1.5 text-[12.5px] font-mono text-ink-secondary">
+                {
+                  copy.capabilities.platforms.mobile.targets.map((target) => (
+                    <li class="flex items-start gap-2">
+                      <span class="mt-1.5 h-1.5 w-1.5 shrink-0 bg-strong" aria-hidden="true" />
+                      <span>{target}</span>
+                    </li>
+                  ))
+                }
+              </ul>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- PRIVACY & SECURITY -->
+    <section id="safety" class="border-b border-hairline bg-surface">
+      <div class="mx-auto max-w-[1200px] px-4 py-16 sm:px-6 sm:py-24 space-y-10">
+        <div class="max-w-[740px] space-y-3" data-reveal>
+          <span class="badge-mono text-chime">{copy.safety.eyebrow}</span>
+          <h2 class="text-[28px] sm:text-[36px] font-bold tracking-[-0.025em] leading-[1.15] text-ink m-0">
+            {copy.safety.title}
+          </h2>
+          <p class="text-[15px] text-ink-secondary m-0">{copy.safety.subtitle}</p>
+          <div class="pt-1">
+            <a href={privacyHref} class="text-[13.5px] font-medium text-chime no-underline hover:underline">
+              {copy.safety.privacyLinkLabel}
+            </a>
+          </div>
+        </div>
+
+        <div class="grid gap-px bg-hairline border border-hairline md:grid-cols-3" data-reveal>
+          {
+            copy.safety.items.map((item) => (
+              <div class="bg-surface p-6 space-y-2">
+                <div class="font-mono text-[11px] font-semibold text-chime tracking-wider">{item.code}</div>
+                <h3 class="text-[16px] font-semibold text-ink m-0">{item.title}</h3>
+                <p class="text-[13.5px] leading-relaxed text-ink-secondary m-0">{item.detail}</p>
+              </div>
+            ))
+          }
+        </div>
+
+        <div data-reveal>
+          <McpShowcase client:visible copy={copy.safety.mcp} />
+        </div>
+      </div>
+    </section>
+
+    <!-- FINAL INSTALL BAND -->
+    <section id="install" class="drafting-grid bg-canvas">
+      <div class="mx-auto max-w-[1200px] px-4 py-16 sm:px-6 sm:py-20 space-y-6" data-reveal>
+        <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+          <div class="max-w-[660px] space-y-2.5">
+            <span class="badge-mono text-chime">{copy.installBand.eyebrow}</span>
+            <h2 class="text-[26px] sm:text-[34px] font-bold tracking-[-0.025em] leading-[1.15] text-ink m-0">
+              {copy.installBand.title}
+            </h2>
+            <p class="text-[15px] text-ink-secondary m-0">{copy.installBand.subtitle}</p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-3">
+            <a href={downloadHref} class="btn-primary px-5 py-2.5 text-[13.5px] no-underline">
+              {copy.installBand.downloadPageBtn}
+            </a>
+            <a href={changelogHref} class="btn-secondary px-4 py-2.5 text-[13.5px] no-underline">
+              {copy.installBand.changelogBtn}
+            </a>
+            <a href={privacyHref} class="btn-secondary px-4 py-2.5 text-[13.5px] no-underline">
+              {copy.installBand.privacyBtn}
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <Footer locale={locale} subpath="" />
+</BaseLayout>

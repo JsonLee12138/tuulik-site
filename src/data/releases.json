@@ -1,0 +1,243 @@
+{
+  "generatedAt": "2026-12-09T09:09:58.851Z",
+  "repo": "JsonLee12138/Tuulik",
+  "siteOrigin": "https://tuulik.jsonlee12138.com",
+  "stars": 0,
+  "stable": null,
+  "beta": {
+    "tag": "v0.1.0-beta.4",
+    "name": "Tuulik 0.1.0-beta.4",
+    "publishedAt": "2026-12-09T07:32:04Z",
+    "prerelease": true,
+    "htmlUrl": "https://github.com/JsonLee12138/Tuulik/releases/tag/v0.1.0-beta.4",
+    "sha256sumsUrl": "https://github.com/JsonLee12138/Tuulik/releases/download/v0.1.0-beta.4/SHA256SUMS",
+    "downloads": {
+      "macos": [
+        {
+          "arch": "aarch64",
+          "format": ".dmg",
+          "label": "Disk Image (.dmg)",
+          "filename": "tuulik-0.1.0-beta.4-aarch64-macos.dmg",
+          "url": "https://github.com/JsonLee12138/Tuulik/releases/download/v0.1.0-beta.4/tuulik-0.1.0-beta.4-aarch64-macos.dmg",
+          "sha256Url": "https://github.com/JsonLee12138/Tuulik/releases/download/v0.1.0-beta.4/tuulik-0.1.0-beta.4-aarch64-macos.dmg.sha256",
+          "size": 26578780
+        },
+        {
+          "arch": "aarch64",
+          "format": ".zip",
+          "label": "App Archive (.zip)",
+          "filename": "tuulik-0.1.0-beta.4-aarch64-macos.zip",
+          "url": "https://github.com/JsonLee12138/Tuulik/releases/download/v0.1.0-beta.4/tuulik-0.1.0-beta.4-aarch64-macos.zip",
+          "sha256Url": "https://github.com/JsonLee12138/Tuulik/releases/download/v0.1.0-beta.4/tuulik-0.1.0-beta.4-aarch64-macos.zip.sha256",
+          "size": 23890736
+        },
+        {
+          "arch": "x86_64",
+          "format": ".dmg",
+          "label": "Disk Image (.dmg)",
+          "filename": "tuulik-0.1.0-beta.4-x86_64-macos.dmg",
+          "url": "https://github.com/JsonLee12138/Tuulik/releases/download/v0.1.0-beta.4/tuulik-0.1.0-beta.4-x86_64-macos.dmg",
+          "sha256Url": "https://github.com/JsonLee12138/Tuulik/releases/download/v0.1.0-beta.4/tuulik-0.1.0-beta.4-x86_64-macos.dmg.sha256",
+          "size": 29178591
+        },
+        {
+          "arch": "x86_64",
+          "format": ".zip",
+          "label": "App Archive (.zip)",
+          "filename": "tuulik-0.1.0-beta.4-x86_64-macos.zip",
+          "url": "https://github.com/JsonLee12138/Tuulik/releases/download/v0.1.0-beta.4/tuulik-0.1.0-beta.4-x86_64-macos.zip",
+          "sha256Url": "https://github.com/JsonLee12138/Tuulik/releases/download/v0.1.0-beta.4/tuulik-0.1.0-beta.4-x86_64-macos.zip.sha256",
+          "size": 25997510
+        }
+      ],
+      "linux": [
+        {
+          "arch": "aarch64",
+          "format": ".deb",
+          "label": "Debian / Ubuntu (.deb)",
+          "filename": "tuulik-0.1.0-beta.4-aarch64-linux.deb",
+          "url": "https://github.com/JsonLee12138/Tuulik/releases/download/v0.1.0-beta.4/tuulik-0.1.0-beta.4-aarch64-linux.deb",
+          "sha256Url": "https://github.com/JsonLee12138/Tuulik/releases/download/v0.1.0-beta.4/tuulik-0.1.0-beta.4-aarch64-linux.deb.sha256",
+          "size": 29871328
+        },
+        {
+          "arch": "aarch64",
+          "format": ".rpm",
+          "label": "Fedora / RHEL (.rpm)",
+          "filename": "tuulik-0.1.0-beta.4-aarch64-linux.rpm",
+          "url": "https://github.com/JsonLee12138/Tuulik/releases/download/v0.1.0-beta.4/tuulik-0.1.0-beta.4-aarch64-linux.rpm",
+          "sha256Url": "https://github.com/JsonLee12138/Tuulik/releases/download/v0.1.0-beta.4/tuulik-0.1.0-beta.4-aarch64-linux.rpm.sha256",
+          "size": 30434072
+        },
+        {
+          "arch": "aarch64",
+          "format": ".tar.gz",
+          "label": "Portable Tarball (.tar.gz)",
+          "filename": "tuulik-0.1.0-beta.4-aarch64-linux.tar.gz",
+          "url": "https://github.com/JsonLee12138/Tuulik/releases/download/v0.1.0-beta.4/tuulik-0.1.0-beta.4-aarch64-linux.tar.gz",
+          "sha256Url": "https://github.com/JsonLee12138/Tuulik/releases/download/v0.1.0-beta.4/tuulik-0.1.0-beta.4-aarch64-linux.tar.gz.sha256",
+          "size": 29012380
+        },
+        {
+          "arch": "aarch64",
+          "format": "AppImage",
+          "label": "AppImage",
+          "filename": "tuulik-0.1.0-beta.4-aarch64.AppImage",
+          "url": "https://github.com/JsonLee12138/Tuulik/releases/download/v0.1.0-beta.4/tuulik-0.1.0-beta.4-aarch64.AppImage",
+          "sha256Url": "https://github.com/JsonLee12138/Tuulik/releases/download/v0.1.0-beta.4/tuulik-0.1.0-beta.4-aarch64.AppImage.sha256",
+          "size": 27367944
+        },
+        {
+          "arch": "x86_64",
+          "format": ".deb",
+          "label": "Debian / Ubuntu (.deb)",
+          "filename": "tuulik-0.1.0-beta.4-x86_64-linux.deb",
+          "url": "https://github.com/JsonLee12138/Tuulik/releases/download/v0.1.0-beta.4/tuulik-0.1.0-beta.4-x86_64-linux.deb",
+          "sha256Url": "https://github.com/JsonLee12138/Tuulik/releases/download/v0.1.0-beta.4/tuulik-0.1.0-beta.4-x86_64-linux.deb.sha256",
+          "size": 29931794
+        },
+        {
+          "arch": "x86_64",
+          "format": ".rpm",
+          "label": "Fedora / RHEL (.rpm)",
+          "filename": "tuulik-0.1.0-beta.4-x86_64-linux.rpm",
+          "url": "https://github.com/JsonLee12138/Tuulik/releases/download/v0.1.0-beta.4/tuulik-0.1.0-beta.4-x86_64-linux.rpm",
+          "sha256Url": "https://github.com/JsonLee12138/Tuulik/releases/download/v0.1.0-beta.4/tuulik-0.1.0-beta.4-x86_64-linux.rpm.sha256",
+          "size": 30705747
+        },
+        {
+          "arch": "x86_64",
+          "format": ".tar.gz",
+          "label": "Portable Tarball (.tar.gz)",
+          "filename": "tuulik-0.1.0-beta.4-x86_64-linux.tar.gz",
+          "url": "https://github.com/JsonLee12138/Tuulik/releases/download/v0.1.0-beta.4/tuulik-0.1.0-beta.4-x86_64-linux.tar.gz",
+          "sha256Url": "https://github.com/JsonLee12138/Tuulik/releases/download/v0.1.0-beta.4/tuulik-0.1.0-beta.4-x86_64-linux.tar.gz.sha256",
+          "size": 29470236
+        },
+        {
+          "arch": "x86_64",
+          "format": "AppImage",
+          "label": "AppImage",
+          "filename": "tuulik-0.1.0-beta.4-x86_64.AppImage",
+          "url": "https://github.com/JsonLee12138/Tuulik/releases/download/v0.1.0-beta.4/tuulik-0.1.0-beta.4-x86_64.AppImage",
+          "sha256Url": "https://github.com/JsonLee12138/Tuulik/releases/download/v0.1.0-beta.4/tuulik-0.1.0-beta.4-x86_64.AppImage.sha256",
+          "size": 27867640
+        }
+      ],
+      "windows": [
+        {
+          "arch": "aarch64",
+          "format": "-setup.exe",
+          "label": "Installer Wizard (.exe)",
+          "filename": "tuulik-0.1.0-beta.4-aarch64-windows-setup.exe",
+          "url": "https://github.com/JsonLee12138/Tuulik/releases/download/v0.1.0-beta.4/tuulik-0.1.0-beta.4-aarch64-windows-setup.exe",
+          "sha256Url": "https://github.com/JsonLee12138/Tuulik/releases/download/v0.1.0-beta.4/tuulik-0.1.0-beta.4-aarch64-windows-setup.exe.sha256",
+          "size": 18751700
+        },
+        {
+          "arch": "aarch64",
+          "format": ".msi",
+          "label": "MSI Package (.msi)",
+          "filename": "tuulik-0.1.0-beta.4-aarch64-windows.msi",
+          "url": "https://github.com/JsonLee12138/Tuulik/releases/download/v0.1.0-beta.4/tuulik-0.1.0-beta.4-aarch64-windows.msi",
+          "sha256Url": "https://github.com/JsonLee12138/Tuulik/releases/download/v0.1.0-beta.4/tuulik-0.1.0-beta.4-aarch64-windows.msi.sha256",
+          "size": 20430848
+        },
+        {
+          "arch": "aarch64",
+          "format": ".zip",
+          "label": "Portable ZIP (.zip)",
+          "filename": "tuulik-0.1.0-beta.4-aarch64-windows.zip",
+          "url": "https://github.com/JsonLee12138/Tuulik/releases/download/v0.1.0-beta.4/tuulik-0.1.0-beta.4-aarch64-windows.zip",
+          "sha256Url": "https://github.com/JsonLee12138/Tuulik/releases/download/v0.1.0-beta.4/tuulik-0.1.0-beta.4-aarch64-windows.zip.sha256",
+          "size": 25725343
+        },
+        {
+          "arch": "x86_64",
+          "format": "-setup.exe",
+          "label": "Installer Wizard (.exe)",
+          "filename": "tuulik-0.1.0-beta.4-x86_64-windows-setup.exe",
+          "url": "https://github.com/JsonLee12138/Tuulik/releases/download/v0.1.0-beta.4/tuulik-0.1.0-beta.4-x86_64-windows-setup.exe",
+          "sha256Url": "https://github.com/JsonLee12138/Tuulik/releases/download/v0.1.0-beta.4/tuulik-0.1.0-beta.4-x86_64-windows-setup.exe.sha256",
+          "size": 20515349
+        },
+        {
+          "arch": "x86_64",
+          "format": ".msi",
+          "label": "MSI Package (.msi)",
+          "filename": "tuulik-0.1.0-beta.4-x86_64-windows.msi",
+          "url": "https://github.com/JsonLee12138/Tuulik/releases/download/v0.1.0-beta.4/tuulik-0.1.0-beta.4-x86_64-windows.msi",
+          "sha256Url": "https://github.com/JsonLee12138/Tuulik/releases/download/v0.1.0-beta.4/tuulik-0.1.0-beta.4-x86_64-windows.msi.sha256",
+          "size": 22810624
+        },
+        {
+          "arch": "x86_64",
+          "format": ".zip",
+          "label": "Portable ZIP (.zip)",
+          "filename": "tuulik-0.1.0-beta.4-x86_64-windows.zip",
+          "url": "https://github.com/JsonLee12138/Tuulik/releases/download/v0.1.0-beta.4/tuulik-0.1.0-beta.4-x86_64-windows.zip",
+          "sha256Url": "https://github.com/JsonLee12138/Tuulik/releases/download/v0.1.0-beta.4/tuulik-0.1.0-beta.4-x86_64-windows.zip.sha256",
+          "size": 27885960
+        }
+      ]
+    }
+  },
+  "changelog": [
+    {
+      "version": "0.1.0-beta.4",
+      "tag": "v0.1.0-beta.4",
+      "date": "2026-12-09",
+      "prerelease": true,
+      "releaseUrl": "https://github.com/JsonLee12138/Tuulik/releases/tag/v0.1.0-beta.4",
+      "sections": {
+        "features": [],
+        "fixes": [],
+        "improvements": [
+          "Tuulik 0.1.0-beta.4 desktop builds published."
+        ]
+      }
+    },
+    {
+      "version": "0.1.0-beta.3",
+      "tag": "v0.1.0-beta.3",
+      "date": "2026-12-09",
+      "prerelease": true,
+      "releaseUrl": "https://github.com/JsonLee12138/Tuulik/releases/tag/v0.1.0-beta.3",
+      "sections": {
+        "features": [],
+        "fixes": [],
+        "improvements": [
+          "Tuulik 0.1.0-beta.3 desktop builds published."
+        ]
+      }
+    },
+    {
+      "version": "0.1.0-beta.2",
+      "tag": "v0.1.0-beta.2",
+      "date": "2026-12-08",
+      "prerelease": true,
+      "releaseUrl": "https://github.com/JsonLee12138/Tuulik/releases/tag/v0.1.0-beta.2",
+      "sections": {
+        "features": [],
+        "fixes": [],
+        "improvements": [
+          "Tuulik 0.1.0-beta.2 desktop builds published."
+        ]
+      }
+    },
+    {
+      "version": "0.1.0-beta.1",
+      "tag": "v0.1.0-beta.1",
+      "date": "2026-12-07",
+      "prerelease": true,
+      "releaseUrl": "https://github.com/JsonLee12138/Tuulik/releases/tag/v0.1.0-beta.1",
+      "sections": {
+        "features": [],
+        "fixes": [],
+        "improvements": [
+          "Tuulik Beta 0.1.0-beta.1 desktop builds published."
+        ]
+      }
+    }
+  ]
+}
