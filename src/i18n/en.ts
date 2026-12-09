@@ -60,8 +60,17 @@ export const en: SiteCopy = {
       "Desktop ready (macOS · Windows · Linux) · Mobile (iOS & Android) in roadmap on shared Rust core",
   },
   sandbox: {
-    windowTitle: "tuulik-daemon · wind-chime triage workbench",
+    windowTitle: "Tuulik · Wind-Chime Inbox",
     daemonBadge: "IMAP IDLE · Local SQLite + FTS5",
+    queuesLabel: "Chime Queues",
+    accountsLabel: "Mailboxes",
+    localNote: "Processed locally on device · 0 cloud hops",
+    verdictLabel: "Local Triage Decision",
+    accounts: [
+      { name: "Gmail", protocol: "XOAUTH2" },
+      { name: "NetEase 163", protocol: "RFC 2971" },
+      { name: "QQ Mail", protocol: "Mod UTF-7" },
+    ],
     tiers: {
       instant: {
         label: "Instant",
@@ -71,16 +80,20 @@ export const en: SiteCopy = {
         messages: [
           {
             from: "Google Security",
+            account: "Gmail",
             subject: "Security alert: New sign-in on MacBook Pro",
             snippet: "If this was you, you don't need to do anything...",
+            body: "A new sign-in to your Google Account was detected on MacBook Pro. Tuulik classified this security notice locally in 0.4ms via an L0 deterministic rule and rang an instant OS alert without calling any external model.",
             tag: "Security · Instant",
             pipeline: "L0 Rule",
             time: "Just now",
           },
           {
             from: "GitHub",
+            account: "NetEase 163",
             subject: "[GitHub] Your verification code: 482910",
             snippet: "Enter this one-time code to confirm your session.",
+            body: "Your single-use verification code is 482910 and expires in 10 minutes. Extracted immediately from IMAP IDLE push on NetEase 163 with zero polling delay.",
             tag: "OTP · Instant",
             pipeline: "L0 Regex",
             time: "4m ago",
@@ -95,16 +108,20 @@ export const en: SiteCopy = {
         messages: [
           {
             from: "Linear",
+            account: "Gmail",
             subject: "Tuulik · 4 issues moved to Ready for Review",
             snippet: "OAuth loopback flow, sync cursor guard, and release gates...",
+            body: "Four workspace tasks moved to Ready for Review this hour. L1 Laya ONNX scored this collaboration thread as Digest so your focus stays uninterrupted until your next check-in window.",
             tag: "Work · Digest",
             pipeline: "L1 ONNX",
             time: "18m ago",
           },
           {
             from: "Cloudflare",
+            account: "QQ Mail",
             subject: "Worker deployment succeeded: tuulik-site",
             snippet: "Preview and production routes are live with edge TLS.",
+            body: "Production bundle deployed cleanly across Cloudflare edge routes for tuulik.jsonlee12138.com. Grouped into your afternoon engineering digest with no desktop toast popup.",
             tag: "Infra · Digest",
             pipeline: "L1 ONNX",
             time: "1h ago",
@@ -120,16 +137,20 @@ export const en: SiteCopy = {
         messages: [
           {
             from: "Weekly Rust Digest",
+            account: "Gmail",
             subject: "Issue #590 — Zero-copy IMAP framing & Tokio tips",
             snippet: "Filed silently under Newsletters for weekend reading.",
+            body: "This recurring newsletter matched an L0 rule distilled automatically from two earlier silent moves. Zero network calls and zero LLM tokens were spent classifying it.",
             tag: "Newsletter · Silent",
             pipeline: "L0 Distilled",
             time: "3h ago",
           },
           {
             from: "Cloud Store Receipts",
+            account: "NetEase 163",
             subject: "Monthly promotional statement & partner offers",
             snippet: "Matched distilled sender rule; marked for optional review.",
+            body: "Promotional billing notices from this sender were filed under Silent and queued for your weekly cleanup review window—never permanently deleted without confirmation.",
             tag: "Promo · Silent",
             pipeline: "L0 Distilled",
             time: "5h ago",
@@ -150,7 +171,7 @@ export const en: SiteCopy = {
     sectionSubtitle:
       "Closing the window unloads the WebView completely. Syncing, encryption, rule distillation, and MCP tooling stay inside a pure-Rust engine ready to power both desktop and upcoming mobile apps.",
     daemon: {
-      eyebrow: "01 · Headless Daemon",
+      eyebrow: "Headless Daemon",
       title: "Zero WebView idle overhead",
       description:
         "tuulik-daemon runs natively as a background service across macOS, Windows, and Linux — maintaining persistent RFC 2177 IMAP IDLE connections, sleep/wake recovery, and native OS notifications without keeping a browser runtime alive.",
@@ -166,7 +187,7 @@ export const en: SiteCopy = {
       ],
     },
     aiPipeline: {
-      eyebrow: "02 · Hybrid AI & Distillation",
+      eyebrow: "Hybrid AI & Distillation",
       title: "Gets faster and cheaper every week you use it",
       description:
         "Incoming mail passes through deterministic rules before touching any model. Corrections you make are distilled into local L0 rules so repetitive newsletters and OTPs cost zero tokens.",
@@ -197,7 +218,7 @@ export const en: SiteCopy = {
       ],
     },
     providers: {
-      eyebrow: "03 · Protocol Craft",
+      eyebrow: "Protocol Craft",
       title: "Global OAuth2 & China mail quirks handled natively",
       description:
         "Purpose-built protocol adapters handle Google and Microsoft OAuth2 PKCE alongside regional IMAP requirements without hacks or cloud proxies.",
@@ -216,7 +237,7 @@ export const en: SiteCopy = {
       ],
     },
     platforms: {
-      eyebrow: "04 · Platform Matrix",
+      eyebrow: "Platform Roadmap",
       title: "Desktop today. Mobile on the same Rust core.",
       description:
         "Tuulik's three core crates (tuulik-core, tuulik-mail, tuulik-ai) have zero desktop GUI or Tauri dependencies, making mobile expansion straightforward without rewriting mail or security logic.",
@@ -252,19 +273,19 @@ export const en: SiteCopy = {
     privacyLinkLabel: "Read full Privacy Policy & Google Limited Use disclosure →",
     items: [
       {
-        code: "SEC-01",
+        code: "Keychain",
         title: "Single-Root OS Keychain Vault",
         detail:
           "LazyCredentialStore writes only a single 32-byte root secret to your OS Keychain. Per-account OAuth tokens and passwords are encrypted with AES-256-GCM + HMAC-SHA256 subkeys and zeroized on drop.",
       },
       {
-        code: "SEC-02",
+        code: "Direct TLS",
         title: "Zero Cloud Relay or Telemetry",
         detail:
           "Tuulik connects directly from your device to your email provider over TLS. There is no Tuulik backend server storing your emails, tokens, or usage analytics.",
       },
       {
-        code: "SEC-03",
+        code: "Human Gate",
         title: "Mark-and-Review Cleanup",
         detail:
           "AI cleanup proposals enter an approval queue with sender protection and preview windows. Permanent expunge requires explicit confirmation and OS authentication.",

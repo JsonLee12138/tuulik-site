@@ -23,35 +23,36 @@ const privacyHref = localePath(locale, 'privacy');
 
 <header
   data-nav-subpath={subpath}
-  class="sticky top-0 z-50 h-14 border-b border-hairline bg-canvas/90 backdrop-blur-md"
+  class="sticky top-0 z-50 px-3 sm:px-6 pt-3 pointer-events-none"
 >
-  <div class="mx-auto flex h-full max-w-[1200px] items-center justify-between px-4 sm:px-6">
-    <div class="flex items-center gap-3">
-      <a
-        href={homeUrl}
-        class="inline-flex items-center gap-2.5 text-ink no-underline hover:opacity-90 transition-opacity"
-      >
-        <img src="/logo-128.png" alt={copy.nav.logoAlt} width="26" height="26" class="h-[26px] w-[26px] rounded-[5px]" />
-        <span class="text-[16px] font-bold tracking-[-0.02em]">Tuulik</span>
-      </a>
-      <a
-        href={changelogHref}
-        data-latest-tag
-        class="hidden sm:inline-flex items-center gap-1 rounded-[2px] border border-hairline bg-surface px-1.5 py-0.5 font-mono text-[11px] text-ink-secondary no-underline hover:border-strong transition-colors tabular-nums"
-      >
-        {latestTag}
-      </a>
-    </div>
+  <div
+    class="pointer-events-auto mx-auto flex h-[52px] max-w-[1080px] items-center justify-between gap-2 rounded-full border border-hairline bg-surface/85 px-3 sm:px-4 backdrop-blur-xl shadow-[var(--shadow-pill)]"
+  >
+    <a
+      href={homeUrl}
+      class="inline-flex items-center gap-2.5 pl-1 text-ink no-underline hover:opacity-85 transition-opacity shrink-0"
+    >
+      <img
+        src="/logo-128.png"
+        alt={copy.nav.logoAlt}
+        width="26"
+        height="26"
+        class="h-[26px] w-[26px] rounded-[7px]"
+      />
+      <span class="text-[15.5px] font-semibold tracking-[-0.02em]">Tuulik</span>
+    </a>
 
-    <nav class="hidden lg:flex items-center gap-4 xl:gap-6 text-[13px] font-medium text-ink-secondary" aria-label="Main navigation">
+    <nav class="hidden lg:flex items-center gap-1 text-[13px] font-medium" aria-label="Main navigation">
       <a
         href={homeUrl}
         data-nav-key="home"
         data-nav-variant="desktop"
         aria-current={subpath === '' ? 'page' : undefined}
         class:list={[
-          'no-underline transition-colors whitespace-nowrap',
-          subpath === '' ? 'text-chime font-semibold' : 'text-inherit hover:text-ink',
+          'rounded-full px-3 py-1.5 no-underline transition-colors whitespace-nowrap',
+          subpath === ''
+            ? 'bg-subtle text-ink font-semibold'
+            : 'text-ink-secondary hover:text-ink',
         ]}
       >
         {copy.nav.home}
@@ -60,7 +61,7 @@ const privacyHref = localePath(locale, 'privacy');
         href={capHref}
         data-nav-key="capabilities"
         data-nav-variant="desktop"
-        class="no-underline text-inherit hover:text-ink transition-colors whitespace-nowrap"
+        class="rounded-full px-3 py-1.5 no-underline text-ink-secondary hover:text-ink transition-colors whitespace-nowrap"
       >
         {copy.nav.capabilities}
       </a>
@@ -68,7 +69,7 @@ const privacyHref = localePath(locale, 'privacy');
         href={safetyHref}
         data-nav-key="safety"
         data-nav-variant="desktop"
-        class="no-underline text-inherit hover:text-ink transition-colors whitespace-nowrap"
+        class="rounded-full px-3 py-1.5 no-underline text-ink-secondary hover:text-ink transition-colors whitespace-nowrap"
       >
         {copy.nav.safety}
       </a>
@@ -76,8 +77,10 @@ const privacyHref = localePath(locale, 'privacy');
         href={downloadHref}
         aria-current={subpath === 'download' ? 'page' : undefined}
         class:list={[
-          'no-underline transition-colors whitespace-nowrap',
-          subpath === 'download' ? 'text-chime font-semibold' : 'text-inherit hover:text-ink',
+          'rounded-full px-3 py-1.5 no-underline transition-colors whitespace-nowrap',
+          subpath === 'download'
+            ? 'bg-subtle text-ink font-semibold'
+            : 'text-ink-secondary hover:text-ink',
         ]}
       >
         {copy.nav.download}
@@ -86,8 +89,10 @@ const privacyHref = localePath(locale, 'privacy');
         href={changelogHref}
         aria-current={subpath === 'changelog' ? 'page' : undefined}
         class:list={[
-          'no-underline transition-colors whitespace-nowrap',
-          subpath === 'changelog' ? 'text-chime font-semibold' : 'text-inherit hover:text-ink',
+          'rounded-full px-3 py-1.5 no-underline transition-colors whitespace-nowrap',
+          subpath === 'changelog'
+            ? 'bg-subtle text-ink font-semibold'
+            : 'text-ink-secondary hover:text-ink',
         ]}
       >
         {copy.nav.changelog}
@@ -96,17 +101,19 @@ const privacyHref = localePath(locale, 'privacy');
         href={privacyHref}
         aria-current={subpath === 'privacy' ? 'page' : undefined}
         class:list={[
-          'no-underline transition-colors whitespace-nowrap',
-          subpath === 'privacy' ? 'text-chime font-semibold' : 'text-inherit hover:text-ink',
+          'rounded-full px-3 py-1.5 no-underline transition-colors whitespace-nowrap',
+          subpath === 'privacy'
+            ? 'bg-subtle text-ink font-semibold'
+            : 'text-ink-secondary hover:text-ink',
         ]}
       >
         {copy.nav.privacy}
       </a>
     </nav>
 
-    <div class="flex items-center gap-2">
+    <div class="flex items-center gap-1.5 shrink-0">
       <!-- Locale switcher -->
-      <div class="hidden sm:inline-flex items-center rounded-[2px] border border-hairline bg-surface p-0.5">
+      <div class="hidden sm:inline-flex items-center rounded-full border border-hairline bg-canvas/80 p-0.5">
         {
           LOCALES.map((loc) => {
             const locCopy = getCopy(loc);
@@ -116,10 +123,8 @@ const privacyHref = localePath(locale, 'privacy');
                 href={localePath(loc, subpath)}
                 data-locale-choice={loc}
                 class:list={[
-                  'px-1.5 py-0.5 text-[11px] font-mono no-underline rounded-[1px] transition-colors',
-                  active
-                    ? 'bg-inset text-ink font-semibold'
-                    : 'text-ink-muted hover:text-ink',
+                  'px-2 py-0.5 text-[11px] font-medium no-underline rounded-full transition-colors',
+                  active ? 'bg-surface text-ink shadow-sm font-semibold' : 'text-ink-muted hover:text-ink',
                 ]}
               >
                 {locCopy.localeLabel}
@@ -136,7 +141,7 @@ const privacyHref = localePath(locale, 'privacy');
         aria-label={copy.nav.themeToDark}
         data-dark-label={copy.nav.themeToDark}
         data-light-label={copy.nav.themeToLight}
-        class="inline-flex h-8 w-8 items-center justify-center rounded-[2px] border border-hairline bg-surface text-ink-secondary hover:border-strong hover:text-ink transition-colors cursor-pointer"
+        class="inline-flex h-8 w-8 items-center justify-center rounded-full border border-hairline bg-surface text-ink-secondary hover:border-strong hover:text-ink transition-colors cursor-pointer"
       >
         <svg id="icon-sun" class="hidden h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
           <circle cx="12" cy="12" r="4"></circle>
@@ -159,7 +164,7 @@ const privacyHref = localePath(locale, 'privacy');
         href="https://github.com/JsonLee12138/Tuulik"
         target="_blank"
         rel="noopener noreferrer"
-        class="hidden lg:inline-flex h-8 items-center gap-1.5 rounded-[2px] border border-hairline bg-surface px-2.5 text-[12px] font-medium text-ink-secondary no-underline hover:border-strong hover:text-ink transition-colors"
+        class="hidden md:inline-flex h-8 items-center gap-1.5 rounded-full border border-hairline bg-surface px-3 text-[12px] font-medium text-ink-secondary no-underline hover:border-strong hover:text-ink transition-colors"
       >
         <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
           <path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0 0 24 12c0-6.63-5.37-12-12-12z" />
@@ -170,7 +175,7 @@ const privacyHref = localePath(locale, 'privacy');
       <!-- Download CTA -->
       <a
         href={downloadHref}
-        class="btn-primary h-8 px-3 text-[12px] no-underline"
+        class="btn-primary h-8 px-3.5 py-0 text-[12.5px] no-underline"
       >
         {copy.nav.installCta}
       </a>
@@ -181,7 +186,7 @@ const privacyHref = localePath(locale, 'privacy');
         id="mobile-menu-btn"
         aria-label={copy.nav.menu}
         aria-expanded="false"
-        class="inline-flex lg:hidden h-8 w-8 items-center justify-center rounded-[2px] border border-hairline bg-surface text-ink cursor-pointer"
+        class="inline-flex lg:hidden h-8 w-8 items-center justify-center rounded-full border border-hairline bg-surface text-ink cursor-pointer"
       >
         <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
           <path d="M4 7h16M4 12h16M4 17h16" />
@@ -193,7 +198,7 @@ const privacyHref = localePath(locale, 'privacy');
   <!-- Mobile drawer -->
   <div
     id="mobile-menu-drawer"
-    class="hidden lg:hidden border-b border-hairline bg-surface px-4 py-4 space-y-3"
+    class="pointer-events-auto hidden lg:hidden mx-auto mt-2 max-w-[1080px] rounded-2xl border border-hairline bg-surface/95 backdrop-blur-xl p-4 shadow-[var(--shadow-window)] space-y-3"
   >
     <div class="grid grid-cols-2 gap-2 text-[13px] font-medium">
       <a
@@ -202,8 +207,8 @@ const privacyHref = localePath(locale, 'privacy');
         data-nav-variant="drawer"
         aria-current={subpath === '' ? 'page' : undefined}
         class:list={[
-          'slab px-3 py-2 no-underline',
-          subpath === '' ? 'text-chime font-semibold' : 'text-ink',
+          'rounded-xl border border-hairline px-3 py-2 no-underline transition-colors',
+          subpath === '' ? 'bg-subtle text-ink font-semibold' : 'bg-canvas/50 text-ink-secondary',
         ]}
       >
         {copy.nav.home}
@@ -212,7 +217,7 @@ const privacyHref = localePath(locale, 'privacy');
         href={capHref}
         data-nav-key="capabilities"
         data-nav-variant="drawer"
-        class="slab px-3 py-2 no-underline text-ink"
+        class="rounded-xl border border-hairline bg-canvas/50 px-3 py-2 no-underline text-ink-secondary"
       >
         {copy.nav.capabilities}
       </a>
@@ -220,7 +225,7 @@ const privacyHref = localePath(locale, 'privacy');
         href={safetyHref}
         data-nav-key="safety"
         data-nav-variant="drawer"
-        class="slab px-3 py-2 no-underline text-ink"
+        class="rounded-xl border border-hairline bg-canvas/50 px-3 py-2 no-underline text-ink-secondary"
       >
         {copy.nav.safety}
       </a>
@@ -228,8 +233,8 @@ const privacyHref = localePath(locale, 'privacy');
         href={downloadHref}
         aria-current={subpath === 'download' ? 'page' : undefined}
         class:list={[
-          'slab px-3 py-2 no-underline',
-          subpath === 'download' ? 'text-chime font-semibold' : 'text-ink',
+          'rounded-xl border border-hairline px-3 py-2 no-underline transition-colors',
+          subpath === 'download' ? 'bg-subtle text-ink font-semibold' : 'bg-canvas/50 text-ink-secondary',
         ]}
       >
         {copy.nav.download}
@@ -238,25 +243,26 @@ const privacyHref = localePath(locale, 'privacy');
         href={changelogHref}
         aria-current={subpath === 'changelog' ? 'page' : undefined}
         class:list={[
-          'slab px-3 py-2 no-underline',
-          subpath === 'changelog' ? 'text-chime font-semibold' : 'text-ink',
+          'rounded-xl border border-hairline px-3 py-2 no-underline transition-colors flex items-center justify-between gap-2',
+          subpath === 'changelog' ? 'bg-subtle text-ink font-semibold' : 'bg-canvas/50 text-ink-secondary',
         ]}
       >
-        {copy.nav.changelog}
+        <span>{copy.nav.changelog}</span>
+        <span data-latest-tag class="font-mono text-[10.5px] text-breeze tabular-nums">{latestTag}</span>
       </a>
       <a
         href={privacyHref}
         aria-current={subpath === 'privacy' ? 'page' : undefined}
         class:list={[
-          'slab px-3 py-2 no-underline',
-          subpath === 'privacy' ? 'text-chime font-semibold' : 'text-ink',
+          'rounded-xl border border-hairline px-3 py-2 no-underline transition-colors',
+          subpath === 'privacy' ? 'bg-subtle text-ink font-semibold' : 'bg-canvas/50 text-ink-secondary',
         ]}
       >
         {copy.nav.privacy}
       </a>
     </div>
     <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-hairline">
-      <div class="inline-flex items-center rounded-[2px] border border-hairline bg-canvas p-0.5">
+      <div class="inline-flex items-center rounded-full border border-hairline bg-canvas p-0.5">
         {
           LOCALES.map((loc) => {
             const locCopy = getCopy(loc);
@@ -265,8 +271,8 @@ const privacyHref = localePath(locale, 'privacy');
                 href={localePath(loc, subpath)}
                 data-locale-choice={loc}
                 class:list={[
-                  'px-2 py-1 text-[11px] font-mono no-underline rounded-[1px]',
-                  loc === locale ? 'bg-inset text-ink font-semibold' : 'text-ink-muted',
+                  'px-2.5 py-1 text-[11px] font-medium no-underline rounded-full',
+                  loc === locale ? 'bg-surface text-ink font-semibold shadow-sm' : 'text-ink-muted',
                 ]}
               >
                 {locCopy.localeLabel}
@@ -324,7 +330,7 @@ const privacyHref = localePath(locale, 'privacy');
     } catch {}
     const meta = document.querySelector('meta[name="theme-color"]');
     if (meta) {
-      meta.setAttribute('content', next === 'dark' ? '#090a0c' : '#f8f8f7');
+      meta.setAttribute('content', next === 'dark' ? '#0d0e12' : '#faf9f5');
     }
     syncThemeIcons(next);
   });
@@ -392,18 +398,18 @@ const privacyHref = localePath(locale, 'privacy');
         const isDesktop = link.dataset.navVariant === 'desktop';
         if (isMatch) {
           if (isDesktop) {
-            link.classList.remove('text-inherit', 'hover:text-ink');
+            link.classList.remove('text-ink-secondary', 'hover:text-ink');
           } else {
-            link.classList.remove('text-ink');
+            link.classList.remove('bg-canvas/50', 'text-ink-secondary');
           }
-          link.classList.add('text-chime', 'font-semibold');
+          link.classList.add('bg-subtle', 'text-ink', 'font-semibold');
           link.setAttribute('aria-current', activeKey === 'home' ? 'page' : 'location');
         } else {
-          link.classList.remove('text-chime', 'font-semibold');
+          link.classList.remove('bg-subtle', 'text-ink', 'font-semibold');
           if (isDesktop) {
-            link.classList.add('text-inherit', 'hover:text-ink');
+            link.classList.add('text-ink-secondary', 'hover:text-ink');
           } else {
-            link.classList.add('text-ink');
+            link.classList.add('bg-canvas/50', 'text-ink-secondary');
           }
           link.removeAttribute('aria-current');
         }

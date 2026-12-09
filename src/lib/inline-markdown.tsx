@@ -15,7 +15,7 @@ export function renderInlineMarkdown(text: string) {
       return (
         <code
           key={idx}
-          className="rounded-[1px] border border-hairline bg-inset px-1 py-[1px] font-mono text-[12px] text-ink"
+          className="rounded-md border border-hairline bg-subtle px-1.5 py-0.5 font-mono text-[12px] text-ink"
         >
           {part.slice(1, -1)}
         </code>

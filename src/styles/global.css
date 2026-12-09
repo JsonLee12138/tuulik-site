@@ -5,8 +5,8 @@
     background-color: var(--bg-canvas);
     color: var(--text-primary);
     font-family:
-      "Maple Mono", "Maple Mono NF CN", -apple-system, BlinkMacSystemFont, "Segoe UI",
-      "PingFang SC", "Hiragino Sans", "Microsoft YaHei", sans-serif;
+      "Inter", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", -apple-system,
+      BlinkMacSystemFont, "Segoe UI", sans-serif;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
@@ -24,16 +24,13 @@
   }
 
   ::selection {
-    background-color: var(--accent-chime-soft);
+    background-color: var(--accent-breeze-soft);
     color: var(--text-primary);
   }
 }
 
-.drafting-grid {
-  background-image:
-    linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
-    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
-  background-size: 40px 40px;
+.hero-aura {
+  background: radial-gradient(ellipse 75% 48% at 50% -8%, var(--hero-aura), transparent 72%);
 }
 
 .tabular-nums {
@@ -46,7 +43,7 @@
   left: 0;
   right: 0;
   height: 2px;
-  background-color: var(--accent-chime-bar);
+  background-color: var(--accent-breeze);
   transform-origin: 0% 50%;
   transform: scaleX(0);
   z-index: 90;
@@ -67,6 +64,22 @@
   transform: translateY(0);
 }
 
+@keyframes chime-pulse {
+  0%,
+  100% {
+    opacity: 0.72;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.08);
+  }
+}
+
+.chime-sway {
+  animation: chime-pulse 4.5s ease-in-out infinite;
+}
+
 .tuulik-scroll::-webkit-scrollbar {
   width: 6px;
   height: 6px;
@@ -75,8 +88,8 @@
   background: transparent;
 }
 .tuulik-scroll::-webkit-scrollbar-thumb {
-  background: var(--border-strong);
-  border-radius: 1px;
+  background: var(--border-default);
+  border-radius: 9999px;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -84,6 +97,10 @@
     opacity: 1 !important;
     transform: none !important;
     transition: none !important;
+  }
+
+  .chime-sway {
+    animation: none !important;
   }
 
   body {

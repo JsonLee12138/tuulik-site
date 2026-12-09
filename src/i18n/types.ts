@@ -66,6 +66,11 @@ export interface SiteCopy {
   sandbox: {
     windowTitle: string;
     daemonBadge: string;
+    queuesLabel: string;
+    accountsLabel: string;
+    localNote: string;
+    verdictLabel: string;
+    accounts: Array<{ name: string; protocol: string }>;
     tiers: {
       instant: {
         label: string;
@@ -74,8 +79,10 @@ export interface SiteCopy {
         summary: string;
         messages: Array<{
           from: string;
+          account: string;
           subject: string;
           snippet: string;
+          body: string;
           tag: string;
           pipeline: string;
           time: string;
@@ -88,8 +95,10 @@ export interface SiteCopy {
         summary: string;
         messages: Array<{
           from: string;
+          account: string;
           subject: string;
           snippet: string;
+          body: string;
           tag: string;
           pipeline: string;
           time: string;
@@ -102,8 +111,10 @@ export interface SiteCopy {
         summary: string;
         messages: Array<{
           from: string;
+          account: string;
           subject: string;
           snippet: string;
+          body: string;
           tag: string;
           pipeline: string;
           time: string;

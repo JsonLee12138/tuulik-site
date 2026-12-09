@@ -21,31 +21,39 @@ const page = copy.termsPage;
 >
   <Header locale={locale} subpath="terms" />
 
-  <main class="drafting-grid min-h-[75vh]">
-    <div class="mx-auto max-w-[960px] px-4 py-12 sm:px-6 sm:py-16 space-y-8">
-      <div class="space-y-3 border-b border-hairline pb-6">
-        <span class="badge-mono text-chime">{page.eyebrow}</span>
-        <h1 class="text-[32px] sm:text-[42px] font-bold tracking-[-0.025em] leading-[1.12] text-ink m-0">
+  <main class="hero-aura min-h-[75vh]">
+    <div class="mx-auto max-w-[860px] px-4 py-12 sm:px-6 sm:py-16 space-y-10">
+      <div class="space-y-3 border-b border-hairline pb-8">
+        <span class="pill-tag text-breeze">{page.eyebrow}</span>
+        <h1 class="font-display text-[36px] sm:text-[48px] font-medium tracking-[-0.025em] leading-[1.1] text-ink m-0">
           {page.title}
         </h1>
-        <p class="text-[15.5px] leading-relaxed text-ink-secondary m-0">
+        <p class="text-[16px] leading-[1.7] text-ink-secondary m-0">
           {page.subtitle}
         </p>
         <p class="font-mono text-[12px] text-ink-muted m-0">{page.effectiveDate}</p>
       </div>
 
-      <div class="space-y-5">
+      <article class="card-paper p-6 sm:p-10 divide-y divide-hairline">
         {
-          page.sections.map((section) => (
-            <section id={section.id} class="slab p-5 sm:p-6 space-y-3">
-              <h2 class="text-[18px] sm:text-[20px] font-bold text-ink m-0">{section.heading}</h2>
+          page.sections.map((section, idx) => (
+            <section
+              id={section.id}
+              class:list={[
+                'space-y-3 scroll-mt-24',
+                idx === 0 ? 'pb-7' : idx === page.sections.length - 1 ? 'pt-7' : 'py-7',
+              ]}
+            >
+              <h2 class="font-display text-[22px] sm:text-[24px] font-medium tracking-[-0.015em] text-ink m-0">
+                {section.heading}
+              </h2>
               {section.paragraphs.map((p) => (
-                <p class="text-[14px] leading-relaxed text-ink-secondary m-0">{p}</p>
+                <p class="text-[14.5px] leading-[1.75] text-ink-secondary m-0">{p}</p>
               ))}
             </section>
           ))
         }
-      </div>
+      </article>
     </div>
   </main>
 

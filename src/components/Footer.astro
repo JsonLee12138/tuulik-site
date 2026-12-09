@@ -34,22 +34,30 @@ const communityLinks = [
 ];
 ---
 
-<footer class="border-t border-hairline bg-surface">
-  <div class="mx-auto max-w-[1200px] px-4 py-12 sm:px-6">
-    <div class="grid gap-10 md:grid-cols-[1.2fr_1.3fr]">
-      <div class="space-y-3">
-        <div class="flex items-center gap-2.5">
-          <img src="/logo-128.png" alt={copy.footer.logoAlt} width="22" height="22" class="h-[22px] w-[22px] rounded-[4px]" />
-          <span class="text-[14px] font-semibold tracking-tight text-ink">{copy.footer.etymologyTitle}</span>
+<footer class="border-t border-hairline bg-surface/70">
+  <div class="mx-auto max-w-[1120px] px-4 py-14 sm:px-6 sm:py-16">
+    <div class="grid gap-12 md:grid-cols-[1.25fr_1.35fr]">
+      <div class="space-y-3.5">
+        <div class="flex items-center gap-3">
+          <img
+            src="/logo-128.png"
+            alt={copy.footer.logoAlt}
+            width="28"
+            height="28"
+            class="h-7 w-7 rounded-[7px]"
+          />
+          <span class="font-display text-[19px] font-medium tracking-[-0.015em] text-ink">
+            {copy.footer.etymologyTitle}
+          </span>
         </div>
-        <p class="max-w-[460px] text-[13px] leading-relaxed text-ink-secondary m-0">
+        <p class="max-w-[440px] text-[13.5px] leading-[1.7] text-ink-secondary m-0">
           {copy.footer.etymologyBody}
         </p>
       </div>
 
       <div class="grid grid-cols-2 sm:grid-cols-3 gap-8 sm:gap-10">
         <nav aria-label={copy.footer.groups.product}>
-          <h3 class="text-[12px] font-semibold uppercase tracking-[0.06em] text-ink m-0 mb-3">
+          <h3 class="text-[12px] font-semibold text-ink m-0 mb-3.5">
             {copy.footer.groups.product}
           </h3>
           <ul class="m-0 list-none p-0 space-y-2.5 text-[13px] text-ink-secondary">
@@ -66,7 +74,7 @@ const communityLinks = [
         </nav>
 
         <nav aria-label={copy.footer.groups.legal}>
-          <h3 class="text-[12px] font-semibold uppercase tracking-[0.06em] text-ink m-0 mb-3">
+          <h3 class="text-[12px] font-semibold text-ink m-0 mb-3.5">
             {copy.footer.groups.legal}
           </h3>
           <ul class="m-0 list-none p-0 space-y-2.5 text-[13px] text-ink-secondary">
@@ -88,7 +96,7 @@ const communityLinks = [
         </nav>
 
         <nav aria-label={copy.footer.groups.community}>
-          <h3 class="text-[12px] font-semibold uppercase tracking-[0.06em] text-ink m-0 mb-3">
+          <h3 class="text-[12px] font-semibold text-ink m-0 mb-3.5">
             {copy.footer.groups.community}
           </h3>
           <ul class="m-0 list-none p-0 space-y-2.5 text-[13px] text-ink-secondary">
@@ -111,10 +119,10 @@ const communityLinks = [
       </div>
     </div>
 
-    <div class="mt-10 pt-6 border-t border-hairline flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-      <p class="font-mono text-[11.5px] text-ink-muted m-0">{copy.footer.license}</p>
+    <div class="mt-12 pt-6 border-t border-hairline flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <p class="text-[12px] text-ink-muted m-0">{copy.footer.license}</p>
 
-      <div class="flex items-center gap-2">
+      <div class="inline-flex items-center rounded-full border border-hairline bg-canvas p-0.5 self-start sm:self-auto">
         {
           LOCALES.map((loc) => {
             const locCopy = getCopy(loc);
@@ -123,10 +131,10 @@ const communityLinks = [
                 href={localePath(loc, subpath)}
                 data-locale-choice={loc}
                 class:list={[
-                  'rounded-[2px] border px-2 py-0.5 font-mono text-[11px] no-underline transition-colors',
+                  'rounded-full px-3 py-1 text-[11.5px] font-medium no-underline transition-colors',
                   loc === locale
-                    ? 'border-strong bg-inset text-ink font-semibold'
-                    : 'border-hairline bg-canvas text-ink-muted hover:text-ink',
+                    ? 'bg-surface text-ink font-semibold shadow-sm'
+                    : 'text-ink-muted hover:text-ink',
                 ]}
               >
                 {locCopy.localeLabel}

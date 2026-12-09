@@ -1,72 +1,84 @@
-/* Tuulik Design Tokens — calm monochrome workstation surfaces + wind-chime jade accent */
+/* Tuulik Design Tokens — Warm Alabaster Paper (Light) & Quiet Nordic Evening (Dark) */
 
 :root,
 [data-theme="light"] {
   color-scheme: light;
 
-  --bg-canvas: #f8f8f7;
+  --bg-canvas: #faf9f5;
   --bg-surface: #ffffff;
+  --bg-subtle: #f2efe9;
   --bg-elevated: #ffffff;
-  --bg-inset: #f0f0ed;
-  --bg-rail: #f3f3f0;
+  --bg-code: #14161b;
 
-  --border-hairline: #e2e2dd;
-  --border-strong: #bdbdb5;
-  --grid-line: rgba(160, 160, 152, 0.22);
+  --border-subtle: rgba(24, 24, 27, 0.08);
+  --border-default: rgba(24, 24, 27, 0.15);
 
-  --text-primary: #141413;
-  --text-secondary: #52524e;
-  --text-muted: #767670;
+  --text-primary: #18181b;
+  --text-secondary: #52525b;
+  --text-muted: #71717a;
 
-  /* Reserved Highlight: Wind-Chime Jade / Teal */
-  --accent-chime: #0f766e;
-  --accent-chime-fill: #115e59;
-  --accent-chime-hover: #0d4a46;
-  --accent-chime-soft: rgba(15, 118, 110, 0.1);
-  --accent-chime-bar: #0d9488;
-  --accent-on-chime: #fafafa;
+  --brand-fill: #18181b;
+  --brand-hover: #2e2e33;
+  --brand-on: #faf9f5;
 
-  /* Semantic Notification Tiers & Security Status */
+  --accent-breeze: #1d4e89;
+  --accent-breeze-soft: rgba(29, 78, 137, 0.09);
+
+  --tier-instant: #b45309;
+  --tier-instant-soft: rgba(180, 83, 9, 0.1);
+  --tier-digest: #1d4e89;
+  --tier-digest-soft: rgba(29, 78, 137, 0.1);
+  --tier-silent: #52525b;
+  --tier-silent-soft: rgba(82, 82, 91, 0.1);
+
   --status-safe: #15803d;
   --status-safe-soft: rgba(21, 128, 61, 0.1);
-  --status-warn: #b45309;
-  --status-warn-soft: rgba(180, 83, 9, 0.1);
-  --status-danger: #b91c1c;
-  --status-danger-soft: rgba(185, 28, 28, 0.1);
 
-  --shadow-window: 0 24px 64px -24px rgba(20, 20, 19, 0.12), 0 1px 0 rgba(255, 255, 255, 0.7) inset;
+  --hero-aura: rgba(29, 78, 137, 0.075);
+
+  --shadow-card: 0 1px 2px rgba(24, 24, 27, 0.04), 0 10px 28px -18px rgba(24, 24, 27, 0.12);
+  --shadow-window:
+    0 2px 6px rgba(24, 24, 27, 0.04), 0 28px 72px -28px rgba(24, 24, 27, 0.18),
+    0 0 0 1px rgba(24, 24, 27, 0.03);
+  --shadow-pill: 0 4px 18px -6px rgba(24, 24, 27, 0.12), 0 1px 2px rgba(24, 24, 27, 0.04);
 }
 
 [data-theme="dark"] {
   color-scheme: dark;
 
-  --bg-canvas: #090a0c;
-  --bg-surface: #111317;
-  --bg-elevated: #171a20;
-  --bg-inset: #16191f;
-  --bg-rail: #0d0f13;
+  --bg-canvas: #0d0e12;
+  --bg-surface: #14161c;
+  --bg-subtle: #1b1e26;
+  --bg-elevated: #1f232d;
+  --bg-code: #0a0b0f;
 
-  --border-hairline: #232730;
-  --border-strong: #394150;
-  --grid-line: rgba(57, 65, 80, 0.24);
+  --border-subtle: rgba(255, 255, 255, 0.08);
+  --border-default: rgba(255, 255, 255, 0.15);
 
   --text-primary: #f4f4f5;
-  --text-secondary: #a1a8b3;
-  --text-muted: #717988;
+  --text-secondary: #a1a1aa;
+  --text-muted: #71717a;
 
-  --accent-chime: #2dd4bf;
-  --accent-chime-fill: #14b8a6;
-  --accent-chime-hover: #2dd4bf;
-  --accent-chime-soft: rgba(45, 212, 191, 0.13);
-  --accent-chime-bar: #2dd4bf;
-  --accent-on-chime: #081211;
+  --brand-fill: #f4f4f5;
+  --brand-hover: #e4e4e7;
+  --brand-on: #0d0e12;
+
+  --accent-breeze: #7cb3f0;
+  --accent-breeze-soft: rgba(124, 179, 240, 0.13);
+
+  --tier-instant: #f59e0b;
+  --tier-instant-soft: rgba(245, 158, 11, 0.14);
+  --tier-digest: #7cb3f0;
+  --tier-digest-soft: rgba(124, 179, 240, 0.14);
+  --tier-silent: #a1a1aa;
+  --tier-silent-soft: rgba(161, 161, 170, 0.14);
 
   --status-safe: #4ade80;
   --status-safe-soft: rgba(74, 222, 128, 0.12);
-  --status-warn: #fbbf24;
-  --status-warn-soft: rgba(251, 191, 36, 0.12);
-  --status-danger: #f87171;
-  --status-danger-soft: rgba(248, 113, 113, 0.12);
 
-  --shadow-window: 0 30px 80px -24px rgba(0, 0, 0, 0.65), 0 1px 0 rgba(255, 255, 255, 0.05) inset;
+  --hero-aura: rgba(124, 179, 240, 0.085);
+
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.28), 0 16px 36px -22px rgba(0, 0, 0, 0.55);
+  --shadow-window: 0 32px 84px -26px rgba(0, 0, 0, 0.72), 0 1px 0 rgba(255, 255, 255, 0.06) inset;
+  --shadow-pill: 0 10px 30px -10px rgba(0, 0, 0, 0.6), 0 1px 0 rgba(255, 255, 255, 0.06) inset;
 }

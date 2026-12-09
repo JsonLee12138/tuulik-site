@@ -24,14 +24,14 @@ const initialEntries = (releasesData.changelog ?? []) as unknown as ChangelogEnt
 >
   <Header locale={locale} subpath="changelog" />
 
-  <main class="drafting-grid min-h-[75vh]">
-    <div class="mx-auto max-w-[1000px] px-4 py-12 sm:px-6 sm:py-16 space-y-8">
+  <main class="hero-aura min-h-[75vh]">
+    <div class="mx-auto max-w-[1040px] px-4 py-12 sm:px-6 sm:py-16 space-y-10">
       <div class="max-w-[720px] space-y-3">
-        <span class="badge-mono text-chime">{copy.changelogPage.eyebrow}</span>
-        <h1 class="text-[32px] sm:text-[42px] font-bold tracking-[-0.025em] leading-[1.12] text-ink m-0">
+        <span class="pill-tag text-breeze">{copy.changelogPage.eyebrow}</span>
+        <h1 class="font-display text-[36px] sm:text-[48px] font-medium tracking-[-0.025em] leading-[1.1] text-ink m-0">
           {copy.changelogPage.title}
         </h1>
-        <p class="text-[15.5px] leading-relaxed text-ink-secondary m-0">
+        <p class="text-[16px] leading-[1.7] text-ink-secondary m-0">
           {copy.changelogPage.subtitle}
         </p>
       </div>

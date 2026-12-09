@@ -81,17 +81,17 @@ export default function DownloadCenter({ copy, initialData }: DownloadCenterProp
 
   return (
     <div className="space-y-6">
-      {/* Channel & Platform Bar */}
-      <div className="slab p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div className="flex flex-wrap items-center gap-2">
+      {/* Channel & Metadata Pill Bar */}
+      <div className="card-paper p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="inline-flex flex-wrap items-center gap-1.5 rounded-full border border-hairline bg-canvas p-1 self-start">
           {data.stable && (
             <button
               type="button"
               onClick={() => setChannel("stable")}
-              className={`px-3 py-1.5 rounded-[2px] font-mono text-[12px] font-medium cursor-pointer transition-colors ${
+              className={`px-3.5 py-1.5 rounded-full font-mono text-[12px] font-medium cursor-pointer transition-colors ${
                 channel === "stable"
-                  ? "bg-chime-fill text-chime-on"
-                  : "border border-hairline bg-canvas text-ink-secondary hover:text-ink"
+                  ? "bg-brand-fill text-brand-on"
+                  : "text-ink-secondary hover:text-ink"
               }`}
             >
               {copy.channelStable} ({data.stable.tag})
@@ -101,10 +101,10 @@ export default function DownloadCenter({ copy, initialData }: DownloadCenterProp
             <button
               type="button"
               onClick={() => setChannel("beta")}
-              className={`px-3 py-1.5 rounded-[2px] font-mono text-[12px] font-medium cursor-pointer transition-colors ${
+              className={`px-3.5 py-1.5 rounded-full font-mono text-[12px] font-medium cursor-pointer transition-colors ${
                 channel === "beta"
-                  ? "bg-chime-fill text-chime-on"
-                  : "border border-hairline bg-canvas text-ink-secondary hover:text-ink"
+                  ? "bg-brand-fill text-brand-on"
+                  : "text-ink-secondary hover:text-ink"
               }`}
             >
               {copy.channelBeta} ({data.beta.tag})
@@ -113,7 +113,7 @@ export default function DownloadCenter({ copy, initialData }: DownloadCenterProp
         </div>
 
         {activeRelease && (
-          <div className="flex flex-wrap items-center gap-3 text-[12px] font-mono text-ink-secondary">
+          <div className="flex flex-wrap items-center gap-3 text-[12.5px] font-mono text-ink-secondary">
             <span>
               {copy.publishedLabel}: {activeRelease.publishedAt.slice(0, 10)}
             </span>
@@ -121,20 +121,20 @@ export default function DownloadCenter({ copy, initialData }: DownloadCenterProp
               href={activeRelease.htmlUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 text-chime no-underline hover:underline"
+              className="inline-flex items-center gap-1.5 text-breeze no-underline hover:underline"
             >
               <span>{copy.releaseNotesBtn}</span>
-              <ExternalLink className="h-3 w-3" aria-hidden="true" />
+              <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
             </a>
           </div>
         )}
       </div>
 
-      {/* Primary OS & Arch Selector + Recommended Card */}
-      <div className="slab overflow-hidden">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-hairline bg-inset/60 px-4 py-3">
+      {/* Primary OS & Arch Selector + Spotlight Card */}
+      <div className="card-paper overflow-hidden">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-hairline bg-subtle/50 px-4 py-3 sm:px-5">
           <div
-            className="flex flex-wrap items-center gap-1.5"
+            className="inline-flex flex-wrap items-center gap-1 rounded-full border border-hairline bg-canvas p-1"
             role="tablist"
             aria-label="Operating system"
           >
@@ -148,9 +148,9 @@ export default function DownloadCenter({ copy, initialData }: DownloadCenterProp
                   userOverrodeSelectionRef.current = true;
                   setOsTab(os);
                 }}
-                className={`px-3 py-1.5 rounded-[2px] text-[12.5px] font-medium cursor-pointer transition-colors ${
+                className={`px-3.5 py-1 rounded-full text-[12.5px] font-medium cursor-pointer transition-colors ${
                   os === osTab
-                    ? "bg-surface text-ink border border-strong"
+                    ? "bg-surface text-ink shadow-sm border border-hairline"
                     : "text-ink-secondary hover:text-ink border border-transparent"
                 }`}
               >
@@ -159,7 +159,7 @@ export default function DownloadCenter({ copy, initialData }: DownloadCenterProp
             ))}
           </div>
 
-          <div className="flex items-center gap-1.5">
+          <div className="flex flex-wrap items-center gap-1.5">
             {(["aarch64", "x86_64"] as const).map((arch) => (
               <button
                 key={arch}
@@ -168,9 +168,9 @@ export default function DownloadCenter({ copy, initialData }: DownloadCenterProp
                   userOverrodeSelectionRef.current = true;
                   setSelectedArch(arch);
                 }}
-                className={`px-2.5 py-1 rounded-[2px] font-mono text-[11px] cursor-pointer transition-colors ${
+                className={`px-3 py-1 rounded-full font-mono text-[11.5px] cursor-pointer transition-colors ${
                   arch === selectedArch
-                    ? "bg-chime-soft text-chime border border-strong font-semibold"
+                    ? "bg-breeze-soft text-breeze border border-hairline font-semibold"
                     : "border border-hairline bg-surface text-ink-secondary hover:text-ink"
                 }`}
               >
@@ -180,19 +180,19 @@ export default function DownloadCenter({ copy, initialData }: DownloadCenterProp
           </div>
         </div>
 
-        <div className="p-5 sm:p-6 space-y-5 bg-surface">
+        <div className="p-5 sm:p-7 space-y-6 bg-surface">
           {recommended ? (
-            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border border-strong bg-canvas/50 rounded-[2px] p-4 sm:p-5">
-              <div className="space-y-1.5 min-w-0">
+            <div className="flex flex-col md:flex-row md:items-center justify-between gap-5 rounded-2xl border border-strong bg-canvas/60 p-5 sm:p-6">
+              <div className="space-y-2 min-w-0">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="rounded-[2px] bg-chime-soft px-2 py-0.5 font-mono text-[10.5px] font-semibold text-chime">
+                  <span className="rounded-full bg-breeze-soft px-2.5 py-0.5 text-[11px] font-semibold text-breeze">
                     {copy.recommendedBadge}
                   </span>
                   <span className="font-mono text-[11px] text-ink-muted">
                     {copy.detectedLabel}: {copy.sourceLabels[detectionSource]}
                   </span>
                 </div>
-                <div className="text-[17px] font-bold text-ink">{recommended.label}</div>
+                <div className="text-[19px] font-semibold text-ink">{recommended.label}</div>
                 <div className="font-mono text-[12px] text-ink-secondary truncate">
                   {recommended.filename} · {formatBytes(recommended.size)}
                 </div>
@@ -201,7 +201,7 @@ export default function DownloadCenter({ copy, initialData }: DownloadCenterProp
               <div className="flex flex-wrap items-center gap-2.5 shrink-0">
                 <a
                   href={recommended.url}
-                  className="btn-primary px-5 py-2.5 text-[13.5px] no-underline"
+                  className="btn-primary px-6 py-2.5 text-[14px] no-underline"
                 >
                   <Download className="h-4 w-4" aria-hidden="true" />
                   <span>{copy.downloadBtn}</span>
@@ -209,7 +209,7 @@ export default function DownloadCenter({ copy, initialData }: DownloadCenterProp
                 {recommended.sha256Url && (
                   <a
                     href={recommended.sha256Url}
-                    className="btn-secondary px-3 py-2.5 font-mono text-[11.5px] no-underline"
+                    className="btn-secondary px-4 py-2.5 font-mono text-[12px] no-underline"
                   >
                     .sha256
                   </a>
@@ -217,32 +217,30 @@ export default function DownloadCenter({ copy, initialData }: DownloadCenterProp
               </div>
             </div>
           ) : (
-            <div className="rounded-[2px] border border-hairline bg-canvas p-4 text-[13px] text-ink-secondary">
+            <div className="rounded-xl border border-hairline bg-canvas p-5 text-[13.5px] text-ink-secondary">
               {copy.noArtifacts}
             </div>
           )}
 
           {siblings.length > 0 && (
-            <div className="space-y-2.5">
-              <div className="font-mono text-[11px] uppercase tracking-wider text-ink-muted">
-                {copy.otherFormatsLabel}
-              </div>
-              <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="space-y-3">
+              <div className="text-[12px] font-medium text-ink-muted">{copy.otherFormatsLabel}</div>
+              <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
                 {siblings.map((item) => (
                   <a
                     key={item.filename}
                     href={item.url}
-                    className="rounded-[2px] border border-hairline bg-canvas/50 px-3.5 py-3 flex items-center justify-between gap-3 no-underline hover:border-strong transition-colors"
+                    className="rounded-xl border border-hairline bg-canvas/55 px-4 py-3.5 flex items-center justify-between gap-3 no-underline hover:border-strong transition-colors"
                   >
                     <div className="min-w-0">
-                      <div className="text-[13px] font-semibold text-ink truncate">
+                      <div className="text-[13.5px] font-semibold text-ink truncate">
                         {item.label}
                       </div>
-                      <div className="font-mono text-[11px] text-ink-muted tabular-nums">
+                      <div className="font-mono text-[11.5px] text-ink-muted tabular-nums mt-0.5">
                         {item.format} · {formatBytes(item.size)}
                       </div>
                     </div>
-                    <Download className="h-4 w-4 shrink-0 text-chime" aria-hidden="true" />
+                    <Download className="h-4 w-4 shrink-0 text-breeze" aria-hidden="true" />
                   </a>
                 ))}
               </div>
@@ -251,11 +249,11 @@ export default function DownloadCenter({ copy, initialData }: DownloadCenterProp
 
           {/* Toggle full platform matrix */}
           {activeRelease && (
-            <div className="pt-2 border-t border-hairline">
+            <div className="pt-4 border-t border-hairline">
               <button
                 type="button"
                 onClick={() => setShowAll((prev) => !prev)}
-                className="inline-flex items-center gap-1.5 text-[12.5px] font-medium text-ink-secondary hover:text-ink cursor-pointer"
+                className="inline-flex items-center gap-1.5 text-[13px] font-medium text-ink-secondary hover:text-ink cursor-pointer"
               >
                 {showAll ? (
                   <ChevronUp className="h-4 w-4" aria-hidden="true" />
@@ -270,20 +268,20 @@ export default function DownloadCenter({ copy, initialData }: DownloadCenterProp
                   {(["macos", "windows", "linux"] as const).map((os) => (
                     <div
                       key={os}
-                      className="rounded-[2px] border border-hairline bg-canvas/50 p-3.5 space-y-2.5"
+                      className="rounded-xl border border-hairline bg-canvas/55 p-4 space-y-3"
                     >
-                      <div className="text-[13px] font-semibold text-ink border-b border-hairline pb-2">
+                      <div className="text-[13.5px] font-semibold text-ink border-b border-hairline pb-2">
                         {OS_LABELS[os]}
                       </div>
                       <ul className="m-0 list-none p-0 space-y-2">
                         {activeRelease.downloads[os].map((asset) => (
                           <li
                             key={asset.filename}
-                            className="flex items-center justify-between gap-2 text-[12px]"
+                            className="flex items-center justify-between gap-2 text-[12.5px]"
                           >
                             <a
                               href={asset.url}
-                              className="text-ink no-underline hover:text-chime truncate"
+                              className="text-ink no-underline hover:text-breeze truncate"
                               title={asset.filename}
                             >
                               {asset.arch} · {asset.format}
@@ -305,39 +303,50 @@ export default function DownloadCenter({ copy, initialData }: DownloadCenterProp
 
       {/* Verification + Mobile Roadmap */}
       <div className="grid gap-6 md:grid-cols-2">
-        <div className="slab p-5 space-y-3">
-          <div className="flex items-center gap-2">
-            <ShieldCheck className="h-4 w-4 text-chime shrink-0" aria-hidden="true" />
-            <h2 className="text-[16px] font-bold text-ink m-0">{copy.verifyTitle}</h2>
+        <div className="card-paper p-6 space-y-3.5">
+          <div className="flex items-center gap-2.5">
+            <span className="inline-flex h-8 w-8 items-center justify-center rounded-xl bg-safe-soft text-safe">
+              <ShieldCheck className="h-4 w-4" aria-hidden="true" />
+            </span>
+            <h2 className="text-[16.5px] font-semibold text-ink m-0">{copy.verifyTitle}</h2>
           </div>
-          <p className="text-[13px] leading-relaxed text-ink-secondary m-0">
+          <p className="text-[13.5px] leading-[1.7] text-ink-secondary m-0">
             {renderInlineMarkdown(copy.verifyBody)}
           </p>
           {activeRelease?.sha256sumsUrl && (
             <a
               href={activeRelease.sha256sumsUrl}
-              className="btn-secondary px-3.5 py-2 font-mono text-[12px] no-underline"
+              className="btn-secondary px-4 py-2 font-mono text-[12px] no-underline"
             >
               {copy.checksumBtn}
             </a>
           )}
         </div>
 
-        <div className="slab p-5 space-y-3">
+        <div className="rounded-2xl border border-dashed border-strong bg-surface/65 p-6 space-y-3.5">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="flex items-center gap-2">
-              <Smartphone className="h-4 w-4 text-chime shrink-0" aria-hidden="true" />
-              <h2 className="text-[16px] font-bold text-ink m-0">{copy.mobileRoadmapTitle}</h2>
+            <div className="flex items-center gap-2.5">
+              <span className="inline-flex h-8 w-8 items-center justify-center rounded-xl bg-breeze-soft text-breeze">
+                <Smartphone className="h-4 w-4" aria-hidden="true" />
+              </span>
+              <h2 className="text-[16.5px] font-semibold text-ink m-0">
+                {copy.mobileRoadmapTitle}
+              </h2>
             </div>
-            <span className="badge-mono text-chime">{copy.mobileRoadmapBadge}</span>
+            <span className="pill-tag font-mono text-[11px] text-breeze">
+              {copy.mobileRoadmapBadge}
+            </span>
           </div>
-          <p className="text-[13px] leading-relaxed text-ink-secondary m-0">
+          <p className="text-[13.5px] leading-[1.7] text-ink-secondary m-0">
             {copy.mobileRoadmapBody}
           </p>
-          <ul className="m-0 list-none p-0 space-y-1 text-[12.5px] text-ink-secondary">
+          <ul className="m-0 list-none p-0 space-y-1.5 text-[13px] text-ink-secondary">
             {copy.mobileTargets.map((target) => (
-              <li key={target} className="flex items-start gap-2">
-                <span className="mt-1.5 h-1.5 w-1.5 shrink-0 bg-chime" aria-hidden="true" />
+              <li key={target} className="flex items-start gap-2.5">
+                <span
+                  className="mt-2 h-1.5 w-1.5 rounded-full bg-breeze shrink-0"
+                  aria-hidden="true"
+                />
                 <span>{target}</span>
               </li>
             ))}

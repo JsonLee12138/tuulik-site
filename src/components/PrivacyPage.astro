@@ -11,7 +11,7 @@ interface Props {
 function formatInlineCode(text: string): string {
   return text.replace(
     /`([^`]+)`/g,
-    '<code class="rounded-[2px] border border-hairline bg-inset px-1 py-0.5 font-mono text-[12px] text-ink">$1</code>',
+    '<code class="rounded-md border border-hairline bg-subtle px-1.5 py-0.5 font-mono text-[12.5px] text-ink">$1</code>',
   );
 }
 
@@ -28,73 +28,91 @@ const page = copy.privacyPage;
 >
   <Header locale={locale} subpath="privacy" />
 
-  <main class="drafting-grid min-h-[75vh]">
-    <div class="mx-auto max-w-[960px] px-4 py-12 sm:px-6 sm:py-16 space-y-8">
-      <div class="space-y-3 border-b border-hairline pb-6">
+  <main class="hero-aura min-h-[75vh]">
+    <div class="mx-auto max-w-[1080px] px-4 py-12 sm:px-6 sm:py-16 space-y-10">
+      <div class="max-w-[760px] space-y-3 border-b border-hairline pb-8">
         <div class="flex flex-wrap items-center gap-2">
-          <span class="badge-mono text-chime">{page.eyebrow}</span>
-          <span class="rounded-[2px] bg-chime-soft px-2 py-0.5 font-mono text-[11px] font-semibold text-chime">
+          <span class="pill-tag text-breeze">{page.eyebrow}</span>
+          <span class="rounded-full bg-safe-soft px-3 py-1 text-[11.5px] font-medium text-safe">
             {page.limitedUseBadge}
           </span>
         </div>
-        <h1 class="text-[32px] sm:text-[42px] font-bold tracking-[-0.025em] leading-[1.12] text-ink m-0">
+        <h1 class="font-display text-[36px] sm:text-[48px] font-medium tracking-[-0.025em] leading-[1.1] text-ink m-0">
           {page.title}
         </h1>
-        <p class="text-[15.5px] leading-relaxed text-ink-secondary m-0">
+        <p class="text-[16px] leading-[1.7] text-ink-secondary m-0">
           {page.subtitle}
         </p>
         <p class="font-mono text-[12px] text-ink-muted m-0">{page.effectiveDate}</p>
       </div>
 
-      <div class="slab p-4 sm:p-5 space-y-2">
-        <div class="font-mono text-[11px] uppercase tracking-wider text-ink-muted">
-          {page.tocTitle}
-        </div>
-        <div class="flex flex-wrap gap-x-4 gap-y-1.5 text-[13px]">
+      <div class="grid gap-8 lg:grid-cols-[240px_1fr] lg:items-start lg:gap-10">
+        <!-- Sticky TOC Sidebar -->
+        <aside class="lg:sticky lg:top-20 rounded-2xl border border-hairline bg-surface p-5 space-y-3 shadow-[var(--shadow-card)]">
+          <div class="text-[11.5px] font-semibold uppercase tracking-wider text-ink-muted">
+            {page.tocTitle}
+          </div>
+          <nav aria-label={page.tocTitle} class="flex flex-col gap-2 text-[13px]">
+            {
+              page.sections.map((section) => (
+                <a
+                  href={`#${section.id}`}
+                  class="text-ink-secondary no-underline hover:text-breeze transition-colors leading-snug"
+                >
+                  {section.heading}
+                </a>
+              ))
+            }
+          </nav>
+        </aside>
+
+        <!-- Serene Long-Form Reader -->
+        <article class="card-paper p-6 sm:p-10 divide-y divide-hairline">
           {
-            page.sections.map((section) => (
-              <a href={`#${section.id}`} class="text-ink-secondary no-underline hover:text-chime transition-colors">
-                {section.heading}
-              </a>
+            page.sections.map((section, idx) => (
+              <section
+                id={section.id}
+                class:list={[
+                  'space-y-3.5 scroll-mt-24',
+                  idx === 0 ? 'pb-7' : idx === page.sections.length - 1 ? 'pt-7' : 'py-7',
+                ]}
+              >
+                <h2 class="font-display text-[22px] sm:text-[24px] font-medium tracking-[-0.015em] text-ink m-0">
+                  {section.heading}
+                </h2>
+                {section.paragraphs.map((p) => (
+                  <p
+                    class="text-[14.5px] leading-[1.75] text-ink-secondary m-0"
+                    set:html={formatInlineCode(p)}
+                  />
+                ))}
+                {section.bullets && (
+                  <ul class="m-0 list-none p-0 pt-1 space-y-2.5 text-[14px] leading-[1.7] text-ink-secondary">
+                    {section.bullets.map((b) => (
+                      <li class="flex items-start gap-2.5">
+                        <span class="mt-2.5 h-1.5 w-1.5 rounded-full bg-breeze shrink-0" aria-hidden="true" />
+                        <span set:html={formatInlineCode(b)} />
+                      </li>
+                    ))}
+                  </ul>
+                )}
+                {section.link && (
+                  <div class="pt-1">
+                    <a
+                      href={section.link.href}
+                      target={section.link.href.startsWith('http') ? '_blank' : undefined}
+                      rel={section.link.href.startsWith('http') ? 'noopener noreferrer' : undefined}
+                      class="inline-flex items-center gap-1.5 text-[13.5px] font-medium text-breeze no-underline hover:underline"
+                    >
+                      <span>{section.link.label}</span>
+                      {section.link.href.startsWith('http') && <span aria-hidden="true">↗</span>}
+                    </a>
+                  </div>
+                )}
+              </section>
             ))
           }
-        </div>
-      </div>
-
-      <div class="space-y-5">
-        {
-          page.sections.map((section) => (
-            <section id={section.id} class="slab p-5 sm:p-6 space-y-3 scroll-mt-20">
-              <h2 class="text-[18px] sm:text-[20px] font-bold text-ink m-0">{section.heading}</h2>
-              {section.paragraphs.map((p) => (
-                <p class="text-[14px] leading-relaxed text-ink-secondary m-0" set:html={formatInlineCode(p)} />
-              ))}
-              {section.bullets && (
-                <ul class="m-0 list-none p-0 space-y-2 text-[13.5px] text-ink-secondary">
-                  {section.bullets.map((b) => (
-                    <li class="flex items-start gap-2.5">
-                      <span class="mt-2 h-1.5 w-1.5 shrink-0 bg-chime" aria-hidden="true" />
-                      <span set:html={formatInlineCode(b)} />
-                    </li>
-                  ))}
-                </ul>
-              )}
-              {section.link && (
-                <div class="pt-1">
-                  <a
-                    href={section.link.href}
-                    target={section.link.href.startsWith('http') ? '_blank' : undefined}
-                    rel={section.link.href.startsWith('http') ? 'noopener noreferrer' : undefined}
-                    class="inline-flex items-center gap-1 text-[13px] font-medium text-chime no-underline hover:underline"
-                  >
-                    <span>{section.link.label}</span>
-                    {section.link.href.startsWith('http') && <span aria-hidden="true">↗</span>}
-                  </a>
-                </div>
-              )}
-            </section>
-          ))
-        }
+        </article>
       </div>
     </div>
   </main>

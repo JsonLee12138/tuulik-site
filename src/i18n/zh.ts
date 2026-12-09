@@ -58,8 +58,17 @@ export const zh: SiteCopy = {
       "桌面端现已可用（macOS · Windows · Linux）· 移动端（iOS / Android）基于跨平台 Rust 内核规划中",
   },
   sandbox: {
-    windowTitle: "tuulik-daemon · 风铃智能分拣工作台",
+    windowTitle: "Tuulik · 风铃收件箱",
     daemonBadge: "IMAP IDLE · 本地 SQLite + FTS5",
+    queuesLabel: "风铃队列",
+    accountsLabel: "已连邮箱",
+    localNote: "全程在本地设备完成 · 零云端中转",
+    verdictLabel: "本地分拣判定",
+    accounts: [
+      { name: "Gmail", protocol: "XOAUTH2" },
+      { name: "网易 163", protocol: "RFC 2971" },
+      { name: "QQ 邮箱", protocol: "Mod UTF-7" },
+    ],
     tiers: {
       instant: {
         label: "即时响铃",
@@ -69,16 +78,20 @@ export const zh: SiteCopy = {
         messages: [
           {
             from: "Google 安全中心",
+            account: "Gmail",
             subject: "安全提醒：MacBook Pro 上的新登录",
             snippet: "如果是您本人操作，则无需执行任何操作...",
+            body: "系统检测到你的 Google 账号在 MacBook Pro 上完成了新登录。Tuulik 通过本地 L0 确定性规则在 0.4ms 内完成识别并触发即时系统提醒，全程未调用任何云端模型。",
             tag: "安全告警 · 即时",
             pipeline: "L0 规则",
             time: "刚刚",
           },
           {
             from: "GitHub",
+            account: "网易 163",
             subject: "[GitHub] 您的登录验证码：482910",
             snippet: "请输入此一次性验证码以完成会话确认。",
+            body: "你的一次性登录验证码为 482910，将在 10 分钟后失效。由 tuulik-daemon 通过网易 163 IMAP IDLE 长连接实时推送并在本机立即提取。",
             tag: "验证码 · 即时",
             pipeline: "L0 正则",
             time: "4 分钟前",
@@ -89,20 +102,24 @@ export const zh: SiteCopy = {
         label: "平静摘要",
         badge: "定时汇总",
         ruleLabel: "L1 Laya ONNX / L2 批处理",
-        summary: "工作进展、部署回执与协作成交动态汇总成安静摘要，不打断专注。",
+        summary: "工作进展、部署回执与协作动态汇总成安静摘要，不打断专注。",
         messages: [
           {
             from: "Linear",
+            account: "Gmail",
             subject: "Tuulik · 4 个任务已流转至待审阅",
             snippet: "OAuth 本地回环授权、同步游标保护与构建门禁...",
+            body: "过去一小时共有 4 个项目议题更新状态至待审阅。端侧 L1 Laya ONNX 将该类协作通知判定为「平静摘要」，在预设阅读窗口统一呈现。",
             tag: "协作 · 摘要",
             pipeline: "L1 ONNX",
             time: "18 分钟前",
           },
           {
             from: "Cloudflare",
+            account: "QQ 邮箱",
             subject: "Worker 部署成功：tuulik-site",
             snippet: "自定义域名与边缘 HTTPS 证书已生效。",
+            body: "tuulik.jsonlee12138.com 生产环境构建并发布完成。已自动归入工程基础设施摘要队列，不弹出桌面打断提醒。",
             tag: "基础设施 · 摘要",
             pipeline: "L1 ONNX",
             time: "1 小时前",
@@ -117,16 +134,20 @@ export const zh: SiteCopy = {
         messages: [
           {
             from: "Weekly Rust Digest",
+            account: "Gmail",
             subject: "Issue #590 — 零拷贝 IMAP 解析与 Tokio 实践",
             snippet: "已静默归入订阅周报，方便周末统一阅读。",
+            body: "该技术周刊命中了从你过往两次操作中自动蒸馏出的 L0 发件人规则——全程零网络请求、零 Token 消耗即可安静归档。",
             tag: "技术周报 · 静默",
             pipeline: "L0 蒸馏",
             time: "3 小时前",
           },
           {
             from: "云服务账单通知",
+            account: "网易 163",
             subject: "本月账单明细与优惠活动通知",
             snippet: "命中本地蒸馏规则，静默归档并支持批量审阅清理。",
+            body: "来自重复发件人的营销通知已由本地 L0 规则直接拦截为静默，并保留在待审阅整理队列中，未经确认绝不永久删除。",
             tag: "推广通知 · 静默",
             pipeline: "L0 蒸馏",
             time: "5 小时前",
@@ -147,7 +168,7 @@ export const zh: SiteCopy = {
     sectionSubtitle:
       "关闭桌面窗口即彻底销毁 WebView，释放全部前端内存。后台收信、凭据加密、规则蒸馏与 MCP 工具链完全沉淀在纯 Rust 内核中，为桌面端与未来移动端共享。",
     daemon: {
-      eyebrow: "01 · 无头后台守护进程",
+      eyebrow: "无头后台守护进程",
       title: "关闭窗口后零 WebView 内存驻留",
       description:
         "tuulik-daemon 原生运行于 macOS、Windows 与 Linux 后台，持续维持 RFC 2177 IMAP IDLE 长连接、休眠唤醒恢复与系统原生通知，无需常驻任何浏览器内核。",
@@ -163,7 +184,7 @@ export const zh: SiteCopy = {
       ],
     },
     aiPipeline: {
-      eyebrow: "02 · 分层本地 AI 与规则蒸馏",
+      eyebrow: "分层本地 AI 与规则蒸馏",
       title: "越用越快、越用越省的本地分拣管线",
       description:
         "新邮件优先匹配确定性本地规则；你每次对通知档位或分类的纠偏都会自动蒸馏为 L0 规则，让重复邮件彻底摆脱对云端大模型的依赖。",
@@ -179,7 +200,7 @@ export const zh: SiteCopy = {
       ],
     },
     providers: {
-      eyebrow: "03 · 国内外邮局协议原生兼容",
+      eyebrow: "国内外邮局协议适配",
       title: "海外 OAuth2 与国内邮局古怪细节一次搞定",
       description: "内置国内外主流邮局专属协议适配器，直连官方服务器，无需任何第三方云端中转。",
       bullets: [
@@ -197,7 +218,7 @@ export const zh: SiteCopy = {
       ],
     },
     platforms: {
-      eyebrow: "04 · 平台规划",
+      eyebrow: "桌面端与移动端规划",
       title: "桌面端已就绪，移动端蓄势待发。",
       description:
         "Tuulik 的三大核心 Crate（tuulik-core、tuulik-mail、tuulik-ai）完全剥离桌面 GUI 与 Tauri 依赖，可在不重写邮箱协议与加密逻辑的前提下直接驱动移动端。",
@@ -233,19 +254,19 @@ export const zh: SiteCopy = {
     privacyLinkLabel: "阅读完整《隐私权政策》与 Google 受限使用合规声明 →",
     items: [
       {
-        code: "SEC-01",
+        code: "钥匙串加密",
         title: "单根密钥本地加密库",
         detail:
           "LazyCredentialStore 仅在系统钥匙串写入一条 32 字节根密钥；各邮箱 OAuth 令牌与授权码均通过 HMAC-SHA256 派生子密钥 + AES-256-GCM 绑定用户身份加密落盘，并在内存释放时清零。",
       },
       {
-        code: "SEC-02",
+        code: "直连服务端",
         title: "零云端中转、零遥测埋点",
         detail:
           "Tuulik 直接从你的电脑通过 TLS 连接邮箱服务器。我们不设任何云端数据库、埋点上报或广告追踪。",
       },
       {
-        code: "SEC-03",
+        code: "人工确认门禁",
         title: "标记审阅后清理（Mark-and-Review）",
         detail:
           "AI 建议清理的邮件会先进入审阅队列并受发件人白名单保护；永久删除等破坏性操作必须经人工确认并触发系统身份验证。",
