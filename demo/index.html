@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Tuulik Interactive Demo</title>
+    <link rel="icon" type="image/svg+xml" href="/app-demo/favicon.svg" />
+    <script>
+      (function () {
+        try {
+          var params = new URLSearchParams(window.location.search);
+          var theme = params.get("theme");
+          if (theme === "dark" || theme === "light") {
+            localStorage.setItem("tuulik.theme.preference", theme);
+            document.documentElement.classList.toggle("dark", theme === "dark");
+            document.documentElement.style.colorScheme = theme;
+          }
+          var lang = params.get("lang");
+          if (lang === "en" || lang === "zh" || lang === "zh-CN") {
+            localStorage.setItem("tuulik.locale", lang === "en" ? "en" : "zh-CN");
+          }
+        } catch {}
+      })();
+    </script>
+  </head>
+  <body class="min-h-screen overflow-hidden bg-background text-foreground antialiased">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

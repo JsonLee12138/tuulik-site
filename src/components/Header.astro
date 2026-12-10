@@ -19,6 +19,7 @@ const safetyHref = subpath ? `${homeUrl}#safety` : '#safety';
 const downloadHref = localePath(locale, 'download');
 const changelogHref = localePath(locale, 'changelog');
 const privacyHref = localePath(locale, 'privacy');
+const demoHref = localePath(locale, 'demo');
 ---
 
 <header
@@ -72,6 +73,18 @@ const privacyHref = localePath(locale, 'privacy');
         class="rounded-full px-3 py-1.5 no-underline text-ink-secondary hover:text-ink transition-colors whitespace-nowrap"
       >
         {copy.nav.safety}
+      </a>
+      <a
+        href={demoHref}
+        aria-current={subpath === 'demo' ? 'page' : undefined}
+        class:list={[
+          'rounded-full px-3 py-1.5 no-underline transition-colors whitespace-nowrap',
+          subpath === 'demo'
+            ? 'bg-subtle text-ink font-semibold'
+            : 'text-ink-secondary hover:text-ink',
+        ]}
+      >
+        {copy.nav.demo}
       </a>
       <a
         href={downloadHref}
@@ -228,6 +241,16 @@ const privacyHref = localePath(locale, 'privacy');
         class="rounded-xl border border-hairline bg-canvas/50 px-3 py-2 no-underline text-ink-secondary"
       >
         {copy.nav.safety}
+      </a>
+      <a
+        href={demoHref}
+        aria-current={subpath === 'demo' ? 'page' : undefined}
+        class:list={[
+          'rounded-xl border border-hairline px-3 py-2 no-underline transition-colors',
+          subpath === 'demo' ? 'bg-subtle text-ink font-semibold' : 'bg-canvas/50 text-ink-secondary',
+        ]}
+      >
+        {copy.nav.demo}
       </a>
       <a
         href={downloadHref}

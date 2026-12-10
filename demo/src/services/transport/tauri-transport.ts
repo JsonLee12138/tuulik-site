@@ -1,0 +1,939 @@
+import { invoke } from "@tauri-apps/api/core";
+import {
+  TUULIK_COMMANDS,
+  type AccountSummary,
+  type AcpConfig,
+  type AiEngineConfig,
+  type AiProbeResult,
+  type AiRoutingStatus,
+  type AnalysisStats,
+  type ApprovalPolicy,
+  type ApprovalProposalSummary,
+  type ApprovalReviewWakePayload,
+  type AuthenticateAcpInput,
+  type AuthenticateAcpResult,
+  type AutostartStatus,
+  type BatchMessageMutationResult,
+  type BatchTriageStatus,
+  type CancelBatchTriageResult,
+  type CancelLayaDownloadResult,
+  type CancelOAuthLoginInput,
+  type CancelOAuthLoginResult,
+  type CategorySummary,
+  type CleanupExecutionResult,
+  type CleanupPlan,
+  type CliInstallStatus,
+  type ComposeDraft,
+  type CopyCredentialSecretInput,
+  type CopyCredentialSecretResult,
+  type CopyMessageOtpInput,
+  type CopyMessageOtpResult,
+  type CreateAccountInput,
+  type CreateCategoryInput,
+  type CredentialSummary,
+  type DaemonStatus,
+  type DeleteAccountInput,
+  type DeleteAccountResult,
+  type DeleteCategoryInput,
+  type DeleteCategoryResult,
+  type DeleteComposeDraftInput,
+  type DeleteComposeDraftResult,
+  type DeleteCredentialInput,
+  type DeleteCredentialResult,
+  type DeleteLayaModelResult,
+  type DeleteRuleInput,
+  type DeleteRuleResult,
+  type DetectMailProviderInput,
+  type DistillationRunSummary,
+  type DownloadLayaModelInput,
+  type DownloadLayaModelResult,
+  type DownloadMessageAttachmentInput,
+  type DownloadMessageAttachmentResult,
+  type ExecuteCleanupInput,
+  type FailedReplyDraftDto,
+  type FolderCounts,
+  type GetAnalysisStatsInput,
+  type GetFolderCountsInput,
+  type GetMessageDetailInput,
+  type GetOutboundReplyInput,
+  type LayaRuntimeStatus,
+  type ListAiModelsInput,
+  type ListAiModelsResult,
+  type ListAuditLogsInput,
+  type ListAuditLogsResult,
+  type ListDigestBatchInput,
+  type ListDigestBatchResponseDto,
+  type ListDistillationRunsInput,
+  type ListDistillationRunsResult,
+  type ListFolderSyncStatesInput,
+  type ListFolderSyncStatesResult,
+  type ListMessagesInput,
+  type ListMessagesResult,
+  type McpIntegrationItem,
+  type McpIntegrationsList,
+  type MarkMessageReadInput,
+  type MarkMessageReadResult,
+  type MarkMessageTriageInput,
+  type MarkNotSpamInput,
+  type MessageDetail,
+  type MessageSearchHit,
+  type NotificationNavigationEvent,
+  type NotificationPolicy,
+  type OpenOsNotificationSettingsResult,
+  type OsNotificationPermissionStatus,
+  type PlanCleanupInput,
+  type ProbeAcpConnectionInput,
+  type ProbeAcpConnectionResult,
+  type ProbeAiSlotInput,
+  type ProviderDetection,
+  type ReauthorizeAccountInput,
+  type RecordMessageBehaviorInput,
+  type RecordMessageBehaviorResult,
+  type ReportSpamInput,
+  type ResolveApprovalBatchInput,
+  type ResolveApprovalBatchResult,
+  type RestoreMessagesInput,
+  type RollbackDistillationRunInput,
+  type RollbackDistillationRunResult,
+  type RuleListResponse,
+  type RunDistillationInput,
+  type SaveAcpConfigInput,
+  type SaveAiConfigInput,
+  type SaveApprovalPolicyInput,
+  type SaveComposeDraftInput,
+  type SaveCredentialInput,
+  type SaveNotificationPolicyInput,
+  type SearchMessagesInput,
+  type SendMailInput,
+  type SendMailResult,
+  type SendQuickReplyInput,
+  type SendQuickReplyResult,
+  type SetAutostartEnabledInput,
+  type SetMessageStarredInput,
+  type SetMessageStarredResult,
+  type StartOAuthLoginInput,
+  type StartOAuthLoginResult,
+  type TestAccountConnectionInput,
+  type TestAccountConnectionResult,
+  type TriageAllMessagesInput,
+  type TriageAllMessagesResult,
+  type TriageMarkResult,
+  type TriggerAccountSyncInput,
+  type TriggerAccountSyncResult,
+  type TuulikTransport,
+  type UndoAuditActionInput,
+  type UndoAuditActionResult,
+  type UnsubscribeSenderInput,
+  type UnsubscribeSenderResult,
+  type UpdateAccountInput,
+  type UpdateCategoryInput,
+} from "./types";
+
+export type TauriInvoker = <T>(
+  command: string,
+  args?: Record<string, unknown>,
+) => Promise<T>;
+
+function compactArgs(entries: Record<string, unknown>): Record<string, unknown> {
+  const result: Record<string, unknown> = {};
+  for (const [key, value] of Object.entries(entries)) {
+    if (value !== undefined) {
+      result[key] = value;
+    }
+  }
+  return result;
+}
+
+export class TauriTransport implements TuulikTransport {
+  readonly mode = "tauri" as const;
+  private readonly invoker: TauriInvoker;
+
+  constructor(invoker: TauriInvoker = invoke) {
+    this.invoker = invoker;
+  }
+
+  getDaemonStatus(): Promise<DaemonStatus> {
+    return this.invoker<DaemonStatus>(TUULIK_COMMANDS.getDaemonStatus);
+  }
+
+  listAccounts(): Promise<AccountSummary[]> {
+    return this.invoker<AccountSummary[]>(TUULIK_COMMANDS.listAccounts);
+  }
+
+  listCategories(): Promise<CategorySummary[]> {
+    return this.invoker<CategorySummary[]>(TUULIK_COMMANDS.listCategories);
+  }
+
+  createCategory(input: CreateCategoryInput): Promise<CategorySummary> {
+    return this.invoker<CategorySummary>(
+      TUULIK_COMMANDS.createCategory,
+      compactArgs({
+        id: input.id,
+        name: input.name,
+        descriptionPrompt: input.descriptionPrompt,
+        defaultUrgency: input.defaultUrgency,
+        defaultMerge: input.defaultMerge,
+        colorToken: input.colorToken,
+        sortOrder: input.sortOrder,
+      }),
+    );
+  }
+
+  updateCategory(input: UpdateCategoryInput): Promise<CategorySummary> {
+    return this.invoker<CategorySummary>(
+      TUULIK_COMMANDS.updateCategory,
+      compactArgs({
+        categoryId: input.categoryId,
+        name: input.name,
+        descriptionPrompt: input.descriptionPrompt,
+        defaultUrgency: input.defaultUrgency,
+        defaultMerge: input.defaultMerge,
+        colorToken: input.colorToken,
+        sortOrder: input.sortOrder,
+      }),
+    );
+  }
+
+  deleteCategory(input: DeleteCategoryInput): Promise<DeleteCategoryResult> {
+    return this.invoker<DeleteCategoryResult>(
+      TUULIK_COMMANDS.deleteCategory,
+      compactArgs({
+        categoryId: input.categoryId,
+        fallbackCategoryId: input.fallbackCategoryId,
+      }),
+    );
+  }
+
+  listPendingApprovals(): Promise<ApprovalProposalSummary[]> {
+    return this.invoker<ApprovalProposalSummary[]>(TUULIK_COMMANDS.listPendingApprovals);
+  }
+
+  getAiRoutingStatus(): Promise<AiRoutingStatus> {
+    return this.invoker<AiRoutingStatus>(TUULIK_COMMANDS.getAiRoutingStatus);
+  }
+
+  listCredentials(): Promise<CredentialSummary[]> {
+    return this.invoker<CredentialSummary[]>(TUULIK_COMMANDS.listCredentials);
+  }
+
+  saveCredential(input: SaveCredentialInput): Promise<CredentialSummary> {
+    return this.invoker<CredentialSummary>(TUULIK_COMMANDS.saveCredential, {
+      id: input.id,
+      label: input.label,
+      kind: input.kind,
+      accountOrProvider: input.accountOrProvider,
+      secret: input.secret,
+    });
+  }
+
+  deleteCredential(input: DeleteCredentialInput): Promise<DeleteCredentialResult> {
+    return this.invoker<DeleteCredentialResult>(TUULIK_COMMANDS.deleteCredential, {
+      id: input.id,
+    });
+  }
+
+  copyCredentialSecret(
+    input: CopyCredentialSecretInput,
+  ): Promise<CopyCredentialSecretResult> {
+    return this.invoker<CopyCredentialSecretResult>(
+      TUULIK_COMMANDS.copyCredentialSecret,
+      {
+        id: input.id,
+      },
+    );
+  }
+
+  detectMailProvider(input: DetectMailProviderInput): Promise<ProviderDetection> {
+    return this.invoker<ProviderDetection>(TUULIK_COMMANDS.detectMailProvider, {
+      email: input.email,
+    });
+  }
+
+  createAccount(input: CreateAccountInput): Promise<AccountSummary> {
+    return this.invoker<AccountSummary>(
+      TUULIK_COMMANDS.createAccount,
+      compactArgs({
+        email: input.email,
+        displayName: input.displayName,
+        providerId: input.providerId,
+        authMode: input.authMode,
+        imapHost: input.imapHost,
+        imapPort: input.imapPort,
+        smtpHost: input.smtpHost,
+        smtpPort: input.smtpPort,
+        secret: input.secret,
+      }),
+    );
+  }
+
+  triggerAccountSync(
+    input: TriggerAccountSyncInput = {},
+  ): Promise<TriggerAccountSyncResult> {
+    return this.invoker<TriggerAccountSyncResult>(
+      TUULIK_COMMANDS.triggerAccountSync,
+      compactArgs({
+        accountId: input.accountId,
+        folderRole: input.folderRole,
+        fetchOlder: input.fetchOlder,
+      }),
+    );
+  }
+
+  listMessages(input: ListMessagesInput = {}): Promise<ListMessagesResult> {
+    return this.invoker<ListMessagesResult>(
+      TUULIK_COMMANDS.listMessages,
+      compactArgs({
+        accountId: input.accountId,
+        categoryId: input.categoryId,
+        folderRole: input.folderRole,
+        unreadOnly: input.unreadOnly,
+        limit: input.limit,
+        offset: input.offset,
+        cursor: input.cursor ?? undefined,
+      }),
+    );
+  }
+
+  searchMessages(input: SearchMessagesInput): Promise<MessageSearchHit[]> {
+    return this.invoker<MessageSearchHit[]>(
+      TUULIK_COMMANDS.searchMessages,
+      compactArgs({
+        query: input.query,
+        accountId: input.accountId,
+        categoryId: input.categoryId,
+        limit: input.limit,
+      }),
+    );
+  }
+
+  getMessageDetail(input: GetMessageDetailInput): Promise<MessageDetail> {
+    return this.invoker<MessageDetail>(TUULIK_COMMANDS.getMessageDetail, {
+      messageId: input.messageId,
+    });
+  }
+
+  markMessageRead(input: MarkMessageReadInput): Promise<MarkMessageReadResult> {
+    return this.invoker<MarkMessageReadResult>(TUULIK_COMMANDS.markMessageRead, {
+      messageId: input.messageId,
+      isRead: input.isRead,
+    });
+  }
+
+  getAiConfig(): Promise<AiEngineConfig> {
+    return this.invoker<AiEngineConfig>(TUULIK_COMMANDS.getAiConfig);
+  }
+
+  saveAiConfig(input: SaveAiConfigInput): Promise<AiEngineConfig> {
+    return this.invoker<AiEngineConfig>(TUULIK_COMMANDS.saveAiConfig, {
+      decisionSlot: input.decisionSlot,
+      generativeSlot: input.generativeSlot,
+      globalPreferencePrompt: input.globalPreferencePrompt,
+      otpBypassSilent: input.otpBypassSilent,
+    });
+  }
+
+  probeAiSlot(input: ProbeAiSlotInput): Promise<AiProbeResult> {
+    return this.invoker<AiProbeResult>(
+      TUULIK_COMMANDS.probeAiSlot,
+      compactArgs({
+        slot: input.slot,
+        modelOverride: input.modelOverride,
+      }),
+    );
+  }
+
+  listAiModels(input: ListAiModelsInput): Promise<ListAiModelsResult> {
+    return this.invoker<ListAiModelsResult>(
+      TUULIK_COMMANDS.listAiModels,
+      compactArgs({
+        slot: input.slot,
+        provider: input.provider,
+        endpoint: input.endpoint,
+        credentialId: input.credentialId ?? null,
+        apiKey: input.apiKey ?? null,
+      }),
+    );
+  }
+
+  triageAllMessages(
+    input: TriageAllMessagesInput = {},
+  ): Promise<TriageAllMessagesResult> {
+    return this.invoker<TriageAllMessagesResult>(
+      TUULIK_COMMANDS.triageAllMessages,
+      compactArgs({
+        accountId: input.accountId,
+        scope: input.scope,
+        includeAlreadyTriaged: input.includeAlreadyTriaged,
+        limit: input.limit,
+      }),
+    );
+  }
+
+  getBatchTriageStatus(): Promise<BatchTriageStatus> {
+    return this.invoker<BatchTriageStatus>(TUULIK_COMMANDS.getBatchTriageStatus);
+  }
+
+  cancelBatchTriage(): Promise<CancelBatchTriageResult> {
+    return this.invoker<CancelBatchTriageResult>(
+      TUULIK_COMMANDS.cancelBatchTriage,
+    );
+  }
+
+  getLayaRuntimeStatus(): Promise<LayaRuntimeStatus> {
+    return this.invoker<LayaRuntimeStatus>(TUULIK_COMMANDS.getLayaRuntimeStatus);
+  }
+
+  downloadLayaModel(
+    input: DownloadLayaModelInput = {},
+  ): Promise<DownloadLayaModelResult> {
+    return this.invoker<DownloadLayaModelResult>(
+      TUULIK_COMMANDS.downloadLayaModel,
+      compactArgs({
+        variant: input.variant,
+        mirror: input.mirror,
+      }),
+    );
+  }
+
+  cancelLayaDownload(): Promise<CancelLayaDownloadResult> {
+    return this.invoker<CancelLayaDownloadResult>(
+      TUULIK_COMMANDS.cancelLayaDownload,
+    );
+  }
+
+  deleteLayaModel(): Promise<DeleteLayaModelResult> {
+    return this.invoker<DeleteLayaModelResult>(TUULIK_COMMANDS.deleteLayaModel);
+  }
+
+  getAcpConfig(): Promise<AcpConfig> {
+    return this.invoker<AcpConfig>(TUULIK_COMMANDS.getAcpConfig);
+  }
+
+  saveAcpConfig(input: SaveAcpConfigInput): Promise<AcpConfig> {
+    return this.invoker<AcpConfig>(TUULIK_COMMANDS.saveAcpConfig, {
+      config: input,
+    });
+  }
+
+  probeAcpConnection(
+    input: ProbeAcpConnectionInput = {},
+  ): Promise<ProbeAcpConnectionResult> {
+    return this.invoker<ProbeAcpConnectionResult>(
+      TUULIK_COMMANDS.probeAcpConnection,
+      compactArgs({
+        config: input.config ?? null,
+      }),
+    );
+  }
+
+  authenticateAcpAgent(
+    input: AuthenticateAcpInput,
+  ): Promise<AuthenticateAcpResult> {
+    return this.invoker<AuthenticateAcpResult>(
+      TUULIK_COMMANDS.authenticateAcpAgent,
+      compactArgs({
+        methodId: input.methodId,
+        config: input.config ?? null,
+      }),
+    );
+  }
+
+  listRules(): Promise<RuleListResponse> {
+    return this.invoker<RuleListResponse>(TUULIK_COMMANDS.listRules);
+  }
+
+  markMessageTriage(input: MarkMessageTriageInput): Promise<TriageMarkResult> {
+    return this.invoker<TriageMarkResult>(
+      TUULIK_COMMANDS.markMessageTriage,
+      compactArgs({
+        messageId: input.messageId,
+        categoryId: input.categoryId,
+        urgency: input.urgency,
+        scope: input.scope,
+        userNote: input.userNote,
+      }),
+    );
+  }
+
+  deleteRule(input: DeleteRuleInput): Promise<DeleteRuleResult> {
+    return this.invoker<DeleteRuleResult>(TUULIK_COMMANDS.deleteRule, {
+      ruleId: input.ruleId,
+    });
+  }
+
+  getNotificationPolicy(): Promise<NotificationPolicy> {
+    return this.invoker<NotificationPolicy>(TUULIK_COMMANDS.getNotificationPolicy);
+  }
+
+  saveNotificationPolicy(
+    input: SaveNotificationPolicyInput,
+  ): Promise<NotificationPolicy> {
+    return this.invoker<NotificationPolicy>(
+      TUULIK_COMMANDS.saveNotificationPolicy,
+      compactArgs({
+        digestIntervalMinutes: input.digestIntervalMinutes,
+        digestFixedTimes: input.digestFixedTimes,
+        quietHoursEnabled: input.quietHoursEnabled,
+        quietHoursStart: input.quietHoursStart,
+        quietHoursEnd: input.quietHoursEnd,
+        otpBypassQuietHours: input.otpBypassQuietHours,
+        otpBypassSilent: input.otpBypassSilent,
+        digestDeliveryMode: input.digestDeliveryMode,
+      }),
+    );
+  }
+
+  recordMessageBehavior(
+    input: RecordMessageBehaviorInput,
+  ): Promise<RecordMessageBehaviorResult> {
+    return this.invoker<RecordMessageBehaviorResult>(
+      TUULIK_COMMANDS.recordMessageBehavior,
+      {
+        messageId: input.messageId,
+        action: input.action,
+      },
+    );
+  }
+
+  getAnalysisStats(input: GetAnalysisStatsInput = {}): Promise<AnalysisStats> {
+    return this.invoker<AnalysisStats>(
+      TUULIK_COMMANDS.getAnalysisStats,
+      compactArgs({
+        windowDays: input.windowDays,
+      }),
+    );
+  }
+
+  listDistillationRuns(
+    input: ListDistillationRunsInput = {},
+  ): Promise<ListDistillationRunsResult> {
+    return this.invoker<ListDistillationRunsResult>(
+      TUULIK_COMMANDS.listDistillationRuns,
+      compactArgs({
+        limit: input.limit,
+      }),
+    );
+  }
+
+  runDistillation(input: RunDistillationInput): Promise<DistillationRunSummary> {
+    return this.invoker<DistillationRunSummary>(TUULIK_COMMANDS.runDistillation, {
+      tier: input.tier,
+      locale: input.locale ?? null,
+    });
+  }
+
+  rollbackDistillationRun(
+    input: RollbackDistillationRunInput,
+  ): Promise<RollbackDistillationRunResult> {
+    return this.invoker<RollbackDistillationRunResult>(
+      TUULIK_COMMANDS.rollbackDistillationRun,
+      {
+        runId: input.runId,
+      },
+    );
+  }
+
+  planCleanup(input: PlanCleanupInput): Promise<CleanupPlan> {
+    return this.invoker<CleanupPlan>(
+      TUULIK_COMMANDS.planCleanup,
+      compactArgs({
+        scope: input.scope,
+        accountId: input.accountId,
+        categoryId: input.categoryId,
+        messageIds: input.messageIds,
+        olderThanDays: input.olderThanDays,
+        senderEmail: input.senderEmail,
+        unreadOnly: input.unreadOnly,
+        readOnly: input.readOnly,
+        action: input.action,
+      }),
+    );
+  }
+
+  executeCleanup(input: ExecuteCleanupInput): Promise<CleanupExecutionResult> {
+    return this.invoker<CleanupExecutionResult>(
+      TUULIK_COMMANDS.executeCleanup,
+      compactArgs({
+        action: input.action,
+        messageIds: input.messageIds,
+        reason: input.reason,
+        urgentInteractive: input.urgentInteractive,
+      }),
+    );
+  }
+
+  resolveApprovalBatch(
+    input: ResolveApprovalBatchInput,
+  ): Promise<ResolveApprovalBatchResult> {
+    return this.invoker<ResolveApprovalBatchResult>(
+      TUULIK_COMMANDS.resolveApprovalBatch,
+      {
+        decisions: input.decisions.map((decision) =>
+          compactArgs({
+            proposalId: decision.proposalId,
+            approved: decision.approved,
+            reviewerNote: decision.reviewerNote,
+          }),
+        ),
+      },
+    );
+  }
+
+  unsubscribeSender(
+    input: UnsubscribeSenderInput,
+  ): Promise<UnsubscribeSenderResult> {
+    return this.invoker<UnsubscribeSenderResult>(
+      TUULIK_COMMANDS.unsubscribeSender,
+      {
+        messageId: input.messageId,
+      },
+    );
+  }
+
+  getFolderCounts(input: GetFolderCountsInput = {}): Promise<FolderCounts> {
+    return this.invoker<FolderCounts>(
+      TUULIK_COMMANDS.getFolderCounts,
+      compactArgs({
+        accountId: input.accountId,
+      }),
+    );
+  }
+
+  setMessageStarred(
+    input: SetMessageStarredInput,
+  ): Promise<SetMessageStarredResult> {
+    return this.invoker<SetMessageStarredResult>(
+      TUULIK_COMMANDS.setMessageStarred,
+      {
+        messageIds: input.messageIds,
+        isStarred: input.isStarred,
+      },
+    );
+  }
+
+  restoreMessages(
+    input: RestoreMessagesInput,
+  ): Promise<BatchMessageMutationResult> {
+    return this.invoker<BatchMessageMutationResult>(
+      TUULIK_COMMANDS.restoreMessages,
+      compactArgs({
+        messageIds: input.messageIds,
+        targetFolder: input.targetFolder,
+      }),
+    );
+  }
+
+  reportSpam(input: ReportSpamInput): Promise<BatchMessageMutationResult> {
+    return this.invoker<BatchMessageMutationResult>(
+      TUULIK_COMMANDS.reportSpam,
+      {
+        messageIds: input.messageIds,
+      },
+    );
+  }
+
+  markNotSpam(input: MarkNotSpamInput): Promise<BatchMessageMutationResult> {
+    return this.invoker<BatchMessageMutationResult>(
+      TUULIK_COMMANDS.markNotSpam,
+      {
+        messageIds: input.messageIds,
+      },
+    );
+  }
+
+  testAccountConnection(
+    input: TestAccountConnectionInput,
+  ): Promise<TestAccountConnectionResult> {
+    return this.invoker<TestAccountConnectionResult>(
+      TUULIK_COMMANDS.testAccountConnection,
+      compactArgs({
+        email: input.email,
+        providerId: input.providerId,
+        authMode: input.authMode,
+        imapHost: input.imapHost,
+        imapPort: input.imapPort,
+        smtpHost: input.smtpHost,
+        smtpPort: input.smtpPort,
+        secret: input.secret,
+      }),
+    );
+  }
+
+  startOAuthLogin(input: StartOAuthLoginInput): Promise<StartOAuthLoginResult> {
+    return this.invoker<StartOAuthLoginResult>(
+      TUULIK_COMMANDS.startOAuthLogin,
+      compactArgs({
+        providerId: input.providerId,
+        emailHint: input.emailHint,
+        clientIdOverride: input.clientIdOverride,
+        clientSecretOverride: input.clientSecretOverride,
+        sessionId: input.sessionId,
+        openBrowser: input.openBrowser,
+      }),
+    );
+  }
+
+  cancelOAuthLogin(input: CancelOAuthLoginInput): Promise<CancelOAuthLoginResult> {
+    return this.invoker<CancelOAuthLoginResult>(
+      TUULIK_COMMANDS.cancelOAuthLogin,
+      { sessionId: input.sessionId },
+    );
+  }
+
+  reauthorizeAccount(input: ReauthorizeAccountInput): Promise<AccountSummary> {
+    return this.invoker<AccountSummary>(
+      TUULIK_COMMANDS.reauthorizeAccount,
+      compactArgs({
+        accountId: input.accountId,
+        authMode: input.authMode,
+        secret: input.secret,
+        imapHost: input.imapHost,
+        imapPort: input.imapPort,
+        smtpHost: input.smtpHost,
+        smtpPort: input.smtpPort,
+      }),
+    );
+  }
+
+  updateAccount(input: UpdateAccountInput): Promise<AccountSummary> {
+    return this.invoker<AccountSummary>(
+      TUULIK_COMMANDS.updateAccount,
+      compactArgs({
+        accountId: input.accountId,
+        displayName: input.displayName,
+        authMode: input.authMode,
+        secret: input.secret,
+        imapHost: input.imapHost,
+        imapPort: input.imapPort,
+        smtpHost: input.smtpHost,
+        smtpPort: input.smtpPort,
+      }),
+    );
+  }
+
+  deleteAccount(input: DeleteAccountInput): Promise<DeleteAccountResult> {
+    return this.invoker<DeleteAccountResult>(TUULIK_COMMANDS.deleteAccount, {
+      accountId: input.accountId,
+    });
+  }
+
+  getAutostartStatus(): Promise<AutostartStatus> {
+    return this.invoker<AutostartStatus>(TUULIK_COMMANDS.getAutostartStatus);
+  }
+
+  setAutostartEnabled(
+    input: SetAutostartEnabledInput,
+  ): Promise<AutostartStatus> {
+    return this.invoker<AutostartStatus>(TUULIK_COMMANDS.setAutostartEnabled, {
+      enabled: input.enabled,
+    });
+  }
+
+  consumePendingNotificationTarget(): Promise<NotificationNavigationEvent | null> {
+    return this.invoker<NotificationNavigationEvent | null>(
+      TUULIK_COMMANDS.consumePendingNotificationTarget,
+    );
+  }
+
+  getOsNotificationPermissionStatus(): Promise<OsNotificationPermissionStatus> {
+    return this.invoker<OsNotificationPermissionStatus>(
+      TUULIK_COMMANDS.getOsNotificationPermissionStatus,
+    );
+  }
+
+  requestOsNotificationPermission(): Promise<OsNotificationPermissionStatus> {
+    return this.invoker<OsNotificationPermissionStatus>(
+      TUULIK_COMMANDS.requestOsNotificationPermission,
+    );
+  }
+
+  openOsNotificationSettings(): Promise<OpenOsNotificationSettingsResult> {
+    return this.invoker<OpenOsNotificationSettingsResult>(
+      TUULIK_COMMANDS.openOsNotificationSettings,
+    );
+  }
+
+  sendQuickReply(input: SendQuickReplyInput): Promise<SendQuickReplyResult> {
+    return this.invoker<SendQuickReplyResult>(
+      TUULIK_COMMANDS.sendQuickReply,
+      compactArgs({
+        parentMessageId: input.parentMessageId,
+        bodyText: input.bodyText,
+        idempotencyKey: input.idempotencyKey,
+      }),
+    );
+  }
+
+  listComposeDrafts(): Promise<ComposeDraft[]> {
+    return this.invoker<ComposeDraft[]>(TUULIK_COMMANDS.listComposeDrafts);
+  }
+
+  saveComposeDraft(input: SaveComposeDraftInput): Promise<ComposeDraft> {
+    return this.invoker<ComposeDraft>(
+      TUULIK_COMMANDS.saveComposeDraft,
+      compactArgs({
+        id: input.id ?? null,
+        accountId: input.accountId,
+        to: input.to,
+        cc: input.cc,
+        bcc: input.bcc,
+        subject: input.subject,
+        bodyHtml: input.bodyHtml,
+        bodyText: input.bodyText,
+        attachments: input.attachments,
+      }),
+    );
+  }
+
+  deleteComposeDraft(
+    input: DeleteComposeDraftInput,
+  ): Promise<DeleteComposeDraftResult> {
+    return this.invoker<DeleteComposeDraftResult>(
+      TUULIK_COMMANDS.deleteComposeDraft,
+      { draftId: input.draftId },
+    );
+  }
+
+  sendMail(input: SendMailInput): Promise<SendMailResult> {
+    return this.invoker<SendMailResult>(
+      TUULIK_COMMANDS.sendMail,
+      compactArgs({
+        accountId: input.accountId,
+        to: input.to,
+        cc: input.cc,
+        bcc: input.bcc,
+        subject: input.subject,
+        bodyHtml: input.bodyHtml,
+        bodyText: input.bodyText,
+        attachments: input.attachments,
+        draftId: input.draftId ?? null,
+      }),
+    );
+  }
+
+  downloadMessageAttachment(
+    input: DownloadMessageAttachmentInput,
+  ): Promise<DownloadMessageAttachmentResult> {
+    return this.invoker<DownloadMessageAttachmentResult>(
+      TUULIK_COMMANDS.downloadMessageAttachment,
+      {
+        messageId: input.messageId,
+        attachmentId: input.attachmentId,
+      },
+    );
+  }
+
+  listDigestBatchMessages(
+    input: ListDigestBatchInput,
+  ): Promise<ListDigestBatchResponseDto> {
+    return this.invoker<ListDigestBatchResponseDto>(
+      TUULIK_COMMANDS.listDigestBatchMessages,
+      {
+        batchId: input.batchId,
+      },
+    );
+  }
+
+  getOutboundReply(
+    input: GetOutboundReplyInput,
+  ): Promise<FailedReplyDraftDto | null> {
+    return this.invoker<FailedReplyDraftDto | null>(
+      TUULIK_COMMANDS.getOutboundReply,
+      {
+        replyId: input.replyId,
+      },
+    );
+  }
+
+  listFolderSyncStates(
+    input: ListFolderSyncStatesInput = {},
+  ): Promise<ListFolderSyncStatesResult> {
+    return this.invoker<ListFolderSyncStatesResult>(
+      TUULIK_COMMANDS.listFolderSyncStates,
+      compactArgs({
+        accountId: input.accountId,
+      }),
+    );
+  }
+
+  copyMessageOtp(input: CopyMessageOtpInput): Promise<CopyMessageOtpResult> {
+    return this.invoker<CopyMessageOtpResult>(TUULIK_COMMANDS.copyMessageOtp, {
+      messageId: input.messageId,
+    });
+  }
+
+  getApprovalPolicy(): Promise<ApprovalPolicy> {
+    return this.invoker<ApprovalPolicy>(TUULIK_COMMANDS.getApprovalPolicy);
+  }
+
+  saveApprovalPolicy(input: SaveApprovalPolicyInput): Promise<ApprovalPolicy> {
+    return this.invoker<ApprovalPolicy>(TUULIK_COMMANDS.saveApprovalPolicy, {
+      reviewWindows: input.reviewWindows,
+      batchThreshold: input.batchThreshold,
+      allowUrgentInteractive: input.allowUrgentInteractive,
+      urgentCooldownSecs: input.urgentCooldownSecs,
+      thresholdCooldownSecs: input.thresholdCooldownSecs,
+      proposalTtlSecs: input.proposalTtlSecs,
+    });
+  }
+
+  consumePendingApprovalReview(): Promise<ApprovalReviewWakePayload | null> {
+    return this.invoker<ApprovalReviewWakePayload | null>(
+      TUULIK_COMMANDS.consumePendingApprovalReview,
+    );
+  }
+
+  listAuditLogs(input: ListAuditLogsInput = {}): Promise<ListAuditLogsResult> {
+    return this.invoker<ListAuditLogsResult>(
+      TUULIK_COMMANDS.listAuditLogs,
+      compactArgs({
+        actor: input.actor,
+        action: input.action,
+        undoableOnly: input.undoableOnly,
+        limit: input.limit,
+      }),
+    );
+  }
+
+  undoAuditAction(input: UndoAuditActionInput): Promise<UndoAuditActionResult> {
+    return this.invoker<UndoAuditActionResult>(TUULIK_COMMANDS.undoAuditAction, {
+      undoToken: input.undoToken,
+    });
+  }
+
+  getCliInstallStatus(): Promise<CliInstallStatus> {
+    return this.invoker<CliInstallStatus>(TUULIK_COMMANDS.getCliInstallStatus);
+  }
+
+  installCliCommand(): Promise<CliInstallStatus> {
+    return this.invoker<CliInstallStatus>(TUULIK_COMMANDS.installCliCommand);
+  }
+
+  uninstallCliCommand(): Promise<CliInstallStatus> {
+    return this.invoker<CliInstallStatus>(TUULIK_COMMANDS.uninstallCliCommand);
+  }
+
+  listMcpIntegrations(): Promise<McpIntegrationsList> {
+    return this.invoker<McpIntegrationsList>(
+      TUULIK_COMMANDS.listMcpIntegrations,
+    );
+  }
+
+  installMcpIntegration(clientId: string): Promise<McpIntegrationItem> {
+    return this.invoker<McpIntegrationItem>(
+      TUULIK_COMMANDS.installMcpIntegration,
+      { clientId },
+    );
+  }
+
+  uninstallMcpIntegration(clientId: string): Promise<McpIntegrationItem> {
+    return this.invoker<McpIntegrationItem>(
+      TUULIK_COMMANDS.uninstallMcpIntegration,
+      { clientId },
+    );
+  }
+
+  openExternalUrl(url: string): Promise<void> {
+    return this.invoker<void>(TUULIK_COMMANDS.openExternalUrl, { url });
+  }
+}

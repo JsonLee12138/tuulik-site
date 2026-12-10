@@ -20,6 +20,9 @@ export const en: SiteCopy = {
     termsTitle: "Terms of Service — Tuulik",
     termsDescription:
       "Terms of Service and open-source GPL-3.0 licensing terms for the Tuulik desktop email client.",
+    demoTitle: "Live Interactive Demo — Tuulik Desktop Email Client",
+    demoDescription:
+      "Try Tuulik's real multi-account web workbench directly in your browser with simulated mailboxes and an interactive driver.js guided tour.",
     keywords:
       "Tuulik, tuulik, AI email client, Rust email daemon, privacy-first email, Tauri email client, Gmail OAuth desktop client, MCP email server, local-first email",
     ogImageAlt: "Tuulik — Quiet, Privacy-First AI Email Client",
@@ -41,6 +44,7 @@ export const en: SiteCopy = {
     download: "Download",
     changelog: "Changelog",
     privacy: "Privacy",
+    demo: "Demo",
     installCta: "Download",
     themeToDark: "Switch to dark theme",
     themeToLight: "Switch to light theme",
@@ -61,8 +65,13 @@ export const en: SiteCopy = {
       "Desktop ready (macOS · Windows · Linux) · Mobile (iOS & Android) in roadmap on shared Rust core",
   },
   sandbox: {
-    windowTitle: "Tuulik · Wind-Chime Inbox",
-    daemonBadge: "IMAP IDLE · Local SQLite + FTS5",
+    windowTitle: "Tuulik · Wind-Chime Workbench",
+    daemonBadge: "Interactive Mock · Safe Local Sandbox",
+    startTourBtn: "Start Interactive Tour",
+    fullscreenBtn: "Open Fullscreen",
+    backToSiteBtn: "Back to Overview",
+    tourBannerLabel: "Real @tuulik/web UI · Offline mock data",
+    mobileLaunchHint: "Launch the full multi-pane Tuulik workbench with driver.js guided tour",
     queuesLabel: "Chime Queues",
     accountsLabel: "Mailboxes",
     localNote: "Processed locally on device · 0 cloud hops",

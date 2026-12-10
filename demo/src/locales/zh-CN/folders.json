@@ -1,0 +1,85 @@
+{
+  "labels": {
+    "inbox": "全部邮件",
+    "starred": "已加星标",
+    "archive": "已归档",
+    "spam": "垃圾信箱",
+    "trash": "回收站",
+    "sent": "已发送",
+    "drafts": "草稿箱",
+    "all": "全部邮件"
+  },
+  "empty": {
+    "inbox": {
+      "title": "收件箱暂时为空",
+      "description": "当前筛选条件下没有可展示的邮件；可以清除过滤条件或同步全部账号。"
+    },
+    "starred": {
+      "title": "暂无已加星标邮件",
+      "description": "在邮件列表或阅读窗格点击星标按钮，即可在此集中查看重要邮件。"
+    },
+    "archive": {
+      "title": "暂无已归档邮件",
+      "description": "使用快捷键 e 或归档操作整理过的邮件会保存在这里。"
+    },
+    "spam": {
+      "title": "垃圾信箱暂无邮件",
+      "description": "标记为垃圾邮件的来信会进入这里；如有误判可一键恢复到收件箱。"
+    },
+    "trash": {
+      "title": "回收站为空",
+      "description": "移至回收站的邮件可随时恢复到收件箱，或经审阅后彻底清理。"
+    },
+    "all": {
+      "title": "暂无邮件",
+      "description": "当前筛选条件下没有可展示的邮件。"
+    }
+  },
+    "sidebar": {
+    "tagline": "风铃",
+    "compose": "写邮件",
+    "composeTooltip": "撰写新邮件",
+    "countModeUnread": "当前显示未读数（点击切换为全部数量）",
+    "countModeTotal": "当前显示全部数量（点击切换为未读数）",
+    "switchLight": "切换为浅色主题",
+    "switchDark": "切换为深色主题",
+    "switchSystem": "切换为跟随系统主题",
+    "switchLightTooltip": "切换浅色主题",
+    "switchDarkTooltip": "切换深色主题",
+    "switchSystemTooltip": "跟随系统主题",
+    "commandPalette": "命令面板与快捷跳转",
+    "commandPaletteTooltip": "命令面板与快捷跳转 (⌘K)",
+    "navLabel": "Tuulik 导航栏",
+    "accountsGroup": "邮箱目录",
+    "addAccount": "添加账号",
+    "unifiedInboxTooltipUnread": "全部邮件 ({{count}} 未读)",
+    "unifiedInboxTooltipTotal": "全部邮件 ({{count}} 封)",
+    "accountsLoading": "账号列表加载中",
+    "folderTooltipCount": "{{label}} ({{count}})",
+    "expandFolderAria": "展开 {{label}} 账号列表",
+    "collapseFolderAria": "收起 {{label}} 账号列表",
+    "folderAccountTooltip": "{{account}} ({{email}}) · {{label}} ({{count}})",
+    "emptyFolderAccounts": "暂无已连接账号",
+    "categoriesGroup": "分类",
+    "addCategoryAria": "新增 AI 分类",
+    "addCategoryShort": "新增",
+    "editCategoryAria": "编辑分类 {{name}}",
+    "deleteCategoryAria": "删除分类 {{name}}",
+    "editCategoryActionAria": "编辑当前分类",
+    "deleteCategoryActionAria": "删除当前分类",
+    "notificationsButtonAria": "配置风铃通知策略",
+    "notificationsShort": "策略",
+    "categoriesLoading": "分类列表加载中",
+    "categoryTooltip": "{{name}} · {{urgency}} ({{count}} 未读)",
+    "categoryTooltipTotal": "{{name}} · {{urgency}} ({{count}} 封)",
+    "categoryUnreadAria": "{{name}} 未读 {{count}}",
+    "categoryTotalAria": "{{name}} 共 {{count}} 封",
+    "contextMenu": {
+      "edit": "编辑邮箱配置",
+      "sync": "立即同步",
+      "reauthorize": "重新授权",
+      "delete": "删除账号"
+    },
+    "settings": "设置"
+  }
+}

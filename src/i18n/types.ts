@@ -33,6 +33,8 @@ export interface SiteCopy {
     privacyDescription: string;
     termsTitle: string;
     termsDescription: string;
+    demoTitle: string;
+    demoDescription: string;
     keywords: string;
     ogImageAlt: string;
     applicationSubCategory: string;
@@ -47,6 +49,7 @@ export interface SiteCopy {
     download: string;
     changelog: string;
     privacy: string;
+    demo: string;
     installCta: string;
     themeToDark: string;
     themeToLight: string;
@@ -67,6 +70,11 @@ export interface SiteCopy {
   sandbox: {
     windowTitle: string;
     daemonBadge: string;
+    startTourBtn: string;
+    fullscreenBtn: string;
+    backToSiteBtn: string;
+    tourBannerLabel: string;
+    mobileLaunchHint: string;
     queuesLabel: string;
     accountsLabel: string;
     localNote: string;

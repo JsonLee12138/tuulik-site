@@ -1,0 +1,1078 @@
+import { useEffect, useMemo, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
+import {
+  AlertTriangleIcon,
+  ArchiveIcon,
+  ArrowLeftIcon,
+  BellOffIcon,
+  Code2Icon,
+  CopyIcon,
+  DownloadIcon,
+  FileTextIcon,
+  ImageIcon,
+  ImageOffIcon,
+  Loader2Icon,
+  MailIcon,
+  MailOpenIcon,
+  PaperclipIcon,
+  RefreshCwIcon,
+  ShieldCheckIcon,
+  StarIcon,
+  TagIcon,
+  Trash2Icon,
+  Undo2Icon,
+} from "lucide-react";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import {
+  Empty,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+} from "@/components/ui/empty";
+import { ScrollArea } from "@/components/ui/scroll-area";
+import { Separator } from "@/components/ui/separator";
+import { Skeleton } from "@/components/ui/skeleton";
+import {
+  QuickReplyComposer,
+  type QuickReplyLaunchIntent,
+} from "./quick-reply-composer";
+import { useAutoLoadRemoteImages } from "@/lib/remote-images-preference";
+import { toast } from "@/components/ui/toast";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import {
+  formatBytes,
+  formatDateTimeLabel,
+  formatRelativeTime,
+  formatSenderName,
+  getUrgencyMeta,
+  resolveEffectiveMessageFolder,
+} from "@/lib/format";
+import { getLocalizedCategoryName } from "@/lib/i18n-labels";
+import {
+  buildSandboxedMessageSrcDoc,
+  buildSanitizedMessageUrl,
+} from "@/lib/sandbox-preview-doc";
+import { useTheme } from "@/lib/theme";
+import { cn } from "@/lib/utils";
+import { useRecordMessageBehavior } from "@/services/queries/cleanup";
+import { sanitizeCredentialError } from "@/services/queries/credentials";
+import {
+  useDownloadMessageAttachment,
+  useMessageDetail,
+} from "@/services/queries/messages";
+import type {
+  CategorySummary,
+  FolderFilterRole,
+  TuulikTransport,
+} from "@/services/transport";
+import { useTuulikTransport } from "@/services/transport/context";
+import type { CleanupPlanRequest } from "./confirm-cleanup-dialog";
+import { MarkTriagePopover } from "./mark-triage-popover";
+import { UnsubscribeResultBanner } from "./unsubscribe-result-banner";
+import { useTargetUnsubscribe } from "./use-target-unsubscribe";
+
+// Session-level deduplication per transport instance so re-renders or mobile pane toggles never double-report `opened`.
+const MAX_REPORTED_OPENED_CACHE = 5_000;
+const reportedOpenedByTransport = new WeakMap<TuulikTransport, Set<string>>();
+
+export interface ReadingPaneProps {
+  messageId: string | null;
+  categoriesById: Map<string, CategorySummary>;
+  activeFolder?: FolderFilterRole;
+  onToggleRead: (messageId: string, nextIsRead: boolean) => void;
+  onToggleStar?: (messageId: string, nextStarred: boolean) => void;
+  onArchiveMessage?: (messageId: string) => void;
+  onTrashMessage?: (messageId: string) => void;
+  onReportSpam?: (messageId: string) => void;
+  onRestoreMessage?: (messageId: string, fromFolder: FolderFilterRole) => void;
+  onMarkNotSpam?: (messageId: string) => void;
+  onRequestCleanup?: (request: CleanupPlanRequest) => void;
+  quickReplyIntent?: QuickReplyLaunchIntent | null;
+  onConsumeQuickReplyIntent?: (nonce: string) => void;
+  showBackButton?: boolean;
+  onBackToList?: () => void;
+}
+
+type ReadingViewMode = "html" | "plain";
+
+export function ReadingPane({
+  messageId,
+  categoriesById,
+  activeFolder = "inbox",
+  onToggleRead,
+  onToggleStar,
+  onArchiveMessage,
+  onTrashMessage,
+  onReportSpam,
+  onRestoreMessage,
+  onMarkNotSpam,
+  onRequestCleanup,
+  quickReplyIntent = null,
+  onConsumeQuickReplyIntent,
+  showBackButton = false,
+  onBackToList,
+}: ReadingPaneProps) {
+  const { t, i18n } = useTranslation("reading");
+  const currentLocale = i18n.resolvedLanguage ?? i18n.language;
+  const transport = useTuulikTransport();
+  const { resolvedTheme } = useTheme();
+  const detailQuery = useMessageDetail(messageId);
+  const { mutateAsync: recordBehavior } = useRecordMessageBehavior();
+  const {
+    result: unsubResult,
+    error: unsubError,
+    isPending: isUnsubscribing,
+    trigger: handleUnsubscribeSender,
+    dismiss: dismissUnsubscribe,
+  } = useTargetUnsubscribe(messageId);
+  const [viewMode, setViewMode] = useState<ReadingViewMode>("html");
+  const { mutateAsync: downloadAttachment } = useDownloadMessageAttachment();
+  const [downloadingAttachmentId, setDownloadingAttachmentId] = useState<
+    string | null
+  >(null);
+  // Per-message consent map: allowing remote images on one message never leaks to other messages.
+  const [allowedRemoteImageIds, setAllowedRemoteImageIds] = useState<Set<string>>(
+    () => new Set(),
+  );
+
+  const detail = detailQuery.data ?? null;
+
+  const handleDownloadAttachment = async (
+    attachmentId: string,
+    attachmentFilename: string,
+  ) => {
+    if (!detail?.id || downloadingAttachmentId) {
+      return;
+    }
+    setDownloadingAttachmentId(attachmentId);
+    try {
+      const res = await downloadAttachment({
+        messageId: detail.id,
+        attachmentId,
+      });
+      if (res.savedPath) {
+        toast.add({
+          type: "success",
+          title: t("header.downloadSuccessTitle"),
+          description: t("header.downloadSavedToPath", { path: res.savedPath }),
+        });
+        return;
+      }
+      if (res.dataBase64) {
+        const binary = window.atob(res.dataBase64);
+        const bytes = new Uint8Array(binary.length);
+        for (let i = 0; i < binary.length; i += 1) {
+          bytes[i] = binary.charCodeAt(i);
+        }
+        const blob = new Blob([bytes], {
+          type: res.mimeType || "application/octet-stream",
+        });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = res.filename || attachmentFilename;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        toast.add({
+          type: "success",
+          title: t("header.downloadSuccessTitle"),
+          description: t("header.downloadBrowserSuccess", {
+            filename: res.filename || attachmentFilename,
+          }),
+        });
+      }
+    } catch (error) {
+      toast.add({
+        type: "error",
+        title: t("header.downloadFailedTitle"),
+        description: sanitizeCredentialError(
+          error,
+          undefined,
+          t("header.downloadFailedFallback"),
+        ),
+      });
+    } finally {
+      setDownloadingAttachmentId(null);
+    }
+  };
+
+  // Silent behavior telemetry on opening a message, deduplicated per session & transport.
+  useEffect(() => {
+    if (!detail?.id) {
+      return;
+    }
+    let reportedSet = reportedOpenedByTransport.get(transport);
+    if (!reportedSet) {
+      reportedSet = new Set<string>();
+      reportedOpenedByTransport.set(transport, reportedSet);
+    }
+    if (reportedSet.has(detail.id)) {
+      return;
+    }
+    if (reportedSet.size >= MAX_REPORTED_OPENED_CACHE) {
+      const oldestKey = reportedSet.values().next().value;
+      if (oldestKey !== undefined) {
+        reportedSet.delete(oldestKey);
+      }
+    }
+    reportedSet.add(detail.id);
+    void recordBehavior({ messageId: detail.id, action: "opened" }).catch(() => {
+      // Silent best-effort telemetry: never interrupt reading on transient failure.
+    });
+  }, [detail?.id, recordBehavior, transport]);
+  const [autoLoadRemoteImages] = useAutoLoadRemoteImages();
+  const allowRemoteImages =
+    autoLoadRemoteImages ||
+    (detail ? allowedRemoteImageIds.has(detail.id) : false);
+  const categoryList = useMemo(
+    () => Array.from(categoriesById.values()),
+    [categoriesById],
+  );
+
+  const resolvedHtmlUrl = useMemo(() => {
+    if (!detail) {
+      return null;
+    }
+    return buildSanitizedMessageUrl(detail.sanitizedHtmlUrl, allowRemoteImages);
+  }, [detail, allowRemoteImages]);
+
+  const useDirectSanitizedSrc =
+    transport.mode === "tauri" && Boolean(resolvedHtmlUrl);
+
+  const fallbackSrcDoc = useMemo(() => {
+    if (!detail || useDirectSanitizedSrc) {
+      return "";
+    }
+    return buildSandboxedMessageSrcDoc(
+      detail,
+      resolvedTheme,
+      allowRemoteImages,
+      currentLocale,
+    );
+  }, [detail, useDirectSanitizedSrc, resolvedTheme, allowRemoteImages, currentLocale]);
+
+  const setRemoteImagesForCurrentMessage = (allow: boolean) => {
+    if (!detail) {
+      return;
+    }
+    setAllowedRemoteImageIds((prev) => {
+      const next = new Set(prev);
+      if (allow) {
+        next.add(detail.id);
+      } else {
+        next.delete(detail.id);
+      }
+      return next;
+    });
+  };
+
+  if (!messageId) {
+    return (
+      <section
+        aria-label={t("regionLabel")}
+        className="flex h-full min-h-0 flex-col items-center justify-center bg-background p-6"
+      >
+        <Empty className="border-0">
+          <EmptyHeader>
+            <EmptyMedia variant="icon">
+              <MailOpenIcon className="size-5" aria-hidden="true" />
+            </EmptyMedia>
+            <EmptyTitle className="text-sm">{t("emptyTitle")}</EmptyTitle>
+            <EmptyDescription className="text-xs">
+              {t("emptyDescription")}
+            </EmptyDescription>
+          </EmptyHeader>
+        </Empty>
+      </section>
+    );
+  }
+
+  if (detailQuery.isLoading || (detailQuery.isPending && !detailQuery.error)) {
+    return (
+      <section
+        aria-label={t("loadingLabel")}
+        role="status"
+        className="flex h-full min-h-0 flex-col bg-background p-5"
+      >
+        <div className="space-y-4">
+          <div className="flex items-center justify-between gap-2">
+            <Skeleton className="h-5 w-40" />
+            <Skeleton className="h-6 w-28" />
+          </div>
+          <Skeleton className="h-6 w-3/4" />
+          <div className="flex items-center gap-3">
+            <Skeleton className="size-8 rounded-full" />
+            <div className="space-y-1.5">
+              <Skeleton className="h-3.5 w-48" />
+              <Skeleton className="h-3 w-64" />
+            </div>
+          </div>
+          <Separator />
+          <div className="space-y-2.5 pt-2">
+            <Skeleton className="h-4 w-full" />
+            <Skeleton className="h-4 w-11/12" />
+            <Skeleton className="h-4 w-5/6" />
+            <Skeleton className="h-4 w-2/3" />
+          </div>
+        </div>
+      </section>
+    );
+  }
+
+  if (detailQuery.error || !detail) {
+    const errorMessage = sanitizeCredentialError(
+      detailQuery.error,
+      undefined,
+      t("loadErrorFallback"),
+    );
+    return (
+      <section
+        aria-label={t("regionLabel")}
+        className="flex h-full min-h-0 flex-col bg-background p-5"
+      >
+        {showBackButton && onBackToList && (
+          <div className="mb-3">
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              onClick={onBackToList}
+              className="h-7 gap-1 px-2 text-xs"
+            >
+              <ArrowLeftIcon className="size-3.5" aria-hidden="true" />
+              {t("backToList")}
+            </Button>
+          </div>
+        )}
+        <Alert variant="destructive">
+          <AlertTitle>{t("loadErrorTitle")}</AlertTitle>
+          <AlertDescription className="mt-1 space-y-2">
+            <p>{errorMessage}</p>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => void detailQuery.refetch()}
+            >
+              <RefreshCwIcon className="size-3.5" aria-hidden="true" />
+              {t("reload")}
+            </Button>
+          </AlertDescription>
+        </Alert>
+      </section>
+    );
+  }
+
+  const urgency = getUrgencyMeta(detail.urgency);
+  const urgencyLabel = (() => {
+    switch (detail.urgency) {
+      case "instant":
+        return t("urgencyZh.instant");
+      case "digest":
+        return t("urgencyZh.digest");
+      case "silent":
+        return t("urgencyZh.silent");
+      default:
+        return t("urgencyZh.fallback");
+    }
+  })();
+  const categoryMeta = categoriesById.get(detail.categoryId);
+  const senderDisplayName = formatSenderName(detail.fromName, detail.fromEmail);
+  const senderInitial = senderDisplayName.slice(0, 1).toUpperCase();
+
+  const notifyUpcomingAction = (label: string, description: string) => {
+    toast.add({
+      type: "info",
+      title: label,
+      description,
+    });
+  };
+
+  return (
+    <section
+      aria-label={t("regionLabel")}
+      className="flex h-full min-h-0 flex-col bg-background"
+    >
+      {/* Top Action Bar */}
+      <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-border px-4 py-2">
+        <div className="flex min-w-0 items-center gap-2">
+          {showBackButton && onBackToList && (
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              onClick={onBackToList}
+              className="h-7 gap-1 px-2 text-xs"
+            >
+              <ArrowLeftIcon className="size-3.5" aria-hidden="true" />
+              {t("backToList")}
+            </Button>
+          )}
+          <Badge
+            variant="outline"
+            className={cn("h-5 rounded-sm px-1.5 text-[11px]", urgency.badgeClass)}
+          >
+            {urgency.shortLabel} · {urgencyLabel}
+          </Badge>
+          <span className="truncate text-xs text-muted-foreground">
+            {getLocalizedCategoryName(detail.categoryId, categoryMeta?.name)}
+          </span>
+        </div>
+
+        <div className="flex min-w-0 max-w-full flex-wrap items-center justify-end gap-1">
+          {/* HTML Sandbox vs Plain Text View Switcher */}
+          <div
+            role="group"
+            aria-label={t("viewMode.groupLabel")}
+            className="mr-1 inline-flex shrink-0 items-center rounded-md border border-border bg-muted/40 p-0.5"
+          >
+            <Tooltip>
+              <TooltipTrigger
+                render={
+                  <Button
+                    type="button"
+                    variant={viewMode === "html" ? "secondary" : "ghost"}
+                    size="icon-sm"
+                    aria-pressed={viewMode === "html"}
+                    aria-label={t("viewMode.html")}
+                    onClick={() => setViewMode("html")}
+                  />
+                }
+              >
+                <Code2Icon className="size-3.5" aria-hidden="true" />
+              </TooltipTrigger>
+              <TooltipContent side="bottom">{t("viewMode.htmlTooltip")}</TooltipContent>
+            </Tooltip>
+            <Tooltip>
+              <TooltipTrigger
+                render={
+                  <Button
+                    type="button"
+                    variant={viewMode === "plain" ? "secondary" : "ghost"}
+                    size="icon-sm"
+                    aria-pressed={viewMode === "plain"}
+                    aria-label={t("viewMode.plain")}
+                    onClick={() => setViewMode("plain")}
+                  />
+                }
+              >
+                <FileTextIcon className="size-3.5" aria-hidden="true" />
+              </TooltipTrigger>
+              <TooltipContent side="bottom">{t("viewMode.plainTooltip")}</TooltipContent>
+            </Tooltip>
+          </div>
+
+          <Tooltip>
+            <TooltipTrigger
+              render={
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon-sm"
+                  aria-label={
+                    detail.isRead ? t("actions.markUnread") : t("actions.markRead")
+                  }
+                  onClick={() => onToggleRead(detail.id, !detail.isRead)}
+                />
+              }
+            >
+              {detail.isRead ? (
+                <MailIcon className="size-3.5" aria-hidden="true" />
+              ) : (
+                <MailOpenIcon className="size-3.5" aria-hidden="true" />
+              )}
+            </TooltipTrigger>
+            <TooltipContent side="bottom">
+              {detail.isRead
+                ? t("actions.markUnreadTooltip")
+                : t("actions.markReadTooltip")}
+            </TooltipContent>
+          </Tooltip>
+
+          <MarkTriagePopover
+            message={{
+              id: detail.id,
+              subject: detail.subject,
+              fromName: detail.fromName,
+              fromEmail: detail.fromEmail,
+              categoryId: detail.categoryId,
+              urgency: detail.urgency,
+            }}
+            categories={categoryList}
+            align="end"
+            tooltip={t("actions.markTriageTooltip")}
+            tooltipSide="bottom"
+            trigger={
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon-sm"
+                aria-label={t("actions.markTriage")}
+              >
+                <TagIcon className="size-3.5" aria-hidden="true" />
+              </Button>
+            }
+          />
+
+          <Tooltip>
+            <TooltipTrigger
+              render={
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon-sm"
+                  disabled={isUnsubscribing}
+                  aria-busy={isUnsubscribing}
+                  onClick={() => void handleUnsubscribeSender()}
+                  aria-label={t("actions.unsubscribe")}
+                />
+              }
+            >
+              {isUnsubscribing ? (
+                <Loader2Icon className="size-3.5 animate-spin" aria-hidden="true" />
+              ) : (
+                <BellOffIcon className="size-3.5" aria-hidden="true" />
+              )}
+            </TooltipTrigger>
+            <TooltipContent side="bottom">
+              {isUnsubscribing
+                ? t("actions.unsubscribingTooltip")
+                : t("actions.unsubscribeTooltip")}
+            </TooltipContent>
+          </Tooltip>
+
+          {onToggleStar && (
+            <Tooltip>
+              <TooltipTrigger
+                render={
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon-sm"
+                    aria-pressed={detail.isStarred}
+                    aria-label={
+                      detail.isStarred ? t("actions.unstar") : t("actions.star")
+                    }
+                    onClick={() => onToggleStar(detail.id, !detail.isStarred)}
+                  />
+                }
+              >
+                <StarIcon
+                  className={cn(
+                    "size-3.5",
+                    detail.isStarred
+                      ? "fill-amber-400 text-amber-500"
+                      : "text-muted-foreground",
+                  )}
+                  aria-hidden="true"
+                />
+              </TooltipTrigger>
+              <TooltipContent side="bottom">
+                {detail.isStarred
+                  ? t("actions.unstarTooltip")
+                  : t("actions.starTooltip")}
+              </TooltipContent>
+            </Tooltip>
+          )}
+
+          {(() => {
+            const effectiveFolder = resolveEffectiveMessageFolder(
+              detail.folderRole,
+              activeFolder,
+            );
+
+            return (
+              <>
+                {(effectiveFolder === "archive" || effectiveFolder === "trash") &&
+                  onRestoreMessage && (
+                    <Tooltip>
+                      <TooltipTrigger
+                        render={
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="icon-sm"
+                            aria-label={
+                              effectiveFolder === "archive"
+                                ? t("actions.unarchive")
+                                : t("actions.restoreToInbox")
+                            }
+                            onClick={() =>
+                              onRestoreMessage(detail.id, effectiveFolder)
+                            }
+                          />
+                        }
+                      >
+                        <Undo2Icon className="size-3.5" aria-hidden="true" />
+                      </TooltipTrigger>
+                      <TooltipContent side="bottom">
+                        {effectiveFolder === "archive"
+                          ? t("actions.unarchiveTooltip")
+                          : t("actions.restoreToInboxTooltip")}
+                      </TooltipContent>
+                    </Tooltip>
+                  )}
+
+                {effectiveFolder === "spam" && onMarkNotSpam && (
+                  <Tooltip>
+                    <TooltipTrigger
+                      render={
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="icon-sm"
+                          aria-label={t("actions.notSpam")}
+                          onClick={() => onMarkNotSpam(detail.id)}
+                        />
+                      }
+                    >
+                      <ShieldCheckIcon className="size-3.5" aria-hidden="true" />
+                    </TooltipTrigger>
+                    <TooltipContent side="bottom">{t("actions.notSpamTooltip")}</TooltipContent>
+                  </Tooltip>
+                )}
+
+                {effectiveFolder !== "archive" &&
+                  effectiveFolder !== "trash" &&
+                  effectiveFolder !== "spam" && (
+                    <Tooltip>
+                      <TooltipTrigger
+                        render={
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="icon-sm"
+                            aria-label={t("actions.archiveAria")}
+                            onClick={() => {
+                              if (onArchiveMessage) {
+                                onArchiveMessage(detail.id);
+                              } else if (onRequestCleanup) {
+                                onRequestCleanup({
+                                  scope: "selectedMessages",
+                                  accountId: detail.accountId,
+                                  categoryId: detail.categoryId,
+                                  messageIds: [detail.id],
+                                  action: "archive",
+                                  scopeLabel: t("actions.archiveScopeLabel", {
+                                    sender: senderDisplayName,
+                                  }),
+                                });
+                              } else {
+                                notifyUpcomingAction(
+                                  t("actions.archivePreviewTitle"),
+                                  t("actions.archivePreviewDescription"),
+                                );
+                              }
+                            }}
+                          />
+                        }
+                      >
+                        <ArchiveIcon className="size-3.5" aria-hidden="true" />
+                      </TooltipTrigger>
+                      <TooltipContent side="bottom">{t("actions.archiveTooltip")}</TooltipContent>
+                    </Tooltip>
+                  )}
+
+                {effectiveFolder !== "spam" &&
+                  effectiveFolder !== "trash" &&
+                  onReportSpam && (
+                    <Tooltip>
+                      <TooltipTrigger
+                        render={
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="icon-sm"
+                            aria-label={t("actions.reportSpam")}
+                            onClick={() => onReportSpam(detail.id)}
+                          />
+                        }
+                      >
+                        <AlertTriangleIcon className="size-3.5" aria-hidden="true" />
+                      </TooltipTrigger>
+                      <TooltipContent side="bottom">{t("actions.reportSpamTooltip")}</TooltipContent>
+                    </Tooltip>
+                  )}
+
+                {effectiveFolder !== "trash" ? (
+                  <Tooltip>
+                    <TooltipTrigger
+                      render={
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="icon-sm"
+                          aria-label={t("actions.trash")}
+                          onClick={() => {
+                            if (onTrashMessage) {
+                              onTrashMessage(detail.id);
+                            } else if (onRequestCleanup) {
+                              onRequestCleanup({
+                                scope: "selectedMessages",
+                                accountId: detail.accountId,
+                                categoryId: detail.categoryId,
+                                messageIds: [detail.id],
+                                action: "trash",
+                                scopeLabel: t("actions.trashScopeLabel", {
+                                  sender: senderDisplayName,
+                                }),
+                              });
+                            } else {
+                              notifyUpcomingAction(
+                                t("actions.trashPreviewTitle"),
+                                t("actions.trashPreviewDescription"),
+                              );
+                            }
+                          }}
+                        />
+                      }
+                    >
+                      <Trash2Icon className="size-3.5" aria-hidden="true" />
+                    </TooltipTrigger>
+                    <TooltipContent side="bottom">{t("actions.trashTooltip")}</TooltipContent>
+                  </Tooltip>
+                ) : (
+                  <Tooltip>
+                    <TooltipTrigger
+                      render={
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="icon-sm"
+                          aria-label={t("actions.expunge")}
+                          onClick={() => {
+                            if (onRequestCleanup) {
+                              onRequestCleanup({
+                                scope: "selectedMessages",
+                                accountId: detail.accountId,
+                                categoryId: detail.categoryId,
+                                messageIds: [detail.id],
+                                action: "expunge",
+                                scopeLabel: t("actions.expungeScopeLabel", {
+                                  sender: senderDisplayName,
+                                }),
+                              });
+                            } else {
+                              notifyUpcomingAction(
+                                t("actions.expungePreviewTitle"),
+                                t("actions.expungePreviewDescription"),
+                              );
+                            }
+                          }}
+                          className="text-destructive hover:bg-destructive/10 hover:text-destructive"
+                        />
+                      }
+                    >
+                      <Trash2Icon className="size-3.5" aria-hidden="true" />
+                    </TooltipTrigger>
+                    <TooltipContent side="bottom">{t("actions.expungeTooltip")}</TooltipContent>
+                  </Tooltip>
+                )}
+              </>
+            );
+          })()}
+
+          {detail.hasOtp === true && (
+            <CopyOtpButton key={detail.id} messageId={detail.id} />
+          )}
+        </div>
+      </div>
+
+      {/* Message Metadata Header */}
+      <header className="max-h-[28svh] shrink-0 space-y-2.5 overflow-y-auto border-b border-border px-5 py-3.5">
+        <h2 className="break-words text-base font-semibold leading-snug tracking-tight text-foreground">
+          {detail.subject}
+        </h2>
+
+        <div className="flex flex-wrap items-start justify-between gap-2">
+          <div className="flex min-w-0 flex-1 items-start gap-2.5">
+            <span
+              aria-hidden="true"
+              className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-full border border-border bg-muted text-xs font-semibold text-foreground"
+            >
+              {senderInitial}
+            </span>
+            <div className="min-w-0 space-y-0.5">
+              <div className="flex flex-wrap items-baseline gap-1.5">
+                <span className="truncate text-sm font-medium text-foreground">
+                  {senderDisplayName}
+                </span>
+                <span className="truncate text-xs text-muted-foreground">
+                  &lt;{detail.fromEmail}&gt;
+                </span>
+              </div>
+              {detail.toEmails.length > 0 && (
+                <p className="truncate text-xs text-muted-foreground">
+                  {t("header.to", { list: detail.toEmails.join(", ") })}
+                </p>
+              )}
+              {detail.ccEmails.length > 0 && (
+                <p className="truncate text-xs text-muted-foreground">
+                  {t("header.cc", { list: detail.ccEmails.join(", ") })}
+                </p>
+              )}
+            </div>
+          </div>
+
+          <time
+            dateTime={detail.receivedAt}
+            title={formatDateTimeLabel(detail.receivedAt)}
+            className="shrink-0 text-xs tabular-nums text-muted-foreground"
+          >
+            {formatRelativeTime(detail.receivedAt)} · {formatDateTimeLabel(detail.receivedAt)}
+          </time>
+        </div>
+
+        {/* Attachments list */}
+        {detail.attachments.length > 0 && (
+          <div
+            aria-label={t("header.attachmentsAria")}
+            className="flex flex-wrap items-center gap-1.5 pt-1"
+          >
+            <span className="inline-flex items-center gap-1 text-[11px] font-medium text-muted-foreground">
+              <PaperclipIcon className="size-3" aria-hidden="true" />
+              {t("header.attachmentsCount", { count: detail.attachments.length })}
+            </span>
+            {detail.attachments.map((attachment) => {
+              const isDownloading = downloadingAttachmentId === attachment.id;
+              return (
+                <button
+                  key={attachment.id}
+                  type="button"
+                  disabled={downloadingAttachmentId !== null}
+                  onClick={() =>
+                    void handleDownloadAttachment(
+                      attachment.id,
+                      attachment.filename,
+                    )
+                  }
+                  aria-label={
+                    isDownloading
+                      ? t("header.downloadingAttachment", {
+                          filename: attachment.filename,
+                        })
+                      : attachment.filename
+                  }
+                  className="inline-flex max-w-full cursor-pointer items-center gap-1.5 rounded-md border border-border bg-muted/40 px-2 py-1 text-[11px] text-foreground transition-colors hover:border-primary/40 hover:bg-accent disabled:cursor-wait disabled:opacity-70"
+                >
+                  {isDownloading ? (
+                    <Loader2Icon
+                      className="size-3 shrink-0 animate-spin text-primary"
+                      aria-hidden="true"
+                    />
+                  ) : (
+                    <DownloadIcon
+                      className="size-3 shrink-0 text-muted-foreground"
+                      aria-hidden="true"
+                    />
+                  )}
+                  <span className="truncate font-medium">
+                    {attachment.filename}
+                  </span>
+                  <span className="shrink-0 text-[10px] text-muted-foreground">
+                    {attachment.mimeType} · {formatBytes(attachment.sizeBytes)}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        )}
+
+        {(unsubResult || unsubError) && (
+          <div className="pt-1">
+            <UnsubscribeResultBanner
+              result={unsubResult}
+              error={unsubError}
+              isRetrying={isUnsubscribing}
+              onRetry={() => void handleUnsubscribeSender()}
+              onDismiss={dismissUnsubscribe}
+            />
+          </div>
+        )}
+      </header>
+
+      {/* Remote Images Anti-Tracking Banner (only shown when auto-load is disabled) */}
+      {!autoLoadRemoteImages && detail.hasRemoteImages && viewMode === "html" && (
+        <div
+          role="status"
+          aria-live="polite"
+          aria-label={t("remoteImages.regionLabel")}
+          className={cn(
+            "flex shrink-0 flex-wrap items-center justify-between gap-2 border-b px-4 py-2 text-xs",
+            allowRemoteImages
+              ? "border-emerald-500/25 bg-emerald-500/8 text-emerald-900 dark:border-emerald-400/20 dark:bg-emerald-400/10 dark:text-emerald-200"
+              : "border-amber-500/25 bg-amber-500/8 text-amber-900 dark:border-amber-400/20 dark:bg-amber-400/10 dark:text-amber-200",
+          )}
+        >
+          <div className="flex min-w-0 items-center gap-2">
+            {allowRemoteImages ? (
+              <ImageIcon className="size-3.5 shrink-0" aria-hidden="true" />
+            ) : (
+              <ImageOffIcon className="size-3.5 shrink-0" aria-hidden="true" />
+            )}
+            <span className="truncate">
+              {allowRemoteImages
+                ? t("remoteImages.allowed", { count: detail.remoteImageCount })
+                : t("remoteImages.blocked", { count: detail.remoteImageCount })}
+            </span>
+          </div>
+
+          <div className="flex shrink-0 items-center gap-1.5">
+            {allowRemoteImages ? (
+              <Button
+                type="button"
+                variant="outline"
+                size="xs"
+                onClick={() => setRemoteImagesForCurrentMessage(false)}
+                className="h-6 bg-background/80 px-2 text-[11px]"
+              >
+                {t("remoteImages.reblock")}
+              </Button>
+            ) : (
+              <Button
+                type="button"
+                variant="outline"
+                size="xs"
+                onClick={() => setRemoteImagesForCurrentMessage(true)}
+                className="h-6 border-amber-600/30 bg-background/80 px-2 text-[11px] text-amber-950 hover:bg-background dark:border-amber-400/30 dark:text-amber-100"
+              >
+                {t("remoteImages.load")}
+              </Button>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* Body Container: Strict Sandboxed Iframe or Plain Text */}
+      {viewMode === "plain" ? (
+        <ScrollArea className="min-h-0 flex-1 bg-background">
+          <div className="max-w-3xl px-6 py-5">
+            <pre className="whitespace-pre-wrap break-words font-sans text-sm leading-7 text-foreground">
+              {detail.bodyText}
+            </pre>
+          </div>
+        </ScrollArea>
+      ) : (
+        <div className="relative flex min-h-0 flex-1 flex-col bg-background">
+          {useDirectSanitizedSrc && resolvedHtmlUrl ? (
+            <iframe
+              key={detail.id}
+              sandbox=""
+              referrerPolicy="no-referrer"
+              src={resolvedHtmlUrl}
+              title={t("iframeTitle", { subject: detail.subject })}
+              className="h-full w-full flex-1 border-0 bg-background"
+            />
+          ) : (
+            <iframe
+              key={detail.id}
+              sandbox=""
+              referrerPolicy="no-referrer"
+              srcDoc={fallbackSrcDoc}
+              data-resolved-html-url={resolvedHtmlUrl ?? undefined}
+              title={t("iframeTitle", { subject: detail.subject })}
+              className="h-full w-full flex-1 border-0 bg-background"
+            />
+          )}
+        </div>
+      )}
+      <QuickReplyComposer
+        key={detail.id}
+        message={detail}
+        quickReplyIntent={quickReplyIntent}
+        onConsumeQuickReplyIntent={onConsumeQuickReplyIntent}
+      />
+    </section>
+  );
+}
+
+const OTP_FALLBACK_TOAST_ID = "tuulik-otp-copied-fallback-toast";
+const OTP_FALLBACK_TOAST_TIMEOUT_MS = 3_000;
+
+function CopyOtpButton({ messageId }: { messageId: string }) {
+  const { t } = useTranslation("otp");
+  const transport = useTuulikTransport();
+  const [copyingMessageId, setCopyingMessageId] = useState<string | null>(null);
+  const latestMessageIdRef = useRef(messageId);
+  const isCopying = copyingMessageId === messageId;
+
+  useEffect(() => {
+    latestMessageIdRef.current = messageId;
+  }, [messageId]);
+
+  const handleCopy = async () => {
+    if (isCopying) {
+      return;
+    }
+    const targetMessageId = messageId;
+    setCopyingMessageId(targetMessageId);
+    try {
+      const result = await transport.copyMessageOtp({ messageId: targetMessageId });
+      if (latestMessageIdRef.current !== targetMessageId) {
+        return;
+      }
+      if (!result.copied) {
+        toast.add({
+          id: OTP_FALLBACK_TOAST_ID,
+          type: "info",
+          title: t("copyToast.unavailableTitle"),
+          description: t("copyToast.unavailableDescription"),
+          timeout: OTP_FALLBACK_TOAST_TIMEOUT_MS,
+        });
+        return;
+      }
+      if (result.fallbackToastRequired || !result.nativeNoticeSent) {
+        toast.add({
+          id: OTP_FALLBACK_TOAST_ID,
+          type: "success",
+          title: t("copyToast.successTitle"),
+          description: t("copyToast.successDescription"),
+          timeout: OTP_FALLBACK_TOAST_TIMEOUT_MS,
+        });
+      }
+    } catch (error) {
+      if (latestMessageIdRef.current !== targetMessageId) {
+        return;
+      }
+      toast.add({
+        id: OTP_FALLBACK_TOAST_ID,
+        type: "error",
+        title: t("copyToast.errorTitle"),
+        description: sanitizeCredentialError(
+          error,
+          undefined,
+          t("copyToast.errorDescription"),
+        ),
+        timeout: OTP_FALLBACK_TOAST_TIMEOUT_MS,
+      });
+    } finally {
+      setCopyingMessageId((current) =>
+        current === targetMessageId ? null : current,
+      );
+    }
+  };
+
+  return (
+    <Button
+      type="button"
+      variant="outline"
+      size="xs"
+      disabled={isCopying}
+      onClick={() => void handleCopy()}
+      aria-label={t("copyAction.label")}
+      className="h-7 shrink-0 gap-1 px-2 text-[11px] whitespace-nowrap"
+    >
+      {isCopying ? (
+        <Loader2Icon className="size-3 animate-spin" aria-hidden="true" />
+      ) : (
+        <CopyIcon className="size-3" aria-hidden="true" />
+      )}
+      <span>{isCopying ? t("copyAction.copying") : t("copyAction.label")}</span>
+    </Button>
+  );
+}

@@ -1,0 +1,95 @@
+---
+import { getCopy, localePath, type Locale } from '../i18n';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Header from './Header.astro';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const copy = getCopy(locale);
+const homeUrl = localePath(locale);
+const initialTheme = 'light';
+---
+
+<BaseLayout
+  locale={locale}
+  title={copy.meta.demoTitle}
+  description={copy.meta.demoDescription}
+  subpath="demo"
+>
+  <Header locale={locale} subpath="demo" />
+
+  <main class="mx-auto max-w-[1440px] px-3 sm:px-6 pt-3 pb-4">
+    <div
+      class="flex flex-col rounded-[20px] border border-hairline bg-surface overflow-hidden h-[calc(100vh-88px)] min-h-[560px]"
+      style="box-shadow: var(--shadow-window);"
+    >
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-hairline bg-subtle/55 px-4 py-2 shrink-0">
+        <div class="flex items-center gap-3 min-w-0">
+          <a
+            href={homeUrl}
+            class="text-[12px] font-medium text-breeze no-underline hover:underline shrink-0"
+          >
+            ← {copy.sandbox.backToSiteBtn}
+          </a>
+          <span class="text-ink-muted hidden sm:inline">·</span>
+          <span class="text-[12px] text-ink-secondary truncate hidden sm:inline">
+            {copy.sandbox.tourBannerLabel}
+          </span>
+        </div>
+
+        <button
+          type="button"
+          id="demo-page-start-tour"
+          class="inline-flex items-center gap-1.5 rounded-full bg-brand-fill px-3.5 py-1 text-[12px] font-medium text-brand-on hover:bg-brand-hover transition-colors cursor-pointer shrink-0"
+        >
+          <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="10" />
+            <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76" />
+          </svg>
+          <span>{copy.sandbox.startTourBtn}</span>
+        </button>
+      </div>
+
+      <iframe
+        id="tuulik-demo-fullscreen-frame"
+        src={`/app-demo/?lang=${locale}&theme=${initialTheme}`}
+        title={copy.meta.demoTitle}
+        data-locale={locale}
+        class="w-full flex-1 border-0 bg-canvas"
+      />
+    </div>
+  </main>
+
+  <script>
+    const frame = document.getElementById('tuulik-demo-fullscreen-frame') as HTMLIFrameElement | null;
+    const tourBtn = document.getElementById('demo-page-start-tour');
+
+    const syncThemeToFrame = () => {
+      const current = document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light';
+      frame?.contentWindow?.postMessage({ type: 'tuulik-demo:set-theme', theme: current }, '*');
+    };
+
+    const syncLocaleToFrame = () => {
+      const locale = frame?.dataset.locale || 'en';
+      frame?.contentWindow?.postMessage({ type: 'tuulik-demo:set-lang', lang: locale }, '*');
+    };
+
+    frame?.addEventListener('load', () => {
+      syncThemeToFrame();
+      syncLocaleToFrame();
+    });
+
+    const observer = new MutationObserver(syncThemeToFrame);
+    observer.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ['data-theme'],
+    });
+
+    tourBtn?.addEventListener('click', () => {
+      frame?.contentWindow?.postMessage({ type: 'tuulik-demo:start-tour' }, '*');
+    });
+  </script>
+</BaseLayout>

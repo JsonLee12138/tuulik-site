@@ -18,6 +18,9 @@ export const zh: SiteCopy = {
       "Tuulik 隐私权政策与 Google API Services User Data Policy（Limited Use 受限使用）合规声明：本地优先存储、系统钥匙串加密、零云端中转。",
     termsTitle: "服务条款 — Tuulik",
     termsDescription: "Tuulik 桌面端邮件客户端开源许可（GPL-3.0）与服务条款说明。",
+    demoTitle: "在线交互体验 — Tuulik 风铃桌面端工作台",
+    demoDescription:
+      "直接在浏览器中体验完整的 Tuulik 多账号三栏工作台、风铃分级通知、AI 分类蒸馏与 driver.js 交互式导览。",
     keywords:
       "Tuulik, tuulik, 风铃邮箱, AI 邮件客户端, Rust 邮件客户端, 隐私邮箱, Tauri 邮箱, Gmail OAuth 客户端, MCP 邮件服务器",
     ogImageAlt: "Tuulik (风铃) — 隐私优先的跨平台智能邮件客户端",
@@ -39,6 +42,7 @@ export const zh: SiteCopy = {
     download: "下载",
     changelog: "更新日志",
     privacy: "隐私政策",
+    demo: "在线体验",
     installCta: "下载客户端",
     themeToDark: "切换深色模式",
     themeToLight: "切换浅色模式",
@@ -59,8 +63,13 @@ export const zh: SiteCopy = {
       "桌面端现已可用（macOS · Windows · Linux）· 移动端（iOS / Android）基于跨平台 Rust 内核规划中",
   },
   sandbox: {
-    windowTitle: "Tuulik · 风铃收件箱",
-    daemonBadge: "IMAP IDLE · 本地 SQLite + FTS5",
+    windowTitle: "Tuulik · 风铃工作台",
+    daemonBadge: "模拟数据 · 本地安全沙箱",
+    startTourBtn: "开始交互导览",
+    fullscreenBtn: "全屏体验",
+    backToSiteBtn: "返回官网",
+    tourBannerLabel: "1:1 真实桌面端界面 · 本地模拟邮箱数据",
+    mobileLaunchHint: "前往全屏交互工作台，体验多账号邮箱目录与 driver.js 导览",
     queuesLabel: "风铃队列",
     accountsLabel: "已连邮箱",
     localNote: "全程在本地设备完成 · 零云端中转",

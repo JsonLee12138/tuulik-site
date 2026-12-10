@@ -4,7 +4,7 @@ import { LOCALES, localePath } from "../i18n";
 
 export const prerender = true;
 
-const SUBPATHS = ["", "download", "changelog", "privacy", "terms"] as const;
+const SUBPATHS = ["", "demo", "download", "changelog", "privacy", "terms"] as const;
 
 export const GET: APIRoute = ({ site }) => {
   const origin = (site?.toString() || "https://tuulik.jsonlee12138.com").replace(/\/$/, "");

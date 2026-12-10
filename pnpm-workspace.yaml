@@ -1,5 +1,9 @@
+packages:
+  - "."
+  - "demo"
 allowBuilds:
   esbuild: true
   workerd: true
 minimumReleaseAgeExclude:
   - lucide-react@1.77.0
+  - driver.js@1.14.0

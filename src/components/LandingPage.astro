@@ -19,6 +19,7 @@ const downloadHref = localePath(locale, 'download');
 const changelogHref = localePath(locale, 'changelog');
 const privacyHref = localePath(locale, 'privacy');
 const termsHref = localePath(locale, 'terms');
+const demoHref = localePath(locale, 'demo');
 
 const coreFoundationLabel =
   locale === 'zh'
@@ -94,8 +95,8 @@ const coreFoundationLabel =
           <p class="text-[12.5px] text-ink-muted m-0">{copy.hero.platformNote}</p>
         </div>
 
-        <div class="mx-auto max-w-[1080px]">
-          <HeroSandbox client:load copy={copy.sandbox} />
+        <div class="mx-auto max-w-[1120px]">
+          <HeroSandbox client:load copy={copy.sandbox} locale={locale} demoHref={demoHref} />
         </div>
       </div>
     </section>

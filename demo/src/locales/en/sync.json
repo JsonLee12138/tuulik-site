@@ -1,0 +1,104 @@
+{
+  "toolbar": {
+    "syncLabel": "Sync mail",
+    "syncingLabel": "Syncing mail",
+    "syncTooltip": "Sync latest mail",
+    "syncingTooltip": "Syncing mail...",
+    "batchTriageButton": "AI Classify",
+    "batchTriageTooltip": "Classify inbox messages with AI",
+    "batchTriageUnclassified": "Classify unclassified mail only",
+    "batchTriageUnclassifiedDesc": "Categorize new or fallback messages",
+    "batchTriageUnread": "Classify unread mail only",
+    "batchTriageUnreadDesc": "Quickly categorize unread messages",
+    "batchTriageAll": "Re-classify all inbox mail",
+    "batchTriageAllDesc": "Re-evaluate inbox against current categories and preferences",
+    "batchTriageProgress": "AI classifying {{processed}} / {{total}} ({{succeeded}} succeeded)",
+    "batchTriageCancel": "Cancel",
+    "batchTriageCancelled": "Batch AI classification cancelled",
+    "batchTriageCancelNone": "No batch AI classification task is currently running",
+    "batchTriageCancelFailed": "Failed to cancel batch AI classification",
+    "batchTriageCompletedTitle": "Batch AI classification finished",
+    "batchTriageCompletedDesc": "Processed {{processed}} messages ({{succeeded}} succeeded, {{failed}} skipped/failed).",
+    "batchTriageEmptyTitle": "Nothing to classify",
+    "batchTriageAiMissingTitle": "AI engine not configured",
+    "batchTriageAiMissingAction": "Configure AI",
+    "batchTriageStartFailed": "Failed to start batch AI classification"
+  },
+  "pullRefresh": {
+    "pullHint": "Pull for breeze sync",
+    "releaseHint": "Release to sync",
+    "refreshing": "Syncing...",
+    "updated": "Updated",
+    "newCount": "+{{count}} new"
+  },
+  "status": {
+    "idle": "Connected",
+    "syncing": "Syncing",
+    "error": "Connection issue",
+    "authExpired": "Re-authorization required",
+    "unknown": "Unknown status"
+  },
+  "listError": {
+    "emptyTitle": "Unable to load messages right now",
+    "emptyDescription": "Unable to load messages right now. Please try again shortly.",
+    "retry": "Retry"
+  },
+  "pagination": {
+    "loadMoreError": "Failed to load more messages. Please try again.",
+    "fetchingOlder": "Loading earlier messages from server...",
+    "loadOlder": "Load earlier messages",
+    "loadOlderError": "Unable to load earlier messages. Please try again.",
+    "retryOlder": "Retry loading earlier"
+  },
+  "folderSync": {
+    "loadingAriaLabel": "Syncing {{folder}} messages from cloud",
+    "loadingBanner": "Syncing messages for this folder from the cloud…",
+    "partialLoadingBanner": "Some accounts are still syncing this folder from the cloud…",
+    "failedTitle": "Unable to load folder messages",
+    "failedDescription": "Failed to fetch messages for this folder from the cloud. Please try again.",
+    "retry": "Retry loading"
+  },
+  "errors": {
+    "authExpired": "Mailbox credentials have expired. Please re-authorize or update your password in Settings.",
+    "timeout": "Connection to the mail server timed out. Please check your network and try again.",
+    "network": "Network error: unable to reach the mail server. Please try again later.",
+    "rateLimited": "Too many requests or mail server busy. Please try again shortly.",
+    "folderUnavailable": "The target mailbox folder is temporarily unavailable. Please refresh and try again.",
+    "generic": "Mail sync is temporarily unavailable. Please check your network or account settings."
+  },
+  "toast": {
+    "syncFailedTitle": "Mail sync failed",
+    "syncWarningTitle": "Sync finished ({{count}} account(s) reported issues)",
+    "syncRequestFailedTitle": "Failed to sync accounts",
+    "syncRequestFailedDescription": "Sync request did not complete. Please check your network and try again.",
+    "accountSyncWarningTitle": "{{name}} sync issue",
+    "allSyncWarningTitle": "Sync issue",
+    "safeInfoFallback": "Sync status updated"
+  },
+  "statusBar": {
+    "label": "Workbench status bar",
+    "serviceUnavailable": "Background sync service temporarily unavailable",
+    "serviceDisconnected": "Background sync service disconnected",
+    "nextDistillation": "Next rule distillation {{time}}",
+    "pendingApprovals": "Pending approvals {{count}}",
+    "aiChecking": "Checking AI status...",
+    "aiError": "AI service issue",
+    "aiUnavailable": "AI triage unavailable",
+    "aiCalls": "· {{count}} calls",
+    "aiTokens": "· {{tokens}} tokens",
+    "l2Direct": "L2 Direct"
+  },
+  "schedule": {
+    "unscheduled": "Unscheduled",
+    "pendingApprovalWindow": "Pending review window"
+  },
+  "queryErrors": {
+    "missingMessageId": "Message ID is required",
+    "markReadFailed": "Failed to update read status. Please try again later.",
+    "toggleStarFailed": "Failed to update star status. Please try again later.",
+    "restoreMessagesFailed": "Failed to restore messages. Please try again later.",
+    "reportSpamFailed": "Failed to move messages to Spam. Please try again later.",
+    "markNotSpamFailed": "Failed to remove messages from Spam. Please try again later.",
+    "quickReplyFailed": "Failed to send reply. Please try again later."
+  }
+}
