@@ -13,7 +13,6 @@ interface TourCopy {
   steps: Array<{
     title: string;
     description: string;
-    instruction?: string;
   }>;
 }
 
@@ -27,14 +26,12 @@ const TOUR_COPY: Record<"zh" | "en", TourCopy> = {
       {
         title: "多账号统一目录（零云端中转）",
         description:
-          "Gmail OAuth2、飞书、网易 163（自动 RFC 2971 IMAP ID）与 QQ 邮箱并存同一侧栏，所有同步和本地密钥均由纯 Rust 守护进程直连本机保存。",
-        instruction: "支持点击任意文件夹或展开单个账号",
+          "Gmail OAuth2、飞书、网易 163（自动 RFC 2971 IMAP ID）与 QQ 邮箱并存同一侧栏，支持直接点击任意文件夹或展开单个账号；所有同步与本地密钥均由纯 Rust 守护进程直连本机保存。",
       },
       {
         title: "风铃智能分类：只在重要时响起",
         description:
-          "收件按 Instant（即时提醒）、Digest（定时汇总）与 Silent（静音归档）自动分级。日常纠偏会自动蒸馏为 0 Token 的 L0 本地规则。",
-        instruction: "试着点击上方任一分类（如「验证码与安全告警」）以继续 →",
+          "收件按 Instant（即时提醒）、Digest（定时汇总）与 Silent（静音归档）自动分级。可点击高亮列表中的任一分类体验筛选，或点击下方「下一步」继续；日常纠偏会自动蒸馏为 0 Token 的 L0 本地规则。",
       },
       {
         title: "虚拟滚动高速收件列表",
@@ -67,14 +64,12 @@ const TOUR_COPY: Record<"zh" | "en", TourCopy> = {
       {
         title: "Multi-Account Local Mailboxes",
         description:
-          "Gmail OAuth2, Feishu, NetEase 163 (RFC 2971 IMAP ID), and QQ Mail live side by side — synced directly by the local Rust daemon with zero cloud proxy.",
-        instruction: "You can expand any folder or switch accounts anytime",
+          "Gmail OAuth2, Feishu, NetEase 163 (RFC 2971 IMAP ID), and QQ Mail live side by side — expand any folder or switch accounts directly, synced by the local Rust daemon with zero cloud proxy.",
       },
       {
         title: "Wind-Chime Priority Categories",
         description:
-          "Incoming mail is routed into Instant alerts, Digest summaries, or Silent archives. Your corrections distill automatically into zero-token L0 local rules.",
-        instruction: "Click any category in the highlighted list to advance →",
+          "Incoming mail routes into Instant alerts, Digest summaries, or Silent archives. Click any category in the list or press Next to continue; your corrections distill into zero-token L0 local rules.",
       },
       {
         title: "Virtualized SQLite + FTS5 Mail List",
@@ -176,7 +171,6 @@ export function DemoTourBridge() {
           popover: {
             title: text.title,
             description: text.description,
-            instruction: text.instruction,
             side: item.side,
             align: item.align,
             popoverClass: "tuulik-driver-popover",
