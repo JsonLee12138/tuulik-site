@@ -54,6 +54,7 @@ export const zh: SiteCopy = {
     primaryCta: "下载桌面端",
     secondaryCta: "查看 GitHub",
     privacyCta: "隐私权政策",
+    termsCta: "服务条款",
     platformNote:
       "桌面端现已可用（macOS · Windows · Linux）· 移动端（iOS / Android）基于跨平台 Rust 内核规划中",
   },
@@ -74,26 +75,26 @@ export const zh: SiteCopy = {
         label: "即时响铃",
         badge: "立即提醒",
         ruleLabel: "L0 确定性规则 + L1 本地 ONNX",
-        summary: "验证码、账号安全告警与重要联系人邮件第一时间触达。",
+        summary: "重要联系人来信、项目紧急协作与关键系统告警第一时间触达。",
         messages: [
           {
-            from: "Google 安全中心",
+            from: "Alice Chen（设计负责人）",
             account: "Gmail",
-            subject: "安全提醒：MacBook Pro 上的新登录",
-            snippet: "如果是您本人操作，则无需执行任何操作...",
-            body: "系统检测到你的 Google 账号在 MacBook Pro 上完成了新登录。Tuulik 通过本地 L0 确定性规则在 0.4ms 内完成识别并触发即时系统提醒，全程未调用任何云端模型。",
-            tag: "安全告警 · 即时",
+            subject: "Re: Q1 桌面端发布清单与架构确认",
+            snippet: "周五里程碑前方便确认一下 IMAP 文件夹同步细节吗？",
+            body: "你好，周五例会前能否帮忙确认桌面端 IMAP 文件夹同步的最终检查清单？Tuulik 通过本地 L0 联系人规则在 0.4ms 内完成判定并立即响铃提醒，全程未调用任何云端模型。",
+            tag: "重要联系人 · 即时",
             pipeline: "L0 规则",
             time: "刚刚",
           },
           {
-            from: "GitHub",
+            from: "Sentry 监控告警",
             account: "网易 163",
-            subject: "[GitHub] 您的登录验证码：482910",
-            snippet: "请输入此一次性验证码以完成会话确认。",
-            body: "你的一次性登录验证码为 482910，将在 10 分钟后失效。由 tuulik-daemon 通过网易 163 IMAP IDLE 长连接实时推送并在本机立即提取。",
-            tag: "验证码 · 即时",
-            pipeline: "L0 正则",
+            subject: "已恢复：同步工作节点延迟波动 (#412)",
+            snippet: "各区域 IMAP 工作节点响应延迟已恢复至 18ms。",
+            body: "事件 #412 已自动恢复，当前响应延迟稳定在 18ms。由 tuulik-daemon 通过网易 163 IMAP IDLE 长连接实时推送至本地收件箱。",
+            tag: "运维告警 · 即时",
+            pipeline: "L0 规则",
             time: "4 分钟前",
           },
         ],
@@ -252,6 +253,7 @@ export const zh: SiteCopy = {
     subtitle:
       "全部邮件数据、检索索引与加密凭据均保存在用户本地设备中；高风险删除与 AI 工具调用默认失效关闭（Fail-Closed）。",
     privacyLinkLabel: "阅读完整《隐私权政策》与 Google 受限使用合规声明 →",
+    termsLinkLabel: "查看《服务条款》 →",
     items: [
       {
         code: "钥匙串加密",
@@ -375,57 +377,60 @@ export const zh: SiteCopy = {
   privacyPage: {
     eyebrow: "隐私与合规",
     title: "隐私权政策",
-    subtitle: "详细说明 Tuulik 如何在你的本地设备上访问、使用、存储和保护邮箱与 Google 账号数据。",
-    effectiveDate: "最近更新：2026 年 12 月 9 日",
+    subtitle:
+      "详细说明 Tuulik 桌面邮件客户端如何在你的本地设备上访问、使用、存储、保留和删除邮箱与 Google 账号数据。",
+    effectiveDate: "最近更新：2026 年 12 月 10 日",
     limitedUseBadge: "遵守 Google API Services User Data Policy（Limited Use）",
     tocTitle: "目录",
     sections: [
       {
         id: "overview",
-        heading: "1. 概述与本地优先架构",
+        heading: "1. 概述、应用主体与本地优先架构",
         paragraphs: [
-          "Tuulik（官方网站：https://tuulik.jsonlee12138.com/）是由 JsonLee12138 开发的开源、隐私优先跨平台邮件客户端。Tuulik 直接在你的桌面设备本地运行（当前支持 macOS、Windows 与 Linux；移动端将在后续发布），并通过加密 TLS 连接直连你选择的邮箱服务商。",
-          "Tuulik 不运营任何云端邮箱代理服务器、统计分析服务、广告网络或存储你邮件与授权令牌的远程数据库。",
+          "本隐私权政策适用于开源桌面邮件客户端 Tuulik 及其官方网站 https://tuulik.jsonlee12138.com/（服务条款：https://tuulik.jsonlee12138.com/terms/），由开发者 JsonLee12138（联系邮箱：lijunsong2@gmail.com）维护。Tuulik 当前向 macOS、Windows 与 Linux 桌面端用户公开提供下载（iOS / Android 移动端正在规划中），访问本官网查看产品功能、下载安装包与阅读隐私政策完全公开，无需登录账号。",
+          "Tuulik 在你的本地计算机直接运行，并通过加密 TLS/SSL 连接直连你的邮箱服务商。Tuulik 不运营任何云端邮箱代理服务器、统计分析服务、广告追踪网络或存储你邮件与授权凭据的远程数据库。",
         ],
       },
       {
         id: "google-data-accessed",
-        heading: "2. 访问的 Google 用户数据范围",
+        heading: "2. 访问与处理的 Google 用户数据范围",
         paragraphs: [
-          "当你选择通过 OAuth 2.0 登录 Gmail 或 Google Workspace 邮箱时，Tuulik 仅申请作为桌面邮件客户端运行所必需的最小权限：",
+          "当你选择通过 Google OAuth 2.0 登录 Gmail 或 Google Workspace 邮箱时，Tuulik 仅申请作为桌面邮件客户端运行所必需的最小权限：",
         ],
         bullets: [
-          "`openid` 与 `https://www.googleapis.com/auth/userinfo.email`：用于识别并展示你授权的 Google 邮箱地址。",
-          "`https://mail.google.com/`：原生桌面邮件客户端通过 IMAP 与 SMTP XOAUTH2 协议同步文件夹、收发邮件、搜索及整理标签所必需的标准权限。",
+          "`openid` 与 `email`（`https://www.googleapis.com/auth/userinfo.email`）：读取你授权的 Google 账号主邮箱地址与账号标识，用于在客户端中标注展示该邮箱账户。",
+          "`https://mail.google.com/`：原生桌面邮件客户端通过 IMAP 与 SMTP XOAUTH2 协议同步文件夹与标签、下载邮件头/正文/附件、建立本地检索以及代为收发和整理邮件所必需的标准权限。",
+          "不收集的数据范围：Tuulik 不申请也不读取 Google 通讯录、日历、云端硬盘、相册、浏览器历史或广告标识。",
         ],
       },
       {
         id: "how-data-is-used",
-        heading: "3. Google 用户数据的使用方式",
+        heading: "3. 使用目的与 Google API 服务条款合规声明",
         paragraphs: [
-          "Tuulik 获取的 Google 用户数据仅用于在你的设备本地实现面向用户的核心邮箱功能：",
+          "Tuulik 获取的 Google 用户数据仅用于在你的设备本地实现面向用户的核心邮箱功能，并严格遵守《Google API 服务条款》（Google APIs Terms of Service）：",
         ],
         bullets: [
-          "通过本地直连 Google IMAP/SMTP 服务器同步邮件文件夹、会话、邮件头、正文与附件。",
-          "在你的设备本地建立 SQLite + FTS5 全文检索索引，提供快速离线搜索体验。",
-          "根据你的明确指令执行写信、回复、转发、归档、星标与邮箱整理操作。",
-          "在本地通过确定性规则或你启用/配置的模型将邮件分类为即时、摘要或静默通知档位。",
+          "在你的本地设备与 Google IMAP/SMTP 服务器之间同步邮件文件夹、会话、标签状态、附件与草稿。",
+          "在你的设备本地构建 SQLite + FTS5 全文检索索引，支持快速离线搜索邮件。",
+          "严格根据你的明确操作指令执行写信、回复、转发、归档、星标、已读标记及人工确认后的批量整理。",
+          "通过本机确定性规则或本地模型将收件通知分为即时、摘要或静默三档。",
+          "禁止用途承诺：Tuulik 仅用于处理文本/电子邮件往来。绝不将 Google 用户数据用于定向广告、数据售卖、信用评估、通用 AI/大模型训练，也绝不用于生成任何合成媒体或 AI NCII（未经同意的私密图像）。",
         ],
       },
       {
         id: "storage-security",
-        heading: "4. 本地数据存储与凭据安全",
+        heading: "4. 本地数据存储与加密保护机制",
         paragraphs: [
-          "所有同步的邮件元数据、本地全文索引与缓存正文仅保存在你设备本机的应用数据目录（`tuulik.db` SQLite 数据库）中。",
-          "OAuth 2.0 访问令牌、刷新令牌及凭据均使用基于操作系统原生钥匙串（macOS Keychain、Windows Credential Manager 或 Linux Secret Service）单条 32 字节根密钥派生的 HMAC-SHA256 子密钥，结合 AES-256-GCM 与用户身份绑定 AAD 加密存储在本地，且在内存释放时自动清零（zeroize）。",
+          "所有同步的邮件元数据、本地全文索引、附件缓存与正文仅保存在你设备本机的应用数据目录（`tuulik.db` SQLite 数据库）中。",
+          "OAuth 2.0 访问令牌、刷新令牌及客户端凭据均使用基于操作系统原生钥匙串（macOS Keychain、Windows Credential Manager 或 Linux Secret Service）单条 32 字节根密钥派生的 HMAC-SHA256 子密钥，结合 AES-256-GCM 与用户身份绑定 AAD 加密存储于本机，且在内存释放时自动清零（zeroize）。",
         ],
       },
       {
         id: "sharing-ai",
-        heading: "5. 数据共享与可选 AI 服务说明",
+        heading: "5. 数据共享、第三方传输与可选 AI 服务说明",
         paragraphs: [
-          "Tuulik 绝不向广告商、数据经纪商或任何第三方出售、出租或共享你的邮件内容与 Google 用户数据。",
-          "端侧规则过滤（L0）与本地 ONNX 决策推理（L1 Laya）完全离线运行于本机。仅当你主动在设置中配置外部生成式 AI 接口或本地 AI CLI 并显式触发摘要/回复辅助时，对应请求的邮件内容才会从你的设备直接发送至你自选的服务端。Tuulik 绝不会将 Google 用户数据用于训练通用 AI 或机器学习模型。",
+          "Tuulik 绝不向广告商、数据经纪商、分析服务商或任何第三方出售、出租、披露或共享你的邮件内容与 Google 用户数据。",
+          "默认启用的端侧规则过滤（L0）与本地 ONNX 决策模型（L1 Laya）完全离线运行于你的本机。仅当你主动在设置中配置外部生成式 AI 接口或本地 AI CLI 并显式触发某封邮件的摘要/草稿辅助时，该单次请求所需内容才会从你的设备直接发往你自选的端点。Tuulik 从不在开发者服务器留存 Google 用户数据，也不将其用于训练任何 AI 或机器学习模型。",
         ],
       },
       {
@@ -441,11 +446,15 @@ export const zh: SiteCopy = {
       },
       {
         id: "retention-deletion",
-        heading: "7. 数据保留、本地删除与权限撤销",
-        paragraphs: ["由于数据完全存储在你的本地设备中，你随时拥有绝对控制权："],
+        heading: "7. 数据保留期限、本地删除与撤销授权",
+        paragraphs: [
+          "数据保留政策：由于全部邮件缓存与令牌仅保存在用户本机，Tuulik 在开发者服务器上不保留任何用户数据（零云端留存）。本地数据仅在账号仍保留于客户端期间保存于你的电脑，一旦移除账号或清除本地目录即彻底删除。",
+          "你随时可以通过以下任意方式彻底删除数据或撤销授权：",
+        ],
         bullets: [
-          "在 Tuulik 中删除邮箱账号会立即清除其本地加密令牌以及本地 SQLite 数据库中的对应邮件缓存。",
-          "你随时可以在 Google 账号权限管理页面撤销 Tuulik 的 OAuth 授权。",
+          "客户端内移除账号：在 Tuulik 设置中删除对应 Gmail 账号，会立即删除加密后的本地 OAuth 令牌及 `tuulik.db` 中对应的全部邮件缓存与索引。",
+          "手工清理本地目录：删除 Tuulik 的本地应用数据目录即可彻底清除所有离线缓存与凭据文件。",
+          "撤销 Google 账号授权：随时访问 Google 账号权限管理页面（https://myaccount.google.com/permissions）撤销 Tuulik 的访问权限，或致信 lijunsong2@gmail.com 获取协助。",
         ],
         link: {
           label: "前往 Google 账号权限管理撤销授权",
@@ -454,10 +463,10 @@ export const zh: SiteCopy = {
       },
       {
         id: "scope-contact",
-        heading: "8. 平台范围与联系方式",
+        heading: "8. 平台范围、政策更新与联系方式",
         paragraphs: [
-          "Tuulik 当前仅提供桌面端应用（macOS、Windows、Linux）。后续发布的移动端（iOS 与 Android）将继续沿用相同的本地优先加密架构并受本隐私权政策约束。",
-          "如对本隐私权政策或数据处理方式有任何疑问，请通过 lijunsong2@gmail.com 联系开发者。",
+          "Tuulik 当前发布桌面端应用（macOS、Windows、Linux）。后续推出的移动端（iOS 与 Android）将延续相同的本地优先加密架构并继续受本隐私权政策约束。如本政策有实质更新，将在 https://tuulik.jsonlee12138.com/privacy/ 页面公布并更新修订日期。",
+          "如对本隐私权政策、Google API 数据处理或隐私权利有任何疑问，请通过 lijunsong2@gmail.com 联系开发者 JsonLee12138。",
         ],
         link: {
           label: "发送邮件至 lijunsong2@gmail.com",

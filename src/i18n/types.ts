@@ -61,6 +61,7 @@ export interface SiteCopy {
     primaryCta: string;
     secondaryCta: string;
     privacyCta: string;
+    termsCta: string;
     platformNote: string;
   };
   sandbox: {
@@ -171,6 +172,7 @@ export interface SiteCopy {
     title: string;
     subtitle: string;
     privacyLinkLabel: string;
+    termsLinkLabel: string;
     items: Array<{ code: string; title: string; detail: string }>;
     mcp: {
       eyebrow: string;

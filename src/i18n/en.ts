@@ -56,6 +56,7 @@ export const en: SiteCopy = {
     primaryCta: "Download for Desktop",
     secondaryCta: "View on GitHub",
     privacyCta: "Privacy Policy",
+    termsCta: "Terms of Service",
     platformNote:
       "Desktop ready (macOS · Windows · Linux) · Mobile (iOS & Android) in roadmap on shared Rust core",
   },
@@ -76,26 +77,26 @@ export const en: SiteCopy = {
         label: "Instant",
         badge: "Ring immediately",
         ruleLabel: "L0 Deterministic + L1 Local ONNX",
-        summary: "Verification codes, security alerts, and VIP threads surface right away.",
+        summary: "VIP contacts, project escalations, and urgent alerts surface right away.",
         messages: [
           {
-            from: "Google Security",
+            from: "Alice Chen (Design Lead)",
             account: "Gmail",
-            subject: "Security alert: New sign-in on MacBook Pro",
-            snippet: "If this was you, you don't need to do anything...",
-            body: "A new sign-in to your Google Account was detected on MacBook Pro. Tuulik classified this security notice locally in 0.4ms via an L0 deterministic rule and rang an instant OS alert without calling any external model.",
-            tag: "Security · Instant",
+            subject: "Re: Q1 Desktop Release Checklist & Architecture Notes",
+            snippet: "Can we finalize the IMAP folder sync specs before Friday?",
+            body: "Hi team — could you confirm the desktop IMAP folder sync checklist before Friday's milestone review? Tuulik classified this thread from a VIP contact in 0.4ms via a local L0 rule and surfaced it immediately without calling any external AI service.",
+            tag: "VIP · Instant",
             pipeline: "L0 Rule",
             time: "Just now",
           },
           {
-            from: "GitHub",
+            from: "Sentry Alerts",
             account: "NetEase 163",
-            subject: "[GitHub] Your verification code: 482910",
-            snippet: "Enter this one-time code to confirm your session.",
-            body: "Your single-use verification code is 482910 and expires in 10 minutes. Extracted immediately from IMAP IDLE push on NetEase 163 with zero polling delay.",
-            tag: "OTP · Instant",
-            pipeline: "L0 Regex",
+            subject: "Resolved: Sync worker latency spike (#412)",
+            snippet: "Latency returned to 18ms across regional IMAP workers.",
+            body: "Automated incident #412 has recovered and response latency returned to 18ms. Delivered immediately from IMAP IDLE push on NetEase 163 with zero polling delay.",
+            tag: "Ops · Instant",
+            pipeline: "L0 Rule",
             time: "4m ago",
           },
         ],
@@ -271,6 +272,7 @@ export const en: SiteCopy = {
     subtitle:
       "Every credential, index, and message cache stays inside your own device. Destructive operations and AI agent tools fail closed behind human review.",
     privacyLinkLabel: "Read full Privacy Policy & Google Limited Use disclosure →",
+    termsLinkLabel: "Read Terms of Service →",
     items: [
       {
         code: "Keychain",
@@ -396,57 +398,59 @@ export const en: SiteCopy = {
     eyebrow: "Legal & Compliance",
     title: "Privacy Policy",
     subtitle:
-      "How Tuulik accesses, processes, stores, and protects your email and Google account data on your local device.",
-    effectiveDate: "Last updated: December 9, 2026",
-    limitedUseBadge: "Google API Services User Data Policy Compliant",
+      "How the Tuulik desktop email client accesses, uses, stores, retains, and deletes your email and Google Account data on your local device.",
+    effectiveDate: "Last updated: December 10, 2026",
+    limitedUseBadge: "Google API Services User Data Policy (Limited Use) Compliant",
     tocTitle: "Contents",
     sections: [
       {
         id: "overview",
-        heading: "1. Overview & Local-First Architecture",
+        heading: "1. Overview, Application Identity & Local-First Architecture",
         paragraphs: [
-          "Tuulik (official website: https://tuulik.jsonlee12138.com/) is an open-source, privacy-first desktop email client developed by JsonLee12138. Tuulik runs locally on your desktop device (currently macOS, Windows, and Linux; mobile apps are planned for future release) and communicates directly with your chosen email providers over encrypted TLS connections.",
-          "Tuulik does not operate a cloud email proxy, analytics service, advertising network, or remote database containing your mailbox content or authentication tokens.",
+          "This Privacy Policy applies to the Tuulik desktop email client and its official website at https://tuulik.jsonlee12138.com/, developed and maintained by JsonLee12138 (contact: lijunsong2@gmail.com). Tuulik is publicly downloadable desktop software for macOS, Windows, and Linux (mobile apps for iOS and Android are planned for future release) with no website login required to browse product information, documentation, downloads, Privacy Policy, or Terms of Service (https://tuulik.jsonlee12138.com/terms/).",
+          "Tuulik operates directly on your local computer and connects straight to your email providers over encrypted TLS/SSL connections. Tuulik does not run any cloud email proxy, telemetry collector, advertising tracker, or remote database containing your emails or OAuth credentials.",
         ],
       },
       {
         id: "google-data-accessed",
-        heading: "2. Google User Data Accessed",
+        heading: "2. Google User Data Collected & Accessed",
         paragraphs: [
-          "When you choose to sign in with a Gmail or Google Workspace account via OAuth 2.0, Tuulik requests only the permissions strictly required to function as your desktop email client:",
+          "When you connect a Gmail or Google Workspace account via Google OAuth 2.0, Tuulik requests only the minimum OAuth scopes required to operate as a native desktop email client:",
         ],
         bullets: [
-          "`openid` and `email` (`https://www.googleapis.com/auth/userinfo.email`): to identify your Google email address and display your connected account inside Tuulik.",
-          "`https://mail.google.com/`: standard IMAP and SMTP XOAUTH2 access required for a native desktop email client to synchronize folders, read and search messages, manage labels/flags, and send emails on your behalf.",
+          "`openid` and `email` (`https://www.googleapis.com/auth/userinfo.email`): reads your primary Google Account email address and account identifier so Tuulik can label your connected mailbox.",
+          "`https://mail.google.com/`: standard IMAP and SMTP XOAUTH2 permission required for an offline-capable desktop mail client to synchronize mailbox folders and labels, download message headers/bodies/attachments, search mail locally, and send or organize email at your command.",
+          "Data NOT collected: Tuulik does not request access to Google Contacts, Google Calendar, Google Drive, Google Photos, browser history, device contacts, or background usage analytics.",
         ],
       },
       {
         id: "how-data-is-used",
-        heading: "3. How Google User Data Is Used",
+        heading: "3. Purpose of Use & Prohibited Conduct Compliance",
         paragraphs: [
-          "Google user data accessed by Tuulik is used strictly to provide and improve user-facing email client functionality directly on your device:",
+          "Tuulik uses Google user data solely to deliver user-requested email client capabilities on your own device and strictly adheres to the Google APIs Terms of Service:",
         ],
         bullets: [
-          "Synchronizing your mailbox folders, threads, headers, bodies, and attachments over direct IMAP connections to Google servers.",
-          "Building a local full-text search index (SQLite + FTS5) on your device so you can search messages offline.",
-          "Composing, replying, forwarding, archiving, starring, and organizing messages at your explicit direction.",
-          "Categorizing incoming messages into Instant, Digest, or Silent notification tiers using local deterministic rules and optional local/configured AI inference.",
+          "Synchronizing folders, threads, flags/labels, attachments, and drafts between Google's IMAP/SMTP servers and your local computer.",
+          "Indexing messages locally in SQLite + FTS5 so you can perform fast full-text search offline.",
+          "Composing, replying, forwarding, archiving, starring, marking read/unread, and queuing cleanup reviews strictly under your explicit confirmation.",
+          "Sorting incoming notifications into Instant, Digest, or Silent tiers via on-device deterministic rules and optional local inference.",
+          "Strict Non-Abuse Guarantee: Tuulik processes email correspondence only. It never uses Google user data for targeted advertising, data brokerage, credit/lending decisions, generalized AI/ML model training, or image generation / AI-generated non-consensual intimate imagery (NCII).",
         ],
       },
       {
         id: "storage-security",
-        heading: "4. Local Storage & Credential Security",
+        heading: "4. Local Data Storage & Cryptographic Protection",
         paragraphs: [
-          "All synchronized email metadata, local search indexes, and cached message bodies are stored exclusively inside your local application data directory (`tuulik.db` SQLite database) on your device.",
-          "OAuth 2.0 access tokens, refresh tokens, and client credentials are encrypted at rest using AES-256-GCM with an HMAC-SHA256 derived subkey and OS user-bound Additional Authenticated Data (AAD), rooted in a single 32-byte master secret stored in your operating system's native credential store (macOS Keychain, Windows Credential Manager, or Linux Secret Service). Sensitive secrets in memory are zeroized on drop.",
+          "Synchronized message headers, attachments, cached message bodies, and full-text search indexes are stored exclusively inside your local application data directory (`tuulik.db` SQLite database) on your device.",
+          "OAuth 2.0 access tokens, refresh tokens, and client credentials are encrypted at rest with AES-256-GCM using an HMAC-SHA256 derived subkey and OS user-bound Additional Authenticated Data (AAD). Only a single 32-byte master root secret is stored in your operating system's native credential store (macOS Keychain, Windows Credential Manager, or Linux Secret Service). Secrets in memory are zeroized on drop.",
         ],
       },
       {
         id: "sharing-ai",
-        heading: "5. Data Sharing & Optional AI Providers",
+        heading: "5. Data Sharing, Third Parties & Optional AI Providers",
         paragraphs: [
-          "Tuulik never sells, rents, or shares your email content or Google user data with advertisers, data brokers, or third parties.",
-          "On-device classification (L0 deterministic rules and optional local Laya ONNX inference) runs completely offline on your machine. If you explicitly configure an external generative AI API endpoint or local CLI provider inside Tuulik Settings to summarize emails or draft replies, only the specific message content required for that user-requested action is sent directly from your device to the provider you chose. Tuulik never uses Google user data to train generalized AI or machine-learning models.",
+          "Tuulik never sells, rents, discloses, or transfers your email content or Google user data to advertisers, data brokers, analytics vendors, or third parties.",
+          "Default on-device triage (L0 deterministic rules and optional local Laya ONNX classifier) executes completely offline on your hardware. Only if you explicitly configure an external generative AI API endpoint or local CLI inside Tuulik Settings and manually invoke summarization or draft assistance is the specific selected message sent directly from your device to your chosen endpoint. Tuulik never transmits Google user data to developer servers and never uses Google user data to train AI/ML models.",
         ],
       },
       {
@@ -464,11 +468,13 @@ export const en: SiteCopy = {
         id: "retention-deletion",
         heading: "7. Data Retention, Deletion & Revoking Access",
         paragraphs: [
-          "Because Tuulik stores data solely on your local machine, you have full control over retention and deletion at any time:",
+          "Retention Schedule: Because Tuulik stores all synchronized messages and tokens strictly on your local computer and operates no remote storage servers, Tuulik retains zero copies of your Google user data on developer infrastructure. Local cached data remains on your device only until you remove the account or uninstall/delete the local application database.",
+          "You can delete your data or revoke access at any time using any of the following steps:",
         ],
         bullets: [
-          "Removing an account inside Tuulik immediately deletes its encrypted local tokens and associated cached messages from your local SQLite database.",
-          "You may revoke Tuulik's OAuth access to your Google Account at any time from your Google Account Permissions page.",
+          "In-app Account Deletion: Removing a Gmail account in Tuulik Settings immediately purges its encrypted OAuth tokens and deletes its synced messages and FTS5 index entries from local SQLite storage.",
+          "Manual Wipe: Deleting Tuulik's local application data folder permanently removes all cached messages and encrypted credential files from your machine.",
+          "Google OAuth Revocation: You may revoke Tuulik's access to your Google Account at any time via your Google Account Permissions page (https://myaccount.google.com/permissions). You may also email lijunsong2@gmail.com for assistance with data removal questions.",
         ],
         link: {
           label: "Manage Google Account Permissions",
@@ -477,10 +483,10 @@ export const en: SiteCopy = {
       },
       {
         id: "scope-contact",
-        heading: "8. Platform Scope & Contact",
+        heading: "8. Platform Scope, Policy Updates & Contact",
         paragraphs: [
-          "Tuulik is currently distributed as a desktop application (macOS, Windows, and Linux). Mobile versions (iOS and Android) are planned using the same privacy-first local architecture and will remain subject to this Privacy Policy when released.",
-          "If you have any questions about this Privacy Policy or how Tuulik handles your data, please contact the developer at lijunsong2@gmail.com.",
+          "Tuulik currently supports Desktop platforms (macOS, Windows, and Linux). Upcoming Mobile releases (iOS and Android) will use the same local-first encrypted architecture and remain governed by this Privacy Policy. Material changes to this policy will be posted on https://tuulik.jsonlee12138.com/privacy/ with an updated revision date.",
+          "If you have any questions about this Privacy Policy, Google API data handling, or your privacy rights, contact the developer JsonLee12138 directly at lijunsong2@gmail.com.",
         ],
         link: {
           label: "Contact lijunsong2@gmail.com",
