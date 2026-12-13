@@ -11,7 +11,7 @@ interface Props {
 function formatInlineCode(text: string): string {
   return text.replace(
     /`([^`]+)`/g,
-    '<code class="rounded-md border border-hairline bg-subtle px-1.5 py-0.5 font-mono text-[12.5px] text-ink">$1</code>',
+    '<code class="rounded border border-hairline bg-surface px-1.5 py-0.5 font-mono text-[13px] text-ink">$1</code>',
   );
 }
 
@@ -28,36 +28,89 @@ const page = copy.privacyPage;
 >
   <Header locale={locale} subpath="privacy" />
 
-  <main class="hero-aura min-h-[75vh]">
-    <div class="mx-auto max-w-[1080px] px-4 py-12 sm:px-6 sm:py-16 space-y-10">
-      <div class="max-w-[760px] space-y-3 border-b border-hairline pb-8">
-        <div class="flex flex-wrap items-center gap-2">
-          <span class="pill-tag text-breeze">{page.eyebrow}</span>
-          <span class="rounded-full bg-safe-soft px-3 py-1 text-[11.5px] font-medium text-safe">
-            {page.limitedUseBadge}
-          </span>
-        </div>
-        <h1 class="font-display text-[36px] sm:text-[48px] font-medium tracking-[-0.025em] leading-[1.1] text-ink m-0">
+  <main class="min-h-[75vh] bg-canvas">
+    <div class="mx-auto max-w-[1120px] px-4 py-14 sm:px-6 sm:py-20 space-y-14">
+      <!-- Editorial Masthead -->
+      <header class="max-w-[780px] space-y-4">
+        <div class="eyebrow">{page.eyebrow}</div>
+        <h1 class="text-[44px] sm:text-[56px] font-semibold tracking-[-0.035em] leading-[1.1] text-ink">
           {page.title}
         </h1>
-        <p class="text-[16px] leading-[1.7] text-ink-secondary m-0">
+        <p class="text-[17.5px] leading-[1.6] text-ink-secondary">
           {page.subtitle}
         </p>
-        <p class="font-mono text-[12px] text-ink-muted m-0">{page.effectiveDate}</p>
-      </div>
+        <p class="font-mono text-[13px] text-ink-muted pt-1">{page.effectiveDate}</p>
+      </header>
 
-      <div class="grid gap-8 lg:grid-cols-[240px_1fr] lg:items-start lg:gap-10">
-        <!-- Sticky TOC Sidebar -->
-        <aside class="lg:sticky lg:top-20 rounded-2xl border border-hairline bg-surface p-5 space-y-3 shadow-[var(--shadow-card)]">
-          <div class="text-[11.5px] font-semibold uppercase tracking-wider text-ink-muted">
+      <!-- Open Editorial Manifesto Strip (NO grey rounded cards) -->
+      <section aria-labelledby="privacy-overview-title" class="space-y-6">
+        <h2
+          id="privacy-overview-title"
+          class="text-[20px] sm:text-[22px] font-semibold tracking-[-0.02em] text-ink"
+        >
+          {page.overview.title}
+        </h2>
+
+        <div class="grid sm:grid-cols-2 lg:grid-cols-4 border-y border-hairline divide-y sm:divide-y-0 lg:divide-x divide-hairline">
+          {
+            page.overview.items.map((item, idx) => (
+              <div
+                class:list={[
+                  'py-6 lg:px-6 first:lg:pl-0 last:lg:pr-0 space-y-3',
+                  idx < 2 ? 'sm:border-b lg:border-b-0 border-hairline' : '',
+                  idx % 2 === 0 ? 'sm:pr-6 lg:pr-6' : 'sm:pl-6',
+                ]}
+              >
+                <div class="flex items-center justify-between text-ink-muted">
+                  <span class="font-mono text-[12px] tabular-nums">
+                    {String(idx + 1).padStart(2, '0')}
+                  </span>
+                  {idx === 0 ? (
+                    <svg class="h-4 w-4 text-ink" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                      <rect x="3" y="4" width="18" height="12" rx="2" />
+                      <path d="M2 20h20" />
+                    </svg>
+                  ) : idx === 1 ? (
+                    <svg class="h-4 w-4 text-ink" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                      <circle cx="7.5" cy="15.5" r="4.5" />
+                      <path d="m21 2-9.6 9.6" />
+                      <path d="m15.5 7.5 3 3L22 7l-3-3" />
+                    </svg>
+                  ) : idx === 2 ? (
+                    <svg class="h-4 w-4 text-ink" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                      <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10" />
+                      <path d="m9 12 2 2 4-4" />
+                    </svg>
+                  ) : (
+                    <svg class="h-4 w-4 text-ink" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                      <circle cx="12" cy="12" r="9" />
+                      <path d="m9 12 2 2 4-4" />
+                    </svg>
+                  )}
+                </div>
+                <h3 class="text-[16px] font-semibold tracking-[-0.01em] text-ink">
+                  {item.title}
+                </h3>
+                <p class="text-[14.5px] leading-[1.7] text-ink-secondary">{item.body}</p>
+              </div>
+            ))
+          }
+        </div>
+      </section>
+
+      <!-- Borderless Two-Column Legal Reader -->
+      <div class="grid gap-12 lg:grid-cols-[240px_1fr] lg:items-start lg:gap-16 pt-2">
+        <!-- Bare Typographic TOC -->
+        <aside class="lg:sticky lg:top-24 space-y-3">
+          <div class="text-[11.5px] font-semibold uppercase tracking-[0.08em] text-ink-muted">
             {page.tocTitle}
           </div>
-          <nav aria-label={page.tocTitle} class="flex flex-col gap-2 text-[13px]">
+          <nav aria-label={page.tocTitle} class="border-l border-hairline pl-4 flex flex-col gap-2.5 text-[13.5px]">
             {
               page.sections.map((section) => (
                 <a
                   href={`#${section.id}`}
-                  class="text-ink-secondary no-underline hover:text-breeze transition-colors leading-snug"
+                  class="text-ink-secondary no-underline hover:text-ink transition-colors leading-snug"
                 >
                   {section.heading}
                 </a>
@@ -66,31 +119,31 @@ const page = copy.privacyPage;
           </nav>
         </aside>
 
-        <!-- Serene Long-Form Reader -->
-        <article class="card-paper p-6 sm:p-10 divide-y divide-hairline">
+        <!-- Verbatim Policy Prose directly on pure canvas -->
+        <article class="max-w-[740px] space-y-10">
           {
             page.sections.map((section, idx) => (
               <section
                 id={section.id}
                 class:list={[
-                  'space-y-3.5 scroll-mt-24',
-                  idx === 0 ? 'pb-7' : idx === page.sections.length - 1 ? 'pt-7' : 'py-7',
+                  'space-y-4 scroll-mt-24',
+                  idx > 0 ? 'border-t border-hairline pt-10' : '',
                 ]}
               >
-                <h2 class="font-display text-[22px] sm:text-[24px] font-medium tracking-[-0.015em] text-ink m-0">
+                <h2 class="text-[22px] sm:text-[24px] font-semibold tracking-[-0.02em] text-ink">
                   {section.heading}
                 </h2>
                 {section.paragraphs.map((p) => (
                   <p
-                    class="text-[14.5px] leading-[1.75] text-ink-secondary m-0"
+                    class="text-[15.5px] leading-[1.8] text-ink-secondary"
                     set:html={formatInlineCode(p)}
                   />
                 ))}
                 {section.bullets && (
-                  <ul class="m-0 list-none p-0 pt-1 space-y-2.5 text-[14px] leading-[1.7] text-ink-secondary">
+                  <ul class="list-none p-0 pt-1 space-y-3 text-[15px] leading-[1.75] text-ink-secondary">
                     {section.bullets.map((b) => (
-                      <li class="flex items-start gap-2.5">
-                        <span class="mt-2.5 h-1.5 w-1.5 rounded-full bg-breeze shrink-0" aria-hidden="true" />
+                      <li class="flex items-start gap-3">
+                        <span class="mt-2.5 h-1.5 w-1.5 rounded-[1px] bg-ink shrink-0" aria-hidden="true" />
                         <span set:html={formatInlineCode(b)} />
                       </li>
                     ))}
@@ -102,7 +155,7 @@ const page = copy.privacyPage;
                       href={section.link.href}
                       target={section.link.href.startsWith('http') ? '_blank' : undefined}
                       rel={section.link.href.startsWith('http') ? 'noopener noreferrer' : undefined}
-                      class="inline-flex items-center gap-1.5 text-[13.5px] font-medium text-breeze no-underline hover:underline"
+                      class="inline-flex items-center gap-1.5 text-[14.5px] font-medium text-ink underline underline-offset-4 hover:opacity-75 transition-opacity"
                     >
                       <span>{section.link.label}</span>
                       {section.link.href.startsWith('http') && <span aria-hidden="true">↗</span>}

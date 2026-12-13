@@ -1,84 +1,78 @@
-/* Tuulik Design Tokens — Warm Alabaster Paper (Light) & Quiet Nordic Evening (Dark) */
+/* Tuulik Design Tokens — Minimal Black & White (Light) & Pure Black (Dark) */
 
 :root,
 [data-theme="light"] {
   color-scheme: light;
 
-  --bg-canvas: #faf9f5;
-  --bg-surface: #ffffff;
-  --bg-subtle: #f2efe9;
+  --bg-canvas: #ffffff;
+  --bg-surface: #f5f5f7;
+  --bg-subtle: #ededf0;
   --bg-elevated: #ffffff;
-  --bg-code: #14161b;
+  --bg-code: #1d1d1f;
 
-  --border-subtle: rgba(24, 24, 27, 0.08);
-  --border-default: rgba(24, 24, 27, 0.15);
+  --border-subtle: rgba(0, 0, 0, 0.08);
+  --border-default: rgba(0, 0, 0, 0.16);
 
-  --text-primary: #18181b;
-  --text-secondary: #52525b;
-  --text-muted: #71717a;
+  --text-primary: #1d1d1f;
+  --text-secondary: #6e6e73;
+  --text-muted: #86868b;
 
-  --brand-fill: #18181b;
-  --brand-hover: #2e2e33;
-  --brand-on: #faf9f5;
+  --brand-fill: #1d1d1f;
+  --brand-hover: #000000;
+  --brand-on: #ffffff;
 
-  --accent-breeze: #1d4e89;
-  --accent-breeze-soft: rgba(29, 78, 137, 0.09);
+  --accent-breeze: #1d1d1f;
+  --accent-breeze-soft: rgba(0, 0, 0, 0.06);
 
-  --tier-instant: #b45309;
-  --tier-instant-soft: rgba(180, 83, 9, 0.1);
-  --tier-digest: #1d4e89;
-  --tier-digest-soft: rgba(29, 78, 137, 0.1);
-  --tier-silent: #52525b;
-  --tier-silent-soft: rgba(82, 82, 91, 0.1);
+  --tier-instant: #c2410c;
+  --tier-instant-soft: rgba(194, 65, 12, 0.1);
+  --tier-digest: #2563eb;
+  --tier-digest-soft: rgba(37, 99, 235, 0.1);
+  --tier-silent: #8e8e93;
+  --tier-silent-soft: rgba(142, 142, 147, 0.12);
 
   --status-safe: #15803d;
   --status-safe-soft: rgba(21, 128, 61, 0.1);
 
-  --hero-aura: rgba(29, 78, 137, 0.075);
-
-  --shadow-card: 0 1px 2px rgba(24, 24, 27, 0.04), 0 10px 28px -18px rgba(24, 24, 27, 0.12);
-  --shadow-window:
-    0 2px 6px rgba(24, 24, 27, 0.04), 0 28px 72px -28px rgba(24, 24, 27, 0.18),
-    0 0 0 1px rgba(24, 24, 27, 0.03);
-  --shadow-pill: 0 4px 18px -6px rgba(24, 24, 27, 0.12), 0 1px 2px rgba(24, 24, 27, 0.04);
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.04), 0 12px 32px -20px rgba(0, 0, 0, 0.1);
+  --shadow-window: 0 30px 80px -30px rgba(0, 0, 0, 0.25), 0 0 0 1px rgba(0, 0, 0, 0.06);
+  --shadow-pill: 0 6px 20px -8px rgba(0, 0, 0, 0.12), 0 1px 2px rgba(0, 0, 0, 0.04);
 }
 
 [data-theme="dark"] {
   color-scheme: dark;
 
-  --bg-canvas: #0d0e12;
-  --bg-surface: #14161c;
-  --bg-subtle: #1b1e26;
-  --bg-elevated: #1f232d;
-  --bg-code: #0a0b0f;
+  --bg-canvas: #000000;
+  --bg-surface: #111113;
+  --bg-subtle: #1c1c1e;
+  --bg-elevated: #1c1c1e;
+  --bg-code: #111113;
 
-  --border-subtle: rgba(255, 255, 255, 0.08);
-  --border-default: rgba(255, 255, 255, 0.15);
+  --border-subtle: rgba(255, 255, 255, 0.1);
+  --border-default: rgba(255, 255, 255, 0.18);
 
-  --text-primary: #f4f4f5;
-  --text-secondary: #a1a1aa;
-  --text-muted: #71717a;
+  --text-primary: #f5f5f7;
+  --text-secondary: #a1a1a6;
+  --text-muted: #86868b;
 
-  --brand-fill: #f4f4f5;
-  --brand-hover: #e4e4e7;
-  --brand-on: #0d0e12;
+  --brand-fill: #f5f5f7;
+  --brand-hover: #ffffff;
+  --brand-on: #000000;
 
-  --accent-breeze: #7cb3f0;
-  --accent-breeze-soft: rgba(124, 179, 240, 0.13);
+  --accent-breeze: #f5f5f7;
+  --accent-breeze-soft: rgba(255, 255, 255, 0.1);
 
-  --tier-instant: #f59e0b;
-  --tier-instant-soft: rgba(245, 158, 11, 0.14);
-  --tier-digest: #7cb3f0;
-  --tier-digest-soft: rgba(124, 179, 240, 0.14);
-  --tier-silent: #a1a1aa;
-  --tier-silent-soft: rgba(161, 161, 170, 0.14);
+  --tier-instant: #fb923c;
+  --tier-instant-soft: rgba(251, 146, 60, 0.14);
+  --tier-digest: #60a5fa;
+  --tier-digest-soft: rgba(96, 165, 250, 0.14);
+  --tier-silent: #98989d;
+  --tier-silent-soft: rgba(152, 152, 157, 0.14);
 
   --status-safe: #4ade80;
   --status-safe-soft: rgba(74, 222, 128, 0.12);
 
-  --hero-aura: rgba(124, 179, 240, 0.085);
-
-  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.28), 0 16px 36px -22px rgba(0, 0, 0, 0.55);
-  --shadow-window: 0 32px 84px -26px rgba(0, 0, 0, 0.72), 0 1px 0 rgba(255, 255, 255, 0.06) inset;
-  --shadow-pill: 0 10px 30px -10px rgba(0, 0, 0, 0.6), 0 1px 0 rgba(255, 255, 255, 0.06) inset;
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.4), 0 16px 36px -22px rgba(0, 0, 0, 0.7);
+  --shadow-window: 0 36px 90px -28px rgba(0, 0, 0, 0.85), 0 0 0 1px rgba(255, 255, 255, 0.09);
+  --shadow-pill: 0 10px 30px -10px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(255, 255, 255, 0.08);
 }

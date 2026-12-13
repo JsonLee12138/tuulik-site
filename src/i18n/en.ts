@@ -5,353 +5,309 @@ export const en: SiteCopy = {
   localeLabel: "EN",
   htmlLang: "en",
   meta: {
-    homeTitle: "Tuulik — Quiet, Privacy-First AI Email Client & Rust Daemon",
+    homeTitle: "Tuulik — Email that only rings when it matters",
     homeDescription:
-      "Open-source, local-first desktop email client for macOS, Windows, and Linux. Headless Rust IMAP daemon, 3-tier wind-chime notifications, local rule distillation, and safe MCP controls.",
+      "Free, open-source desktop email client for Gmail, Outlook, iCloud, QQ Mail, NetEase 163, and IMAP mailboxes on macOS, Windows, and Linux. Important mail rings right away, the rest is sorted quietly on your computer.",
     downloadTitle: "Download Tuulik — Desktop Builds for macOS, Windows & Linux",
     downloadDescription:
-      "Download Tuulik desktop installers for macOS (Apple Silicon & Intel), Windows, and Linux with SHA-256 checksums. Mobile apps for iOS & Android are on the roadmap.",
+      "Download Tuulik desktop installers for macOS (Apple Silicon & Intel), Windows, and Linux with SHA-256 checksums. Mobile apps for iOS & Android are planned.",
     changelogTitle: "Changelog — Tuulik Release Notes",
-    changelogDescription:
-      "Release history, desktop build updates, and architecture milestones for Tuulik.",
+    changelogDescription: "Release history and desktop updates for Tuulik, synced from GitHub.",
     privacyTitle: "Privacy Policy — Tuulik",
     privacyDescription:
       "Tuulik Privacy Policy and Google API Services User Data Policy (Limited Use) disclosure. Local-first storage, OS Keychain encryption, and zero cloud relay.",
     termsTitle: "Terms of Service — Tuulik",
     termsDescription:
       "Terms of Service and open-source GPL-3.0 licensing terms for the Tuulik desktop email client.",
-    demoTitle: "Live Interactive Demo — Tuulik Desktop Email Client",
-    demoDescription:
-      "Try Tuulik's real multi-account web workbench directly in your browser with simulated mailboxes and an interactive driver.js guided tour.",
     keywords:
-      "Tuulik, tuulik, AI email client, Rust email daemon, privacy-first email, Tauri email client, Gmail OAuth desktop client, MCP email server, local-first email",
-    ogImageAlt: "Tuulik — Quiet, Privacy-First AI Email Client",
+      "Tuulik, tuulik, Gmail desktop client, free email client, privacy email client, IMAP client for Mac, Windows email client, Linux email client, Outlook desktop client, open source email client",
+    ogImageAlt: "Tuulik — Email that only rings when it matters",
     applicationSubCategory: "Email & Productivity Client",
     alternateNames: ["tuulik", "Tuulik Mail", "风铃"],
     featureList: [
-      "Headless Rust IMAP IDLE background daemon with zero WebView idle footprint",
-      "Wind-chime 3-tier notifications (Instant, Digest, Silent)",
-      "Hybrid local-first AI triage with deterministic rule distillation",
-      "OS Keychain single-root AES-256-GCM encrypted credential vault",
-      "Built-in stdio MCP server with fail-closed L1-L3 approvals",
+      "Three-tier notifications: Instant alerts, calm Digest summaries, and Silent filing",
+      "Connects Gmail, Outlook, iCloud, Fastmail, and any IMAP inbox in one place",
+      "Learns from your sorting locally on your computer",
+      "Preview-first bulk cleanup with whitelisted sender protection",
+      "Local-only mail storage and system-keychain credential protection",
     ],
   },
   nav: {
     logoAlt: "Tuulik logo",
-    home: "Overview",
-    capabilities: "Architecture",
+    home: "Home",
+    features: "Features",
     safety: "Privacy & Security",
     download: "Download",
     changelog: "Changelog",
     privacy: "Privacy",
-    demo: "Demo",
+    support: "Support",
     installCta: "Download",
     themeToDark: "Switch to dark theme",
     themeToLight: "Switch to light theme",
     menu: "Toggle navigation menu",
   },
   hero: {
-    eyebrowPrefix: "Open Source · GPL-3.0",
-    eyebrowTech: "Rust Daemon + Tauri v2",
-    headlineLine1: "Email that rings",
-    headlineLine2: "only when it matters.",
+    headline: "Email that only rings when it matters.",
     subcopy:
-      "Tuulik is an open-source, privacy-first desktop email client for Gmail and IMAP mailboxes. A headless Rust daemon syncs your folders locally, triages notifications into calm tiers, and keeps OAuth credentials encrypted on your machine — available now on Desktop, with Mobile coming next.",
-    primaryCta: "Download for Desktop",
-    secondaryCta: "View on GitHub",
+      "Tuulik is a free, open-source desktop email client for Gmail and IMAP mailboxes. Important mail rings right away, the rest is sorted quietly — and your mail and sign-in credentials stay on your computer.",
     privacyCta: "Privacy Policy",
     termsCta: "Terms of Service",
-    platformNote:
-      "Desktop ready (macOS · Windows · Linux) · Mobile (iOS & Android) in roadmap on shared Rust core",
   },
-  sandbox: {
-    windowTitle: "Tuulik · Wind-Chime Workbench",
-    daemonBadge: "Interactive Mock · Safe Local Sandbox",
-    startTourBtn: "Start Interactive Tour",
-    fullscreenBtn: "Open Fullscreen",
-    backToSiteBtn: "Back to Overview",
-    tourBannerLabel: "Real @tuulik/web UI · Offline mock data",
-    mobileLaunchHint: "Launch the full multi-pane Tuulik workbench with driver.js guided tour",
-    queuesLabel: "Chime Queues",
-    accountsLabel: "Mailboxes",
-    localNote: "Processed locally on device · 0 cloud hops",
-    verdictLabel: "Local Triage Decision",
-    accounts: [
-      { name: "Gmail", protocol: "XOAUTH2" },
-      { name: "NetEase 163", protocol: "RFC 2971" },
-      { name: "QQ Mail", protocol: "Mod UTF-7" },
-    ],
-    tiers: {
-      instant: {
-        label: "Instant",
-        badge: "Ring immediately",
-        ruleLabel: "L0 Deterministic + L1 Local ONNX",
-        summary: "VIP contacts, project escalations, and urgent alerts surface right away.",
-        messages: [
-          {
-            from: "Alice Chen (Design Lead)",
-            account: "Gmail",
-            subject: "Re: Q1 Desktop Release Checklist & Architecture Notes",
-            snippet: "Can we finalize the IMAP folder sync specs before Friday?",
-            body: "Hi team — could you confirm the desktop IMAP folder sync checklist before Friday's milestone review? Tuulik classified this thread from a VIP contact in 0.4ms via a local L0 rule and surfaced it immediately without calling any external AI service.",
-            tag: "VIP · Instant",
-            pipeline: "L0 Rule",
-            time: "Just now",
-          },
-          {
-            from: "Sentry Alerts",
-            account: "NetEase 163",
-            subject: "Resolved: Sync worker latency spike (#412)",
-            snippet: "Latency returned to 18ms across regional IMAP workers.",
-            body: "Automated incident #412 has recovered and response latency returned to 18ms. Delivered immediately from IMAP IDLE push on NetEase 163 with zero polling delay.",
-            tag: "Ops · Instant",
-            pipeline: "L0 Rule",
-            time: "4m ago",
-          },
-        ],
+  smartDownload: {
+    defaultLabel: "Download Tuulik",
+    forOsLabel: {
+      macos: "Download for macOS",
+      windows: "Download for Windows",
+      linux: "Download for Linux",
+    },
+    archLabels: {
+      macos: {
+        aarch64: "Apple Silicon",
+        x86_64: "Intel",
       },
-      digest: {
-        label: "Digest",
-        badge: "Calm summary",
-        ruleLabel: "L1 Laya ONNX / L2 Batch",
-        summary: "Work updates, receipts, and collaboration threads batch into quiet summaries.",
-        messages: [
-          {
-            from: "Linear",
-            account: "Gmail",
-            subject: "Tuulik · 4 issues moved to Ready for Review",
-            snippet: "OAuth loopback flow, sync cursor guard, and release gates...",
-            body: "Four workspace tasks moved to Ready for Review this hour. L1 Laya ONNX scored this collaboration thread as Digest so your focus stays uninterrupted until your next check-in window.",
-            tag: "Work · Digest",
-            pipeline: "L1 ONNX",
-            time: "18m ago",
-          },
-          {
-            from: "Cloudflare",
-            account: "QQ Mail",
-            subject: "Worker deployment succeeded: tuulik-site",
-            snippet: "Preview and production routes are live with edge TLS.",
-            body: "Production bundle deployed cleanly across Cloudflare edge routes for tuulik.jsonlee12138.com. Grouped into your afternoon engineering digest with no desktop toast popup.",
-            tag: "Infra · Digest",
-            pipeline: "L1 ONNX",
-            time: "1h ago",
-          },
-        ],
+      windows: {
+        aarch64: "ARM64",
+        x86_64: "x64",
       },
-      silent: {
-        label: "Silent",
-        badge: "Distilled · 0 tokens",
-        ruleLabel: "Auto-distilled L0 Sender Rule",
-        summary:
-          "Repetitive newsletters and promotions file quietly without interrupting your focus.",
-        messages: [
-          {
-            from: "Weekly Rust Digest",
-            account: "Gmail",
-            subject: "Issue #590 — Zero-copy IMAP framing & Tokio tips",
-            snippet: "Filed silently under Newsletters for weekend reading.",
-            body: "This recurring newsletter matched an L0 rule distilled automatically from two earlier silent moves. Zero network calls and zero LLM tokens were spent classifying it.",
-            tag: "Newsletter · Silent",
-            pipeline: "L0 Distilled",
-            time: "3h ago",
-          },
-          {
-            from: "Cloud Store Receipts",
-            account: "NetEase 163",
-            subject: "Monthly promotional statement & partner offers",
-            snippet: "Matched distilled sender rule; marked for optional review.",
-            body: "Promotional billing notices from this sender were filed under Silent and queued for your weekly cleanup review window—never permanently deleted without confirmation.",
-            tag: "Promo · Silent",
-            pipeline: "L0 Distilled",
-            time: "5h ago",
-          },
-        ],
+      linux: {
+        aarch64: "ARM64",
+        x86_64: "x64",
       },
     },
-    metrics: [
-      { label: "Idle WebView RAM", value: "0 MB" },
-      { label: "Vault Cipher", value: "AES-256-GCM" },
-      { label: "Search Index", value: "SQLite FTS5" },
-      { label: "Mobile Core", value: "Flutter Ready" },
-    ],
   },
-  capabilities: {
-    sectionEyebrow: "Architecture",
-    sectionTitle: "Built as a headless Rust core first, desktop UI second.",
-    sectionSubtitle:
-      "Closing the window unloads the WebView completely. Syncing, encryption, rule distillation, and MCP tooling stay inside a pure-Rust engine ready to power both desktop and upcoming mobile apps.",
-    daemon: {
-      eyebrow: "Headless Daemon",
-      title: "Zero WebView idle overhead",
-      description:
-        "tuulik-daemon runs natively as a background service across macOS, Windows, and Linux — maintaining persistent RFC 2177 IMAP IDLE connections, sleep/wake recovery, and native OS notifications without keeping a browser runtime alive.",
-      bullets: [
-        "Closing the desktop window destroys the WebView and frees GUI memory",
-        "Tri-platform autostart & tray adapters (launchd, systemd --user, Windows Run)",
-        "Incremental UIDVALIDITY & modseq sync checkpoints in local SQLite",
-      ],
-      specs: [
-        { label: "Storage", value: "SQLite + FTS5 (10 tables)" },
-        { label: "Daemon IPC", value: "Local Unix Socket / Named Pipe" },
-        { label: "Mail Sync", value: "IMAP IDLE + Bounded Backfill" },
-      ],
+  home: {
+    titleStrip: {
+      otherPlatforms: "Other platforms",
     },
-    aiPipeline: {
-      eyebrow: "Hybrid AI & Distillation",
-      title: "Gets faster and cheaper every week you use it",
-      description:
-        "Incoming mail passes through deterministic rules before touching any model. Corrections you make are distilled into local L0 rules so repetitive newsletters and OTPs cost zero tokens.",
-      bullets: [
-        "L0 deterministic rules run locally in microseconds with zero network calls",
-        "L1 local ONNX decision model (Laya) runs in-process with zero Python",
-        "Optional L2 generative slot supports OpenAI-compatible APIs or local CLI tools",
-      ],
-      stages: [
-        {
-          code: "L0",
-          name: "Local Rules",
-          detail: "Distilled sender & header rules",
-          cost: "0 tokens",
-        },
-        {
-          code: "L1",
-          name: "Laya ONNX",
-          detail: "In-process fast triage classifier",
-          cost: "On-device",
-        },
-        {
-          code: "L2",
-          name: "Generative",
-          detail: "Summaries & draft replies on demand",
-          cost: "User-configured",
-        },
-      ],
+    demo: {
+      windowTitle: "Tuulik",
+      sampleBadge: "Interactive demo · sample data",
+      restartTour: "Restart tour",
+      desktopOnlyNote: "Open on a computer to try it live",
+      posterAlt:
+        "Tuulik desktop app showing connected mailboxes on the left, sorted message list in the center, and email reading pane on the right",
     },
     providers: {
-      eyebrow: "Protocol Craft",
-      title: "Global OAuth2 & China mail quirks handled natively",
-      description:
-        "Purpose-built protocol adapters handle Google and Microsoft OAuth2 PKCE alongside regional IMAP requirements without hacks or cloud proxies.",
-      bullets: [
-        "Direct Gmail & Outlook OAuth2 PKCE browser login with local loopback callback",
-        "NetEase 163/126 RFC 2971 IMAP ID handshake & QQ Modified UTF-7 + concurrency cap",
-        "Supports iCloud, Fastmail, Alimail, DingTalk, Feishu, Sina, and custom TLS servers",
-      ],
-      list: [
-        { name: "Gmail / Workspace", auth: "OAuth2 PKCE + App Password", note: "XOAUTH2 · Labels" },
-        { name: "Outlook / M365", auth: "OAuth2 PKCE + App Password", note: "Office365 IMAP" },
-        { name: "NetEase 163 / 126", auth: "RFC 2971 + Auth Code", note: "Auto IMAP ID" },
-        { name: "QQ / Foxmail", auth: "Modified UTF-7 + Auth Code", note: "Concurrency cap" },
-        { name: "iCloud / Fastmail", auth: "App-Specific Password", note: "Standard TLS" },
-        { name: "Enterprise IMAP", auth: "Alimail · Feishu · Custom", note: "StartTLS / SSL" },
+      title: "Works with the inboxes you already use",
+      subtitle: "Connect straight to your mail servers in one quiet app",
+      pauseLabel: "Pause orbit animation",
+      playLabel: "Resume orbit animation",
+      items: [
+        { id: "gmail", label: "Gmail" },
+        { id: "outlook", label: "Outlook" },
+        { id: "icloud", label: "iCloud" },
+        { id: "qq", label: "QQ Mail" },
+        { id: "netease_163", label: "NetEase 163 / 126" },
+        { id: "feishu", label: "Feishu" },
+        { id: "alimail_qiye", label: "Alimail" },
+        { id: "fastmail", label: "Fastmail" },
+        { id: "sina", label: "Sina" },
+        { id: "mail_139", label: "139 Mail" },
+        { id: "custom", label: "Any IMAP mailbox" },
       ],
     },
-    platforms: {
-      eyebrow: "Platform Roadmap",
-      title: "Desktop today. Mobile on the same Rust core.",
-      description:
-        "Tuulik's three core crates (tuulik-core, tuulik-mail, tuulik-ai) have zero desktop GUI or Tauri dependencies, making mobile expansion straightforward without rewriting mail or security logic.",
-      desktop: {
-        badge: "Available Now",
-        title: "Desktop (macOS · Windows · Linux)",
-        summary:
-          "Native Tauri v2 desktop app paired with headless tuulik-daemon, OS Keychain integration, and local FTS5 full-text search.",
-        targets: [
-          "macOS Apple Silicon & Intel (.dmg / .zip)",
-          "Windows x64 & ARM64 (.exe / .msi)",
-          "Linux x64 & ARM64 (.AppImage / .deb / .rpm)",
-        ],
+    features: {
+      title: "Quiet by default. Never miss what matters.",
+      interactiveBadge: "Interactive preview",
+      items: [
+        {
+          key: "tiers",
+          title: "Only important mail rings",
+          body: "Codes, security alerts and key contacts ring instantly. Work updates wait in a Digest. Promotions and newsletters are filed away silently.",
+        },
+        {
+          key: "learns",
+          title: "Gets smarter as you use it",
+          body: "Move a message to another tier once and Tuulik remembers, filing similar mail for you next time — all on your computer.",
+        },
+        {
+          key: "cleanup",
+          title: "Clear out the clutter in one go",
+          body: "Filter old promotions and notifications by sender or type, preview before anything is removed, and keep whitelisted senders protected.",
+        },
+        {
+          key: "local",
+          title: "Your mail stays on your computer",
+          body: "Tuulik connects straight to your mail provider — no relay servers. Sign-in credentials are encrypted on your machine and protected by your system keychain.",
+        },
+        {
+          key: "assistant",
+          title: "Let your AI assistant help — you stay in charge",
+          body: "Let your AI assistant search, summarize and organize your mail safely. Deleting or sending always needs your approval.",
+        },
+      ],
+      showcase: {
+        tiers: {
+          allTab: "All",
+          labels: {
+            instant: "Instant",
+            digest: "Digest",
+            silent: "Silent",
+          },
+          messages: [
+            {
+              tier: "instant",
+              from: "Alice Chen",
+              subject: "Re: Q1 Desktop Release Checklist",
+              time: "2m ago",
+              verdict: "Ring right away",
+            },
+            {
+              tier: "instant",
+              from: "Security Alert",
+              subject: "Your sign-in verification code: 849216",
+              time: "5m ago",
+              verdict: "Ring right away",
+            },
+            {
+              tier: "digest",
+              from: "Linear",
+              subject: "4 issues moved to Ready for Review",
+              time: "28m ago",
+              verdict: "18:00 Digest",
+            },
+            {
+              tier: "digest",
+              from: "Cloudflare Billing",
+              subject: "Monthly statement #CF-2026-12",
+              time: "1h ago",
+              verdict: "18:00 Digest",
+            },
+            {
+              tier: "silent",
+              from: "Weekend Newsletter",
+              subject: "Issue #590 — Weekly roundup & partner offers",
+              time: "3h ago",
+              verdict: "Filed silently",
+            },
+          ],
+        },
+        learns: {
+          from: "Cloud Billing Notice",
+          senderEmail: "billing@cloud.example",
+          subject: "Monthly statement & partner offers",
+          promptLabel: "Pick how future messages from this sender should notify you",
+          defaultTier: "silent",
+          learnedTemplate: "Remembered · Future mail from {sender} goes straight to {tier}",
+        },
+        cleanup: {
+          batches: [
+            {
+              id: "promos",
+              label: "Promotions & sales",
+              sender: "store-news@deals.example",
+              count: 128,
+            },
+            {
+              id: "digests",
+              label: "Expired event notices",
+              sender: "events@meetup.example",
+              count: 43,
+            },
+          ],
+          protectedSender: "Alice Chen · Payroll & Legal",
+          protectedBadge: "Whitelisted",
+          actionTemplate: "Preview & clean {count}",
+          emptyAction: "Select a batch",
+          confirmedTitle: "Queued for your final confirmation",
+          confirmedNote:
+            "Nothing is deleted until you confirm. Whitelisted senders stay protected.",
+          resetBtn: "Reset",
+        },
+        local: {
+          deviceLabel: "Your computer",
+          deviceSub: "Local mail store · System keychain",
+          badge: "Direct encrypted link · 0 relay servers",
+          providers: [
+            { id: "gmail", label: "Gmail" },
+            { id: "outlook", label: "Outlook" },
+            { id: "qq", label: "QQ Mail" },
+            { id: "netease_163", label: "NetEase 163" },
+          ],
+        },
+        assistant: {
+          prompt: "Summarize unread invoices from this week",
+          readResultTitle: "Summarized 3 unread invoices ($418 total)",
+          readResultBadge: "Read-only · Completed",
+          pendingTitle: "Archive 14 promotional messages",
+          pendingBadge: "Needs your approval",
+          confirmBtn: "Confirm",
+          rejectBtn: "Decline",
+          approvedMsg: "Confirmed — 14 promotional messages archived.",
+          rejectedMsg: "Declined — your mailbox was left untouched.",
+          resetBtn: "Try again",
+        },
       },
-      mobile: {
-        badge: "In Roadmap",
-        title: "Mobile (iOS & Android)",
-        summary:
-          "Planned Flutter mobile client powered directly by the same 100% cross-platform Rust core crates via FFI — keeping credentials and mail local on device.",
-        targets: [
-          "Shared tuulik-core / tuulik-mail / tuulik-ai Rust crates",
-          "iOS Keychain & Android Keystore adapters",
-          "Local-first sync with zero Tuulik relay server",
-        ],
+    },
+    install: {
+      title: "Download Tuulik",
+      subtitle: "Free · Open source · For macOS, Windows & Linux",
+      commandLabel: "Or install with one command (automatically picks the build for your computer)",
+      tabs: {
+        unix: "macOS · Linux",
+        windows: "Windows",
       },
+      detectedTag: "This device",
+      copy: "Copy",
+      copied: "Copied",
+      allPackages: "All installers & install guide",
+    },
+    faq: {
+      title: "Frequently asked questions",
+      items: [
+        {
+          q: "Is Tuulik free?",
+          a: "Yes. Tuulik is completely free and open source under GPL-3.0, with source code published on GitHub. There are no subscriptions or in-app purchases.",
+        },
+        {
+          q: "Which email providers are supported?",
+          a: "Gmail / Google Workspace, Outlook / Microsoft 365, iCloud, Fastmail, QQ Mail, NetEase 163 / 126, Alimail, DingTalk & Feishu Mail, Sina, 139 Mail, and any standard IMAP mailbox.",
+        },
+        {
+          q: "Which operating systems are supported?",
+          a: "macOS (Apple Silicon & Intel), Windows (x64 & ARM64), and Linux (x64 & ARM64, with .deb, .rpm, and AppImage). Mobile apps are planned.",
+        },
+        {
+          q: "Where is my email stored?",
+          a: "Only on your own computer. Tuulik connects straight to your email provider with no relay server; sign-in credentials are encrypted on your machine and protected by your system keychain.",
+        },
+        {
+          q: "What are the Gmail permissions used for?",
+          a: "Only to send, receive, sync, search, and organize email on your computer and show your account address. Tuulik never reads your contacts, calendar, or Drive, never uses Google data for ads or AI model training, and never sells or shares it with anyone. Content from a single message is sent directly from your device only if you configure a third-party AI service in Settings and manually ask for a summary or draft. See the Privacy Policy for full details.",
+          link: {
+            label: "Privacy Policy",
+            href: "/privacy/",
+          },
+        },
+        {
+          q: "Will it spam me with notifications?",
+          a: "No. Only urgent items like verification codes and key contacts ring right away. Everything else goes into a calm Digest or is filed silently, and you can adjust the rules anytime.",
+        },
+        {
+          q: "What if macOS says Tuulik is damaged or from an unidentified developer?",
+          a: "The macOS build is not yet notarized by Apple. After dragging Tuulik into Applications, run `xattr -dr com.apple.quarantine /Applications/Tuulik.app` in Terminal once before opening — or use the one-line installer, which avoids this step.",
+        },
+      ],
     },
   },
-  safety: {
-    eyebrow: "Privacy & Security",
-    title: "Your mailbox never touches a Tuulik cloud server.",
-    subtitle:
-      "Every credential, index, and message cache stays inside your own device. Destructive operations and AI agent tools fail closed behind human review.",
-    privacyLinkLabel: "Read full Privacy Policy & Google Limited Use disclosure →",
-    termsLinkLabel: "Read Terms of Service →",
-    items: [
-      {
-        code: "Keychain",
-        title: "Single-Root OS Keychain Vault",
-        detail:
-          "LazyCredentialStore writes only a single 32-byte root secret to your OS Keychain. Per-account OAuth tokens and passwords are encrypted with AES-256-GCM + HMAC-SHA256 subkeys and zeroized on drop.",
-      },
-      {
-        code: "Direct TLS",
-        title: "Zero Cloud Relay or Telemetry",
-        detail:
-          "Tuulik connects directly from your device to your email provider over TLS. There is no Tuulik backend server storing your emails, tokens, or usage analytics.",
-      },
-      {
-        code: "Human Gate",
-        title: "Mark-and-Review Cleanup",
-        detail:
-          "AI cleanup proposals enter an approval queue with sender protection and preview windows. Permanent expunge requires explicit confirmation and OS authentication.",
-      },
-    ],
-    mcp: {
-      eyebrow: "Built-in MCP Server",
-      title: "Three-tier agent permissions (L1 → L3)",
-      description:
-        "Expose local mailbox search and triage safely to AI coding agents over stdio JSON-RPC 2.0, with strict read-only mode and batched approvals.",
-      tiers: [
-        {
-          level: "L1",
-          badge: "Read-Only",
-          title: "Search, summarize & inspect",
-          summary:
-            "Always safe. Agents can query FTS5 search, list folders, and read thread summaries without ever modifying your mailbox or seeing credentials.",
-          tools: ["search_messages", "list_accounts", "get_thread_summary"],
-          sampleJson: `{\n  "tool": "search_messages",\n  "tier": "L1_READ_ONLY",\n  "args": { "query": "invoice 2026", "limit": 10 }\n}`,
-        },
-        {
-          level: "L2",
-          badge: "Reversible & Audited",
-          title: "Classify & organize",
-          summary:
-            "Disabled automatically under --read-only. Every label, archive, or triage adjustment is logged to the local audit trail.",
-          tools: ["classify_message", "archive_messages", "create_draft"],
-          sampleJson: `{\n  "tool": "classify_message",\n  "tier": "L2_REVERSIBLE",\n  "args": { "messageId": "msg_94a2", "tier": "digest" }\n}`,
-        },
-        {
-          level: "L3",
-          badge: "Fail-Closed Approval",
-          title: "High-risk & destructive actions",
-          summary:
-            "Never executes silently. Sending mail or permanent deletion queues into pending_batch_review and waits for human approval + OS auth.",
-          tools: ["queue_cleanup_batch", "send_approved_reply"],
-          sampleJson: `{\n  "tool": "queue_cleanup_batch",\n  "tier": "L3_PENDING_APPROVAL",\n  "status": "awaiting_os_auth"\n}`,
-        },
-      ],
-    },
-  },
-  installBand: {
-    eyebrow: "Get Started",
-    title: "Calm your inbox on Desktop today.",
-    subtitle:
-      "Open-source under GPL-3.0. Download the latest release for macOS, Windows, or Linux — verified with SHA-256 checksums.",
-    downloadPageBtn: "Download Desktop App",
-    changelogBtn: "View Changelog",
-    privacyBtn: "Privacy Policy",
+  support: {
+    eyebrow: "Open Source · GPL-3.0",
+    title: "Buy Me a Coffee",
+    description:
+      "If Tuulik made your inbox a little calmer, consider buying me a coffee — your support keeps the project going.",
+    kofiCta: "Buy me a coffee on Ko-fi",
+    kofiNote: "One-time tip via Ko-fi · Tuulik stays free and open source.",
+    wechatTrigger: "",
+    wechatModalTitle: "",
+    wechatHint: "",
+    wechatAlt: "",
+    closeLabel: "Close",
   },
   downloadPage: {
     eyebrow: "Desktop Releases",
     title: "Download Tuulik",
     subtitle:
-      "Native desktop builds for macOS, Windows, and Linux. Mobile builds (iOS & Android) are planned on the same Rust core.",
+      "Native desktop installers for macOS, Windows, and Linux. Mobile apps for iOS and Android are planned.",
     channelStable: "Stable",
     channelBeta: "Beta Preview",
     publishedLabel: "Published",
@@ -368,13 +324,10 @@ export const en: SiteCopy = {
     releaseNotesBtn: "GitHub Release",
     noArtifacts: "No installers published for this channel yet.",
     mobileRoadmapTitle: "Mobile Apps (iOS & Android)",
-    mobileRoadmapBadge: "Planned · Shared Rust Core",
+    mobileRoadmapBadge: "Planned",
     mobileRoadmapBody:
-      "Tuulik currently ships for Desktop only. Its core crates (tuulik-core, tuulik-mail, tuulik-ai) are 100% cross-platform Rust with zero desktop GUI dependencies, prepared for upcoming Flutter iOS and Android releases.",
-    mobileTargets: [
-      "iOS (iPhone & iPad) — Planned via Flutter + Rust FFI",
-      "Android — Planned via Flutter + Rust FFI",
-    ],
+      "Tuulik currently ships for Desktop only, with iOS and Android apps planned next using the same local-first design.",
+    mobileTargets: ["iOS (iPhone & iPad) — Planned", "Android — Planned"],
     sourceLabels: {
       "client-hints": "Client Hints",
       ua: "User-Agent",
@@ -386,11 +339,66 @@ export const en: SiteCopy = {
       x86_64: "x86_64 (64-bit)",
       universal: "Universal",
     },
+    guide: {
+      title: "How to install",
+      copyCommand: "Copy",
+      copiedCommand: "Copied",
+      os: {
+        macos: [
+          {
+            title: "Download the .dmg installer",
+            body: "Choose Apple Silicon for M1 or newer Macs, or Intel for older Macs — the button above picks the right one automatically.",
+          },
+          {
+            title: "Drag into Applications",
+            body: "Open the downloaded .dmg file and drag Tuulik into your Applications folder.",
+          },
+          {
+            title: "Clear quarantine before first launch",
+            body: "Tuulik is not yet notarized by Apple. Run this command once in Terminal before opening, or use the one-line installer instead (which skips this step).",
+            commands: ["xattr -dr com.apple.quarantine /Applications/Tuulik.app"],
+          },
+        ],
+        windows: [
+          {
+            title: "Download the installer",
+            body: "Pick x64 for most Windows PCs (or ARM64 for Snapdragon / Surface devices). The -setup.exe installer is recommended.",
+          },
+          {
+            title: "Run the installer",
+            body: "Double-click to install. If Windows Defender SmartScreen appears (“Windows protected your PC”), click “More info” and then “Run anyway”.",
+          },
+          {
+            title: "Open Tuulik",
+            body: "Launch Tuulik from the Start Menu and connect your first mailbox.",
+          },
+        ],
+        linux: [
+          {
+            title: "Pick the format for your distro",
+            body: "Choose .deb for Debian / Ubuntu, .rpm for Fedora / RHEL, or AppImage for any other Linux distribution.",
+          },
+          {
+            title: "Install or run",
+            body: "Install the package with your package manager, or make the AppImage executable and run it directly.",
+            commands: [
+              "sudo apt install ./tuulik-*.deb",
+              "sudo dnf install ./tuulik-*.rpm",
+              "chmod +x tuulik-*.AppImage && ./tuulik-*.AppImage",
+            ],
+          },
+          {
+            title: "Open Tuulik",
+            body: "Launch Tuulik from your application menu and add your first email account.",
+          },
+        ],
+      },
+    },
   },
   changelogPage: {
     eyebrow: "Release History",
     title: "Changelog",
-    subtitle: "Desktop releases, protocol fixes, and core milestones synced from GitHub.",
+    subtitle: "Desktop releases, fixes, and improvements synced directly from GitHub.",
     liveSyncedBadge: "Live from GitHub Releases",
     bundledBadge: "Snapshot bundled at build",
     prereleaseBadge: "Beta",
@@ -411,6 +419,27 @@ export const en: SiteCopy = {
     effectiveDate: "Last updated: December 10, 2026",
     limitedUseBadge: "Google API Services User Data Policy (Limited Use) Compliant",
     tocTitle: "Contents",
+    overview: {
+      title: "Privacy & security, in plain words",
+      items: [
+        {
+          title: "Your mail stays on your computer",
+          body: "Tuulik connects straight to your email provider. Synchronized messages, attachments, and search indexes stay on your device — we run no servers holding your mail.",
+        },
+        {
+          title: "Sign-in credentials are encrypted locally",
+          body: "Your login tokens (including Google OAuth tokens) are encrypted on your computer and protected by your operating system's native keychain — never uploaded.",
+        },
+        {
+          title: "Google data is used only for email",
+          body: "Gmail permissions are used solely to sync, read, search, organize, and send your email locally under the Google API Services User Data Policy (including Limited Use). Never used for ads or AI training, and never sold or shared.",
+        },
+        {
+          title: "Important actions wait for your confirmation",
+          body: "Sending, archiving, batch cleanup reviews, and removing account data only run under your explicit command or confirmation — never silently.",
+        },
+      ],
+    },
     sections: [
       {
         id: "overview",
@@ -552,16 +581,17 @@ export const en: SiteCopy = {
       community: "Open Source",
     },
     links: {
+      features: "Features",
       download: "Download Desktop",
       changelog: "Changelog",
       privacy: "Privacy Policy",
       terms: "Terms of Service",
-      github: "Tuulik App Repo",
-      siteRepo: "Website Repo",
+      github: "GitHub",
       releases: "Releases",
       issues: "Issues",
       email: "lijunsong2@gmail.com",
     },
-    license: "Open-source under GPL-3.0 · Built in Rust & Tauri · Desktop now, Mobile next",
+    license: "Open-source under GPL-3.0 · Desktop for macOS, Windows & Linux",
+    copyright: "© 2026 JsonLee12138 · Tuulik",
   },
 };

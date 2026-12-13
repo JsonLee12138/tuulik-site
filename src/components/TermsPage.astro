@@ -21,34 +21,34 @@ const page = copy.termsPage;
 >
   <Header locale={locale} subpath="terms" />
 
-  <main class="hero-aura min-h-[75vh]">
-    <div class="mx-auto max-w-[860px] px-4 py-12 sm:px-6 sm:py-16 space-y-10">
-      <div class="space-y-3 border-b border-hairline pb-8">
-        <span class="pill-tag text-breeze">{page.eyebrow}</span>
-        <h1 class="font-display text-[36px] sm:text-[48px] font-medium tracking-[-0.025em] leading-[1.1] text-ink m-0">
+  <main class="min-h-[75vh] bg-canvas">
+    <div class="mx-auto max-w-[820px] px-4 py-14 sm:px-6 sm:py-20 space-y-12">
+      <header class="space-y-4 border-b border-hairline pb-10">
+        <div class="eyebrow">{page.eyebrow}</div>
+        <h1 class="text-[44px] sm:text-[56px] font-semibold tracking-[-0.035em] leading-[1.1] text-ink">
           {page.title}
         </h1>
-        <p class="text-[16px] leading-[1.7] text-ink-secondary m-0">
+        <p class="text-[17.5px] leading-[1.6] text-ink-secondary">
           {page.subtitle}
         </p>
-        <p class="font-mono text-[12px] text-ink-muted m-0">{page.effectiveDate}</p>
-      </div>
+        <p class="font-mono text-[13px] text-ink-muted pt-1">{page.effectiveDate}</p>
+      </header>
 
-      <article class="card-paper p-6 sm:p-10 divide-y divide-hairline">
+      <article class="space-y-10">
         {
           page.sections.map((section, idx) => (
             <section
               id={section.id}
               class:list={[
-                'space-y-3 scroll-mt-24',
-                idx === 0 ? 'pb-7' : idx === page.sections.length - 1 ? 'pt-7' : 'py-7',
+                'space-y-4 scroll-mt-24',
+                idx > 0 ? 'border-t border-hairline pt-10' : '',
               ]}
             >
-              <h2 class="font-display text-[22px] sm:text-[24px] font-medium tracking-[-0.015em] text-ink m-0">
+              <h2 class="text-[22px] sm:text-[24px] font-semibold tracking-[-0.02em] text-ink">
                 {section.heading}
               </h2>
               {section.paragraphs.map((p) => (
-                <p class="text-[14.5px] leading-[1.75] text-ink-secondary m-0">{p}</p>
+                <p class="text-[15.5px] leading-[1.8] text-ink-secondary">{p}</p>
               ))}
             </section>
           ))

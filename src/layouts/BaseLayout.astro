@@ -9,14 +9,15 @@ interface Props {
   title: string;
   description: string;
   subpath?: string;
+  extraJsonLd?: Record<string, unknown>[];
 }
 
-const { locale, title, description, subpath = "" } = Astro.props;
+const { locale, title, description, subpath = "", extraJsonLd = [] } = Astro.props;
 const copy = getCopy(locale);
 const siteOrigin = (Astro.site?.toString() || "https://tuulik.jsonlee12138.com").replace(/\/$/, "");
 const canonicalUrl = `${siteOrigin}${localePath(locale, subpath)}`;
-const ogImageUrl = `${siteOrigin}/logo-256.png`;
-const latestVersion = pickLatestTag(releasesData, "v0.1.0-beta.4").replace(/^v/, "");
+const ogImageUrl = `${siteOrigin}/og-image.png`;
+const latestVersion = pickLatestTag(releasesData, "v1.1.0").replace(/^v/, "");
 
 const OG_LOCALE_MAP: Record<Locale, string> = {
   en: "en_US",
@@ -65,7 +66,7 @@ const softwareJsonLd = {
 
 const jsonLdGraph = {
   "@context": "https://schema.org",
-  "@graph": [websiteJsonLd, softwareJsonLd],
+  "@graph": [websiteJsonLd, softwareJsonLd, ...extraJsonLd],
 };
 ---
 
@@ -83,7 +84,7 @@ const jsonLdGraph = {
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="icon" href="/favicon.ico" />
     <link rel="apple-touch-icon" href="/logo-256.png" />
-    <meta name="theme-color" content="#faf9f5" />
+    <meta name="theme-color" content="#ffffff" />
 
     {
       LOCALES.map((loc) => (
@@ -104,9 +105,11 @@ const jsonLdGraph = {
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonicalUrl} />
     <meta property="og:image" content={ogImageUrl} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content={copy.meta.ogImageAlt} />
 
-    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogImageUrl} />
@@ -119,12 +122,18 @@ const jsonLdGraph = {
     <script is:inline>
       (function () {
         try {
+          const param = new URLSearchParams(window.location.search).get('theme');
           const saved = localStorage.getItem('tuulik-theme');
-          const theme = saved === 'dark' || saved === 'light' ? saved : 'light';
+          const theme =
+            param === 'dark' || param === 'light'
+              ? param
+              : saved === 'dark' || saved === 'light'
+                ? saved
+                : 'light';
           document.documentElement.dataset.theme = theme;
           const meta = document.querySelector('meta[name="theme-color"]');
           if (meta) {
-            meta.setAttribute('content', theme === 'dark' ? '#0d0e12' : '#faf9f5');
+            meta.setAttribute('content', theme === 'dark' ? '#000000' : '#ffffff');
           }
         } catch {}
       })();
@@ -183,21 +192,12 @@ const jsonLdGraph = {
     }
   </head>
   <body class="bg-canvas text-ink font-sans antialiased">
-    <div id="scroll-progress-bar" aria-hidden="true"></div>
     <slot />
 
     <script>
       import Lenis from 'lenis';
 
-      const progressBar = document.getElementById('scroll-progress-bar');
       const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-      const updateProgress = (progress: number) => {
-        if (!progressBar) return;
-        const clamped = Math.max(0, Math.min(1, progress));
-        progressBar.style.transform = `scaleX(${clamped})`;
-      };
-
       if (!prefersReduced) {
         const lenis = new Lenis({
           autoRaf: true,
@@ -206,40 +206,7 @@ const jsonLdGraph = {
           allowNestedScroll: true,
           respectReducedMotion: true,
         });
-
         window.__lenis = lenis;
-        lenis.on('scroll', (inst) => {
-          updateProgress(inst.progress);
-        });
-      } else {
-        window.addEventListener(
-          'scroll',
-          () => {
-            const max = document.documentElement.scrollHeight - window.innerHeight;
-            updateProgress(max > 0 ? window.scrollY / max : 0);
-          },
-          { passive: true },
-        );
-      }
-
-      const revealEls = document.querySelectorAll<HTMLElement>('[data-reveal]');
-      if (prefersReduced || !('IntersectionObserver' in window)) {
-        revealEls.forEach((el) => {
-          el.dataset.reveal = 'visible';
-        });
-      } else {
-        const observer = new IntersectionObserver(
-          (entries) => {
-            for (const entry of entries) {
-              if (entry.isIntersecting) {
-                (entry.target as HTMLElement).dataset.reveal = 'visible';
-                observer.unobserve(entry.target);
-              }
-            }
-          },
-          { threshold: 0.08, rootMargin: '0px 0px -32px 0px' },
-        );
-        revealEls.forEach((el) => observer.observe(el));
       }
     </script>
   </body>

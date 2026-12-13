@@ -26,7 +26,7 @@ test("2-locale SEO and Privacy Policy metadata fields are non-empty", () => {
   }
 });
 
-test("Built dist/ outputs include llms.txt, sitemap with privacy/terms, and Google Limited Use disclosure", () => {
+test("Built dist/ outputs include llms.txt, sitemap, FAQPage JSON-LD, redirects, and Google Limited Use disclosure", () => {
   const builtDir = existsSync(new URL("../dist/client/index.html", import.meta.url))
     ? "dist/client"
     : null;
@@ -45,6 +45,14 @@ test("Built dist/ outputs include llms.txt, sitemap with privacy/terms, and Goog
     "sitemap must include /terms/",
   );
   assert.ok(sitemap.includes("https://tuulik.jsonlee12138.com/zh/"), "sitemap must include /zh/");
+  assert.ok(!sitemap.includes("/demo/"), "sitemap must not include /demo/");
+
+  assert.ok(
+    existsSync(new URL(`../${builtDir}/_redirects`, import.meta.url)),
+    "dist/client/_redirects must exist",
+  );
+  const redirects = readRepoFile(`${builtDir}/_redirects`);
+  assert.ok(redirects.includes("/demo / 301"), "_redirects must redirect /demo to / with 301");
 
   const enPrivacy = readRepoFile(`${builtDir}/privacy/index.html`);
   assert.ok(
@@ -57,7 +65,19 @@ test("Built dist/ outputs include llms.txt, sitemap with privacy/terms, and Goog
   );
 
   const enHome = readRepoFile(`${builtDir}/index.html`);
-  assert.ok(enHome.includes('"@type":"SoftwareApplication"'), "index.html must emit JSON-LD");
+  assert.ok(
+    enHome.includes('"@type":"SoftwareApplication"'),
+    "index.html must emit SoftwareApplication JSON-LD",
+  );
+  assert.ok(enHome.includes('"@type":"FAQPage"'), "index.html must emit FAQPage JSON-LD");
   assert.ok(enHome.includes('href="/privacy/"'), "index.html must link to /privacy/");
+  assert.ok(enHome.includes('href="/terms/"'), "index.html must link to /terms/");
   assert.ok(enHome.includes("/logo-128.png"), "index.html must render Tuulik logo");
+  assert.ok(enHome.includes("/og-image.png"), "index.html must reference /og-image.png");
+
+  const zhHome = readRepoFile(`${builtDir}/zh/index.html`);
+  assert.ok(
+    zhHome.includes("wechat-reward.jpg") || zhHome.includes("data-wechat-open"),
+    "zh/index.html must include WeChat reward QR or dialog trigger",
+  );
 });

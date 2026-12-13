@@ -6,23 +6,23 @@ export const prerender = true;
 
 export const GET: APIRoute = ({ site }) => {
   const origin = (site?.toString() || "https://tuulik.jsonlee12138.com").replace(/\/$/, "");
-  const latestVersion = pickLatestTag(releasesData, "v0.1.0-beta.4");
+  const latestVersion = pickLatestTag(releasesData, "v1.1.0");
 
   const body = `# Tuulik (风铃)
 
-> Open-source (GPL-3.0-only), local-first, privacy-focused intelligent email client and headless Rust background daemon. Latest release: ${latestVersion}.
+> Free, open-source (GPL-3.0) desktop email client for Gmail, Outlook, iCloud, QQ Mail, NetEase 163/126, and IMAP mailboxes. Latest release: ${latestVersion}.
 
-Tuulik pairs a pure-Rust IMAP/SMTP background daemon (\`tuulik-daemon\`) with a lightweight Tauri v2 desktop interface so closing the window unloads the WebView completely while sync, local rule distillation, and encrypted credential storage keep running quietly.
+Tuulik keeps all your mailboxes in one calm desktop app. Important messages like verification codes and key contacts ring immediately, work updates wait in a Digest, and promotions are filed away silently. Your mail and sign-in credentials stay encrypted on your computer.
 
 ## Platforms
 
-- **Desktop (Available Now)**: macOS (Apple Silicon \`aarch64\` & Intel \`x86_64\`), Windows (\`x64\` & \`ARM64\`), and Linux (\`x86_64\` & \`aarch64\`).
-- **Mobile (Planned)**: iOS and Android powered by the same 100% cross-platform Rust core crates (\`tuulik-core\`, \`tuulik-mail\`, \`tuulik-ai\`) via Flutter FFI.
+- **Desktop (Available Now)**: macOS (Apple Silicon & Intel), Windows (x64 & ARM64), and Linux (x64 & ARM64).
+- **Mobile (Planned)**: iOS and Android are planned for future release.
 
 ## Privacy & Security
 
-- Zero Tuulik cloud relay or telemetry.
-- Local SQLite + FTS5 mailbox storage and OS Keychain single-root AES-256-GCM encrypted token vault.
+- Connects directly to your email provider with no relay servers or telemetry.
+- All mail and sign-in credentials stay on your computer, protected by your system keychain.
 - Google API Services User Data Policy (Limited Use) compliant.
 
 ## Canonical Links

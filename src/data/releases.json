@@ -1,9 +1,186 @@
 {
-  "generatedAt": "2026-12-10T03:24:28.035Z",
+  "generatedAt": "2026-12-13T00:25:04.675Z",
   "repo": "JsonLee12138/Tuulik",
   "siteOrigin": "https://tuulik.jsonlee12138.com",
   "stars": 0,
-  "stable": null,
+  "stable": {
+    "tag": "v1.1.0",
+    "name": "Tuulik 1.1.0",
+    "publishedAt": "2026-12-12T14:53:10Z",
+    "prerelease": false,
+    "htmlUrl": "https://github.com/JsonLee12138/Tuulik/releases/tag/v1.1.0",
+    "sha256sumsUrl": "https://github.com/JsonLee12138/Tuulik/releases/download/v1.1.0/SHA256SUMS",
+    "downloads": {
+      "macos": [
+        {
+          "arch": "aarch64",
+          "format": ".dmg",
+          "label": "Disk Image (.dmg)",
+          "filename": "tuulik-1.1.0-aarch64-macos.dmg",
+          "url": "https://github.com/JsonLee12138/Tuulik/releases/download/v1.1.0/tuulik-1.1.0-aarch64-macos.dmg",
+          "sha256Url": "https://github.com/JsonLee12138/Tuulik/releases/download/v1.1.0/tuulik-1.1.0-aarch64-macos.dmg.sha256",
+          "size": 27094399
+        },
+        {
+          "arch": "aarch64",
+          "format": ".zip",
+          "label": "App Archive (.zip)",
+          "filename": "tuulik-1.1.0-aarch64-macos.zip",
+          "url": "https://github.com/JsonLee12138/Tuulik/releases/download/v1.1.0/tuulik-1.1.0-aarch64-macos.zip",
+          "sha256Url": "https://github.com/JsonLee12138/Tuulik/releases/download/v1.1.0/tuulik-1.1.0-aarch64-macos.zip.sha256",
+          "size": 24364800
+        },
+        {
+          "arch": "x86_64",
+          "format": ".dmg",
+          "label": "Disk Image (.dmg)",
+          "filename": "tuulik-1.1.0-x86_64-macos.dmg",
+          "url": "https://github.com/JsonLee12138/Tuulik/releases/download/v1.1.0/tuulik-1.1.0-x86_64-macos.dmg",
+          "sha256Url": "https://github.com/JsonLee12138/Tuulik/releases/download/v1.1.0/tuulik-1.1.0-x86_64-macos.dmg.sha256",
+          "size": 29734749
+        },
+        {
+          "arch": "x86_64",
+          "format": ".zip",
+          "label": "App Archive (.zip)",
+          "filename": "tuulik-1.1.0-x86_64-macos.zip",
+          "url": "https://github.com/JsonLee12138/Tuulik/releases/download/v1.1.0/tuulik-1.1.0-x86_64-macos.zip",
+          "sha256Url": "https://github.com/JsonLee12138/Tuulik/releases/download/v1.1.0/tuulik-1.1.0-x86_64-macos.zip.sha256",
+          "size": 26541268
+        }
+      ],
+      "linux": [
+        {
+          "arch": "aarch64",
+          "format": ".deb",
+          "label": "Debian / Ubuntu (.deb)",
+          "filename": "tuulik-1.1.0-aarch64-linux.deb",
+          "url": "https://github.com/JsonLee12138/Tuulik/releases/download/v1.1.0/tuulik-1.1.0-aarch64-linux.deb",
+          "sha256Url": "https://github.com/JsonLee12138/Tuulik/releases/download/v1.1.0/tuulik-1.1.0-aarch64-linux.deb.sha256",
+          "size": 30406438
+        },
+        {
+          "arch": "aarch64",
+          "format": ".rpm",
+          "label": "Fedora / RHEL (.rpm)",
+          "filename": "tuulik-1.1.0-aarch64-linux.rpm",
+          "url": "https://github.com/JsonLee12138/Tuulik/releases/download/v1.1.0/tuulik-1.1.0-aarch64-linux.rpm",
+          "sha256Url": "https://github.com/JsonLee12138/Tuulik/releases/download/v1.1.0/tuulik-1.1.0-aarch64-linux.rpm.sha256",
+          "size": 31010682
+        },
+        {
+          "arch": "aarch64",
+          "format": ".tar.gz",
+          "label": "Portable Tarball (.tar.gz)",
+          "filename": "tuulik-1.1.0-aarch64-linux.tar.gz",
+          "url": "https://github.com/JsonLee12138/Tuulik/releases/download/v1.1.0/tuulik-1.1.0-aarch64-linux.tar.gz",
+          "sha256Url": "https://github.com/JsonLee12138/Tuulik/releases/download/v1.1.0/tuulik-1.1.0-aarch64-linux.tar.gz.sha256",
+          "size": 29540891
+        },
+        {
+          "arch": "aarch64",
+          "format": "AppImage",
+          "label": "AppImage",
+          "filename": "tuulik-1.1.0-aarch64.AppImage",
+          "url": "https://github.com/JsonLee12138/Tuulik/releases/download/v1.1.0/tuulik-1.1.0-aarch64.AppImage",
+          "sha256Url": "https://github.com/JsonLee12138/Tuulik/releases/download/v1.1.0/tuulik-1.1.0-aarch64.AppImage.sha256",
+          "size": 27879944
+        },
+        {
+          "arch": "x86_64",
+          "format": ".deb",
+          "label": "Debian / Ubuntu (.deb)",
+          "filename": "tuulik-1.1.0-x86_64-linux.deb",
+          "url": "https://github.com/JsonLee12138/Tuulik/releases/download/v1.1.0/tuulik-1.1.0-x86_64-linux.deb",
+          "sha256Url": "https://github.com/JsonLee12138/Tuulik/releases/download/v1.1.0/tuulik-1.1.0-x86_64-linux.deb.sha256",
+          "size": 30502544
+        },
+        {
+          "arch": "x86_64",
+          "format": ".rpm",
+          "label": "Fedora / RHEL (.rpm)",
+          "filename": "tuulik-1.1.0-x86_64-linux.rpm",
+          "url": "https://github.com/JsonLee12138/Tuulik/releases/download/v1.1.0/tuulik-1.1.0-x86_64-linux.rpm",
+          "sha256Url": "https://github.com/JsonLee12138/Tuulik/releases/download/v1.1.0/tuulik-1.1.0-x86_64-linux.rpm.sha256",
+          "size": 31264204
+        },
+        {
+          "arch": "x86_64",
+          "format": ".tar.gz",
+          "label": "Portable Tarball (.tar.gz)",
+          "filename": "tuulik-1.1.0-x86_64-linux.tar.gz",
+          "url": "https://github.com/JsonLee12138/Tuulik/releases/download/v1.1.0/tuulik-1.1.0-x86_64-linux.tar.gz",
+          "sha256Url": "https://github.com/JsonLee12138/Tuulik/releases/download/v1.1.0/tuulik-1.1.0-x86_64-linux.tar.gz.sha256",
+          "size": 30028303
+        },
+        {
+          "arch": "x86_64",
+          "format": "AppImage",
+          "label": "AppImage",
+          "filename": "tuulik-1.1.0-x86_64.AppImage",
+          "url": "https://github.com/JsonLee12138/Tuulik/releases/download/v1.1.0/tuulik-1.1.0-x86_64.AppImage",
+          "sha256Url": "https://github.com/JsonLee12138/Tuulik/releases/download/v1.1.0/tuulik-1.1.0-x86_64.AppImage.sha256",
+          "size": 28396024
+        }
+      ],
+      "windows": [
+        {
+          "arch": "aarch64",
+          "format": "-setup.exe",
+          "label": "Installer Wizard (.exe)",
+          "filename": "tuulik-1.1.0-aarch64-windows-setup.exe",
+          "url": "https://github.com/JsonLee12138/Tuulik/releases/download/v1.1.0/tuulik-1.1.0-aarch64-windows-setup.exe",
+          "sha256Url": "https://github.com/JsonLee12138/Tuulik/releases/download/v1.1.0/tuulik-1.1.0-aarch64-windows-setup.exe.sha256",
+          "size": 19092109
+        },
+        {
+          "arch": "aarch64",
+          "format": ".msi",
+          "label": "MSI Package (.msi)",
+          "filename": "tuulik-1.1.0-aarch64-windows.msi",
+          "url": "https://github.com/JsonLee12138/Tuulik/releases/download/v1.1.0/tuulik-1.1.0-aarch64-windows.msi",
+          "sha256Url": "https://github.com/JsonLee12138/Tuulik/releases/download/v1.1.0/tuulik-1.1.0-aarch64-windows.msi.sha256",
+          "size": 20856832
+        },
+        {
+          "arch": "aarch64",
+          "format": ".zip",
+          "label": "Portable ZIP (.zip)",
+          "filename": "tuulik-1.1.0-aarch64-windows.zip",
+          "url": "https://github.com/JsonLee12138/Tuulik/releases/download/v1.1.0/tuulik-1.1.0-aarch64-windows.zip",
+          "sha256Url": "https://github.com/JsonLee12138/Tuulik/releases/download/v1.1.0/tuulik-1.1.0-aarch64-windows.zip.sha256",
+          "size": 26273710
+        },
+        {
+          "arch": "x86_64",
+          "format": "-setup.exe",
+          "label": "Installer Wizard (.exe)",
+          "filename": "tuulik-1.1.0-x86_64-windows-setup.exe",
+          "url": "https://github.com/JsonLee12138/Tuulik/releases/download/v1.1.0/tuulik-1.1.0-x86_64-windows-setup.exe",
+          "sha256Url": "https://github.com/JsonLee12138/Tuulik/releases/download/v1.1.0/tuulik-1.1.0-x86_64-windows-setup.exe.sha256",
+          "size": 20892123
+        },
+        {
+          "arch": "x86_64",
+          "format": ".msi",
+          "label": "MSI Package (.msi)",
+          "filename": "tuulik-1.1.0-x86_64-windows.msi",
+          "url": "https://github.com/JsonLee12138/Tuulik/releases/download/v1.1.0/tuulik-1.1.0-x86_64-windows.msi",
+          "sha256Url": "https://github.com/JsonLee12138/Tuulik/releases/download/v1.1.0/tuulik-1.1.0-x86_64-windows.msi.sha256",
+          "size": 23289856
+        },
+        {
+          "arch": "x86_64",
+          "format": ".zip",
+          "label": "Portable ZIP (.zip)",
+          "filename": "tuulik-1.1.0-x86_64-windows.zip",
+          "url": "https://github.com/JsonLee12138/Tuulik/releases/download/v1.1.0/tuulik-1.1.0-x86_64-windows.zip",
+          "sha256Url": "https://github.com/JsonLee12138/Tuulik/releases/download/v1.1.0/tuulik-1.1.0-x86_64-windows.zip.sha256",
+          "size": 28495501
+        }
+      ]
+    }
+  },
   "beta": {
     "tag": "v0.1.0-beta.4",
     "name": "Tuulik 0.1.0-beta.4",
@@ -184,6 +361,50 @@
   },
   "changelog": [
     {
+      "version": "1.1.0",
+      "tag": "v1.1.0",
+      "date": "2026-12-12",
+      "prerelease": false,
+      "releaseUrl": "https://github.com/JsonLee12138/Tuulik/releases/tag/v1.1.0",
+      "sections": {
+        "features": [
+          "Upgrade zero-script email rendering with `cssparser`-backed `<style>` & inline CSS sanitization, expanded safe HTML tags/attributes, and tracking-pixel hiding class detection while keeping `script-src 'none'`.",
+          "Sync application light/dark theme to `tuulik-mail://` using a light paper card canvas for HTML emails in dark mode and native dark/light styling for plain-text emails.",
+          "Inline raster `cid:` images (`png`/`jpeg`/`gif`/`webp`/`bmp`, <= 512 KiB/image, <= 2 MiB/message) during RFC 5322 parsing and omit inlined parts from the attachment bar.",
+          "Enable zero-script external link opening (`target=\"_blank\"`, `rel=\"noopener noreferrer\"`, native `title` URL preview, `allow-popups allow-popups-to-escape-sandbox`, and Tauri `on_new_window`/`on_navigation` guards).",
+          "Add one-time Schema V18 sync checkpoint reset with silent existing-UID re-sync filtering so previously cached emails refresh HTML styles and inline images without duplicate notifications or re-triage."
+        ],
+        "fixes": [
+          "Remove `body { word-break: break-word; }` from the email wrapper stylesheet so multi-column HTML table layouts render without collapsing."
+        ],
+        "improvements": []
+      }
+    },
+    {
+      "version": "1.0.0",
+      "tag": "v1.0.0",
+      "date": "2026-12-11",
+      "prerelease": false,
+      "releaseUrl": "https://github.com/JsonLee12138/Tuulik/releases/tag/v1.0.0",
+      "sections": {
+        "features": [
+          "Ship the first stable **Tuulik 1.0.0** release featuring the 6-crate cross-platform Rust architecture, headless `tuulik-daemon` background sync, Tauri v2 + React 19 desktop shell, Wind-Chime 3-tier notifications, `L0`/`L1`/`L2` hybrid AI classification pipeline, MCP stdio server, and global/China IMAP/SMTP/OAuth2 provider support.",
+          "Support editable AI distillation prompt overrides with a Lexical rich-text prompt editor and content-first `[CUSTOM]` category priority in `L2` prompt construction.",
+          "Add an interactive workbench onboarding tour and surface batch AI triage failure/warning notifications via UI toasts.",
+          "Add automated release-notes extraction, Ed25519-signed release manifests (`manifest.json` + `manifest.json.sig`), and Cloudflare R2 edge distribution with one-line `install.sh` / `install.ps1` installers (`tuulik-updates.jsonlee12138.com`)."
+        ],
+        "fixes": [
+          "Switch generative AI direct API calls to SSE/NDJSON streaming with a `60s` connect timeout and `300s` per-read idle watchdog, omit implicit `max_tokens` caps for reasoning/self-hosted models, and apply a unified `RetryPolicy` that honors `Retry-After` without retrying `504` or `300s` read stalls.",
+          "Separate deterministic email body cleaning from AI inference with a versioned Schema V17 clean-body cache (`triage_body_clean`), HTML fallback extraction, and long tracking URL collapsing.",
+          "Make batch `L2` failures non-destructive so failed runs never overwrite existing classifications or pollute `analysis_records`, and bisect `ResponseTruncated` / `InvalidResponse` batches instead of dropping messages.",
+          "Refine browser OAuth2 authorization, IMAP parsing/mutations, and desktop notification delivery polish."
+        ],
+        "improvements": [
+          "Reorganize legacy sprint-named DTO modules and integration test suites into clean business-domain modules across `tuulik-core`, `tuulik-daemon`, `tuulik-mail`, and `apps/web`."
+        ]
+      }
+    },
+    {
       "version": "0.1.0-beta.4",
       "tag": "v0.1.0-beta.4",
       "date": "2026-12-09",
@@ -191,10 +412,11 @@
       "releaseUrl": "https://github.com/JsonLee12138/Tuulik/releases/tag/v0.1.0-beta.4",
       "sections": {
         "features": [],
-        "fixes": [],
-        "improvements": [
-          "Tuulik 0.1.0-beta.4 desktop builds published."
-        ]
+        "fixes": [
+          "Keep Lexical compose toolbar tooltips non-blocking on single click.",
+          "Include `msn.com` in mock Outlook provider detection and regression coverage."
+        ],
+        "improvements": []
       }
     },
     {
@@ -205,10 +427,11 @@
       "releaseUrl": "https://github.com/JsonLee12138/Tuulik/releases/tag/v0.1.0-beta.3",
       "sections": {
         "features": [],
-        "fixes": [],
-        "improvements": [
-          "Tuulik 0.1.0-beta.3 desktop builds published."
-        ]
+        "fixes": [
+          "Make the Lexical compose editor responsive with instant toolbar feedback.",
+          "Preserve user data across beta migration and ad-hoc macOS upgrades, and improve cross-platform `acp`, `mcp_install`, and daemon test stability."
+        ],
+        "improvements": []
       }
     },
     {
@@ -218,25 +441,25 @@
       "prerelease": true,
       "releaseUrl": "https://github.com/JsonLee12138/Tuulik/releases/tag/v0.1.0-beta.2",
       "sections": {
-        "features": [],
+        "features": [
+          "Add Lexical rich-text email compose, `Laya` ONNX local triage, MCP client installers, unified beta install identity with stable `tuulik` channels, and UI polish."
+        ],
         "fixes": [],
-        "improvements": [
-          "Tuulik 0.1.0-beta.2 desktop builds published."
-        ]
+        "improvements": []
       }
     },
     {
       "version": "0.1.0-beta.1",
       "tag": "v0.1.0-beta.1",
-      "date": "2026-12-07",
+      "date": "2026-12-08",
       "prerelease": true,
       "releaseUrl": "https://github.com/JsonLee12138/Tuulik/releases/tag/v0.1.0-beta.1",
       "sections": {
-        "features": [],
+        "features": [
+          "Initial public beta release of Tuulik desktop app, headless daemon, CLI (`tuulik`), and MCP server."
+        ],
         "fixes": [],
-        "improvements": [
-          "Tuulik Beta 0.1.0-beta.1 desktop builds published."
-        ]
+        "improvements": []
       }
     }
   ]

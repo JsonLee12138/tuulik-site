@@ -34,9 +34,9 @@ export default defineConfig({
         ],
         display: [
           {
-            name: "Newsreader",
+            name: "Inter",
             provider: "fontsource",
-            weights: ["400", "500", "600"],
+            weights: ["400", "500", "600", "700"],
           },
           {
             name: '"PingFang SC"',
@@ -51,7 +51,7 @@ export default defineConfig({
             provider: "none",
           },
           {
-            name: "Georgia",
+            name: "system-ui",
             provider: "none",
           },
         ],
@@ -112,14 +112,15 @@ export default defineConfig({
     },
   },
   shortcuts: {
-    "card-paper":
-      "bg-surface border border-hairline rounded-2xl min-w-0 max-w-full shadow-[var(--shadow-card)]",
+    card: "bg-surface rounded-[28px] min-w-0 max-w-full",
     "btn-primary":
-      "inline-flex items-center justify-center gap-2 px-5 py-2.5 text-[14px] font-medium rounded-full bg-brand-fill text-brand-on hover:bg-brand-hover transition-colors cursor-pointer select-none",
+      "inline-flex items-center justify-center gap-2 h-11 px-6 text-[15px] font-medium rounded-full bg-brand-fill text-brand-on hover:bg-brand-hover transition-colors cursor-pointer select-none",
     "btn-secondary":
-      "inline-flex items-center justify-center gap-2 px-4 py-2.5 text-[14px] font-medium rounded-full bg-surface text-ink border border-strong hover:bg-subtle transition-colors cursor-pointer select-none",
-    "pill-tag":
-      "inline-flex items-center gap-1.5 px-3 py-1 text-[12px] font-medium rounded-full border border-hairline bg-surface text-ink-secondary",
+      "inline-flex items-center justify-center gap-2 h-11 px-6 text-[15px] font-medium rounded-full bg-transparent text-ink border border-strong hover:bg-subtle transition-colors cursor-pointer select-none",
+    "btn-link": "text-ink underline-offset-4 hover:underline transition-colors",
+    eyebrow: "text-[14px] font-semibold text-ink-secondary",
+    "h-section":
+      "text-[40px] sm:text-[56px] font-semibold tracking-[-0.035em] leading-[1.12] text-ink",
     tabular: "font-mono [font-variant-numeric:tabular-nums]",
   },
 });

@@ -1,0 +1,144 @@
+---
+import { getCopy, localePath, type Locale } from '../i18n';
+import { KOFI_URL } from '../lib/support';
+
+interface Props {
+  locale: Locale;
+  variant?: 'section' | 'compact';
+}
+
+const { locale, variant = 'section' } = Astro.props;
+const copy = getCopy(locale);
+const s = copy.support;
+const isZh = locale === 'zh';
+const zhSupportHref = `${localePath(locale)}#support`;
+---
+
+{
+  variant === 'section' ? (
+    <section id="support" class="scroll-mt-20 border-t border-hairline bg-canvas py-20 sm:py-24">
+      <div class="mx-auto max-w-[1200px] px-4 sm:px-6">
+        <div class="card border border-hairline p-8 sm:p-12 flex flex-col md:flex-row md:items-center justify-between gap-8">
+          <div class="max-w-[580px] space-y-4 min-w-0">
+            <div class="eyebrow">{s.eyebrow}</div>
+            <h2 class="text-[30px] sm:text-[38px] font-semibold tracking-[-0.03em] leading-[1.15] text-ink">
+              {s.title}
+            </h2>
+            <p class="text-[16px] leading-[1.65] text-ink-secondary">{s.description}</p>
+            <p class="text-[14px] text-ink-muted pt-1">
+              {isZh ? s.wechatHint : s.kofiNote}
+            </p>
+          </div>
+
+          {isZh ? (
+            <div class="shrink-0 self-start md:self-center flex flex-col items-center gap-2.5">
+              <div class="rounded-[20px] border border-hairline bg-white p-3 shadow-sm">
+                <img
+                  src="/wechat-reward.jpg"
+                  alt={s.wechatAlt}
+                  width="164"
+                  height="164"
+                  loading="lazy"
+                  decoding="async"
+                  class="h-[164px] w-[164px] object-contain block"
+                />
+              </div>
+              <span class="text-[13px] text-ink-secondary font-medium">{s.wechatTrigger}</span>
+            </div>
+          ) : (
+            <a
+              href={KOFI_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn-primary no-underline shrink-0 self-start md:self-center"
+            >
+              <svg
+                class="h-4 w-4 shrink-0"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M10 2v2" />
+                <path d="M14 2v2" />
+                <path d="M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1" />
+                <path d="M6 2v2" />
+              </svg>
+              <span>{s.kofiCta}</span>
+              <span aria-hidden="true">↗</span>
+            </a>
+          )}
+        </div>
+      </div>
+    </section>
+  ) : (
+    <aside
+      aria-labelledby="support-compact-title"
+      class="card border border-hairline p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-5"
+    >
+      <div class="space-y-2.5 min-w-0">
+        <div class="eyebrow">{s.eyebrow}</div>
+        <h2
+          id="support-compact-title"
+          class="text-[20px] font-semibold tracking-[-0.02em] text-ink"
+        >
+          {s.title}
+        </h2>
+        <p class="text-[14.5px] leading-[1.6] text-ink-secondary">{s.description}</p>
+      </div>
+
+      {isZh ? (
+        <a
+          href={zhSupportHref}
+          class="btn-secondary no-underline shrink-0 self-start sm:self-center"
+        >
+          <svg
+            class="h-4 w-4 shrink-0"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M10 2v2" />
+            <path d="M14 2v2" />
+            <path d="M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1" />
+            <path d="M6 2v2" />
+          </svg>
+          <span>{s.wechatTrigger}</span>
+          <span aria-hidden="true">→</span>
+        </a>
+      ) : (
+        <a
+          href={KOFI_URL}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="btn-secondary no-underline shrink-0 self-start sm:self-center"
+        >
+          <svg
+            class="h-4 w-4 shrink-0"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M10 2v2" />
+            <path d="M14 2v2" />
+            <path d="M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1" />
+            <path d="M6 2v2" />
+          </svg>
+          <span>{s.kofiCta}</span>
+          <span aria-hidden="true">↗</span>
+        </a>
+      )}
+    </aside>
+  )
+}

@@ -1,13 +1,10 @@
-export type HomeNavKey = "home" | "capabilities" | "safety";
+export type HomeNavKey = "home" | "features";
 
-export const HOME_NAV_SECTIONS: readonly Exclude<HomeNavKey, "home">[] = [
-  "capabilities",
-  "safety",
-] as const;
+export const HOME_NAV_SECTIONS: readonly Exclude<HomeNavKey, "home">[] = ["features"] as const;
 
 export function parseHomeNavHash(hash: string): HomeNavKey | null {
   const normalized = hash.trim().replace(/^#/, "").toLowerCase();
-  if (normalized === "capabilities" || normalized === "safety") {
+  if (normalized === "features") {
     return normalized;
   }
   return null;

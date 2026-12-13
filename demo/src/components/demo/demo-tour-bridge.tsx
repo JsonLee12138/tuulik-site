@@ -1,15 +1,26 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { driver, type DriveStep, type Driver } from "driver.js";
+import {
+  driver,
+  type DriveStep,
+  type Driver,
+  type PopoverDOM,
+} from "driver.js";
 import { CompassIcon } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { setAppLanguage } from "@/lib/i18n";
 import { useTheme } from "@/lib/theme";
+import {
+  markTourDontRemind,
+  shouldAutoStartTour,
+} from "./demo-tour-storage";
 
 interface TourCopy {
   trigger: string;
   next: string;
   prev: string;
   done: string;
+  skip: string;
+  dontRemind: string;
   steps: Array<{
     title: string;
     description: string;
@@ -22,36 +33,33 @@ const TOUR_COPY: Record<"zh" | "en", TourCopy> = {
     next: "下一步",
     prev: "上一步",
     done: "完成探索",
+    skip: "跳过",
+    dontRemind: "不再提醒",
     steps: [
       {
-        title: "多账号统一目录（零云端中转）",
+        title: "所有邮箱，放在一个地方",
         description:
-          "Gmail OAuth2、飞书、网易 163（自动 RFC 2971 IMAP ID）与 QQ 邮箱并存同一侧栏，支持直接点击任意文件夹或展开单个账号；所有同步与本地密钥均由纯 Rust 守护进程直连本机保存。",
+          "Gmail、Outlook、QQ、网易 163、飞书等邮箱都能添加进来，在左侧随时切换，也可以一起看。",
       },
       {
-        title: "风铃智能分类：只在重要时响起",
+        title: "只有重要的邮件才会响铃",
         description:
-          "收件按 Instant（即时提醒）、Digest（定时汇总）与 Silent（静音归档）自动分级。可点击高亮列表中的任一分类体验筛选，或点击下方「下一步」继续；日常纠偏会自动蒸馏为 0 Token 的 L0 本地规则。",
+          "新邮件会被分成三档：验证码、重要联系人「即时」提醒你；工作动态汇总成「摘要」；广告和订阅「静默」归档，不打扰你。点一下分类试试。",
       },
       {
-        title: "虚拟滚动高速收件列表",
+        title: "安心阅读每一封邮件",
         description:
-          "基于本地 SQLite + FTS5 全文检索索引，数万封邮件依然保持毫秒级筛选与丝滑滚动。",
+          "邮件里的追踪图片默认被拦截，对方无法知道你何时打开了邮件；需要时一键显示图片。",
       },
       {
-        title: "隔离沙箱阅读窗 & 外链拦截",
+        title: "随手写信",
         description:
-          "每封 HTML 邮件均在隔离沙箱中渲染，默认拦截远程追踪像素与图片；附带单封释放开关、快速回复与本地纠偏。",
+          "点这里写新邮件，可以选择用哪个邮箱发送，草稿自动保存在你的电脑上。",
       },
       {
-        title: "Lexical 富文本写信器",
+        title: "越用越懂你",
         description:
-          "点击即可呼出富文本写信弹窗，支持 Markdown 快捷键、发件账号切换与本地草稿保存。",
-      },
-      {
-        title: "一键 AI 分类与隐私中心",
-        description:
-          "按需运行 L1 本地 ONNX（Laya）或自配 L2 大模型，并在设置页查看单根 AES-256-GCM 凭据库、规则蒸馏与 L1-L3 MCP 审批记录。",
+          "你每次调整分类，Tuulik 都会记住，下次同类邮件自动归好。账号和隐私设置也在这里。",
       },
     ],
   },
@@ -60,45 +68,91 @@ const TOUR_COPY: Record<"zh" | "en", TourCopy> = {
     next: "Next",
     prev: "Back",
     done: "Finish",
+    skip: "Skip",
+    dontRemind: "Don't show again",
     steps: [
       {
-        title: "Multi-Account Local Mailboxes",
+        title: "All your inboxes in one place",
         description:
-          "Gmail OAuth2, Feishu, NetEase 163 (RFC 2971 IMAP ID), and QQ Mail live side by side — expand any folder or switch accounts directly, synced by the local Rust daemon with zero cloud proxy.",
+          "Add Gmail, Outlook, iCloud, QQ, NetEase 163, Feishu and more. Switch between them on the left, or read them all together.",
       },
       {
-        title: "Wind-Chime Priority Categories",
+        title: "Only important mail rings",
         description:
-          "Incoming mail routes into Instant alerts, Digest summaries, or Silent archives. Click any category in the list or press Next to continue; your corrections distill into zero-token L0 local rules.",
+          "New mail is sorted into three tiers: codes and key contacts ring instantly, work updates wait in a Digest, and promotions are filed away silently. Try clicking a category.",
       },
       {
-        title: "Virtualized SQLite + FTS5 Mail List",
+        title: "Read with peace of mind",
         description:
-          "Backed by local SQLite FTS5 indexing, tens of thousands of messages filter and scroll effortlessly offline.",
+          "Tracking images are blocked by default, so senders can't tell when you open their mail. Show images with one click when you need them.",
       },
       {
-        title: "Sandboxed Reader & Tracker Shield",
+        title: "Write in a click",
         description:
-          "HTML mail renders in an isolated sandbox with remote tracking pixels blocked by default, plus per-message image reveal and quick reply.",
+          "Start a new message here, pick which account to send from, and drafts are saved on your computer automatically.",
       },
       {
-        title: "Lexical Rich Composer",
+        title: "Gets smarter as you use it",
         description:
-          "Compose with Markdown shortcuts, switch sender accounts seamlessly, and save local drafts immediately.",
-      },
-      {
-        title: "Batch AI Triage & Local Vault Settings",
-        description:
-          "Run on-device Laya ONNX triage or inspect your AES-256-GCM credential vault, rule distillation history, and L1–L3 MCP permissions in Settings.",
+          "Each time you re-sort a message, Tuulik remembers and files similar mail for you next time. Accounts and privacy settings live here too.",
       },
     ],
   },
 };
 
+const STEP_DEFS: ReadonlyArray<{
+  selector: string;
+  side: "left" | "right" | "top" | "bottom";
+  align: "start" | "center" | "end";
+  advanceOnClick?: boolean;
+  stepCopyIndex: number;
+}> = [
+  {
+    selector: '[data-tour="accounts"]',
+    side: "right",
+    align: "start",
+    stepCopyIndex: 0,
+  },
+  {
+    selector: '[data-tour="categories"]',
+    side: "right",
+    align: "start",
+    advanceOnClick: true,
+    stepCopyIndex: 1,
+  },
+  {
+    selector: '[data-tour="reading-pane"]',
+    side: "left",
+    align: "start",
+    stepCopyIndex: 2,
+  },
+  {
+    selector: '[data-tour="compose"]',
+    side: "right",
+    align: "start",
+    stepCopyIndex: 3,
+  },
+  {
+    selector: '[data-tour="settings"]',
+    side: "right",
+    align: "end",
+    stepCopyIndex: 4,
+  },
+];
+
+function isElementVisible(el: Element | null): boolean {
+  if (!el) {
+    return false;
+  }
+  const rect = el.getBoundingClientRect();
+  return rect.width > 0 && rect.height > 0;
+}
+
 export function DemoTourBridge() {
   const { i18n } = useTranslation();
   const { setPreference } = useTheme();
   const driverRef = useRef<Driver | null>(null);
+  const hasAutoStartedRef = useRef(false);
   const [tourActive, setTourActive] = useState(false);
 
   const isEmbedded = useMemo(() => {
@@ -111,58 +165,11 @@ export function DemoTourBridge() {
   const langKey: "zh" | "en" = i18n.language.startsWith("zh") ? "zh" : "en";
   const copy = TOUR_COPY[langKey];
 
-  const startTour = useCallback(() => {
-    driverRef.current?.destroy();
-
-    const stepDefs: Array<{
-      selector: string;
-      side: "left" | "right" | "top" | "bottom";
-      align: "start" | "center" | "end";
-      advanceOnClick?: boolean;
-      stepCopyIndex: number;
-    }> = [
-      {
-        selector: '[data-tour="accounts"]',
-        side: "right",
-        align: "start",
-        stepCopyIndex: 0,
-      },
-      {
-        selector: '[data-tour="categories"]',
-        side: "right",
-        align: "start",
-        advanceOnClick: true,
-        stepCopyIndex: 1,
-      },
-      {
-        selector: '[data-tour="message-list"]',
-        side: "right",
-        align: "start",
-        stepCopyIndex: 2,
-      },
-      {
-        selector: '[data-tour="reading-pane"]',
-        side: "left",
-        align: "start",
-        stepCopyIndex: 3,
-      },
-      {
-        selector: '[data-tour="compose"]',
-        side: "right",
-        align: "start",
-        stepCopyIndex: 4,
-      },
-      {
-        selector: '[data-tour="settings"]',
-        side: "right",
-        align: "end",
-        stepCopyIndex: 5,
-      },
-    ];
-
-    const steps: DriveStep[] = stepDefs
-      .filter((item) => Boolean(document.querySelector(item.selector)))
-      .map((item) => {
+  const startTour = useCallback(
+    (options?: { auto?: boolean }): boolean => {
+      const steps: DriveStep[] = STEP_DEFS.filter((item) =>
+        isElementVisible(document.querySelector(item.selector)),
+      ).map((item) => {
         const text = copy.steps[item.stepCopyIndex]!;
         return {
           element: item.selector,
@@ -178,35 +185,80 @@ export function DemoTourBridge() {
         };
       });
 
-    if (steps.length === 0) {
-      return;
-    }
+      if (steps.length === 0) {
+        return false;
+      }
 
-    const instance = driver({
-      showProgress: true,
-      allowClose: true,
-      animate: true,
-      smoothScroll: true,
-      stagePadding: 6,
-      stageRadius: 10,
-      overlayOpacity: 0.48,
-      nextBtnText: copy.next,
-      prevBtnText: copy.prev,
-      doneBtnText: copy.done,
-      popoverClass: "tuulik-driver-popover",
-      steps,
-      onDestroyed: () => {
-        setTourActive(false);
-        if (window.parent !== window) {
-          window.parent.postMessage({ type: "tuulik-demo:tour-ended" }, "*");
-        }
-      },
-    });
+      driverRef.current?.destroy();
 
-    driverRef.current = instance;
-    setTourActive(true);
-    instance.drive();
-  }, [copy]);
+      const suppressPageScroll = Boolean(options?.auto && isEmbedded);
+
+      const instance = driver({
+        showProgress: true,
+        allowClose: true,
+        animate: true,
+        smoothScroll: !suppressPageScroll,
+        ...(suppressPageScroll
+          ? { focus: "none" as const, scrollIntoView: false }
+          : {}),
+        stagePadding: 6,
+        stageRadius: 10,
+        overlayOpacity: 0.48,
+        nextBtnText: copy.next,
+        prevBtnText: copy.prev,
+        doneBtnText: copy.done,
+        popoverClass: "tuulik-driver-popover",
+        steps,
+        onPopoverRender: (popover: PopoverDOM, opts) => {
+          popover.wrapper
+            .querySelectorAll(".tuulik-driver-secondary-actions")
+            .forEach((node) => node.remove());
+
+          const actions = document.createElement("div");
+          actions.className = "tuulik-driver-secondary-actions";
+
+          const dontRemindBtn = document.createElement("button");
+          dontRemindBtn.type = "button";
+          dontRemindBtn.className = "tuulik-driver-dont-remind-btn";
+          dontRemindBtn.dataset.tourAction = "dont-remind";
+          dontRemindBtn.textContent = copy.dontRemind;
+          dontRemindBtn.addEventListener("click", () => {
+            markTourDontRemind();
+            opts.driver.destroy();
+          });
+
+          const skipBtn = document.createElement("button");
+          skipBtn.type = "button";
+          skipBtn.className = "tuulik-driver-skip-btn";
+          skipBtn.dataset.tourAction = "skip";
+          skipBtn.textContent = copy.skip;
+          skipBtn.addEventListener("click", () => {
+            opts.driver.destroy();
+          });
+
+          actions.append(dontRemindBtn, skipBtn);
+          popover.wrapper.append(actions);
+        },
+        onDestroyed: () => {
+          setTourActive(false);
+          if (window.parent !== window) {
+            window.parent.postMessage({ type: "tuulik-demo:tour-ended" }, "*");
+          }
+        },
+      });
+
+      driverRef.current = instance;
+      setTourActive(true);
+      instance.drive();
+      return true;
+    },
+    [copy, isEmbedded],
+  );
+
+  const startTourRef = useRef(startTour);
+  useEffect(() => {
+    startTourRef.current = startTour;
+  }, [startTour]);
 
   useEffect(() => {
     const handleMessage = (event: MessageEvent) => {
@@ -225,7 +277,7 @@ export function DemoTourBridge() {
           setAppLanguage("zh-CN");
         }
       } else if (payload.type === "tuulik-demo:start-tour") {
-        startTour();
+        startTourRef.current({ auto: false });
       } else if (payload.type === "tuulik-demo:stop-tour") {
         driverRef.current?.destroy();
       }
@@ -236,7 +288,83 @@ export function DemoTourBridge() {
       window.removeEventListener("message", handleMessage);
       driverRef.current?.destroy();
     };
-  }, [setPreference, startTour]);
+  }, [setPreference]);
+
+  const suppressAutoTour = useMemo(() => {
+    if (typeof window === "undefined") {
+      return false;
+    }
+    return new URLSearchParams(window.location.search).get("notour") === "1";
+  }, []);
+
+  useEffect(() => {
+    if (suppressAutoTour || hasAutoStartedRef.current || !shouldAutoStartTour()) {
+      return;
+    }
+
+    let cancelled = false;
+    let pollTimer: number | undefined;
+    let settleTimer: number | undefined;
+    let attempts = 0;
+    const maxAttempts = 50;
+
+    const tryScheduleStart = () => {
+      if (cancelled || hasAutoStartedRef.current || !shouldAutoStartTour()) {
+        return;
+      }
+
+      const hasVisibleTarget =
+        window.innerWidth > 0 &&
+        window.innerHeight > 0 &&
+        STEP_DEFS.some((item) =>
+          isElementVisible(document.querySelector(item.selector)),
+        );
+
+      if (!hasVisibleTarget) {
+        if (attempts < maxAttempts) {
+          attempts += 1;
+          pollTimer = window.setTimeout(tryScheduleStart, 100);
+        }
+        return;
+      }
+
+      settleTimer = window.setTimeout(() => {
+        if (
+          cancelled ||
+          hasAutoStartedRef.current ||
+          !shouldAutoStartTour() ||
+          driverRef.current?.isActive()
+        ) {
+          return;
+        }
+        const started = startTourRef.current({ auto: true });
+        if (started) {
+          hasAutoStartedRef.current = true;
+        }
+      }, 300);
+    };
+
+    const onWindowLoad = () => {
+      tryScheduleStart();
+    };
+
+    if (document.readyState === "complete") {
+      tryScheduleStart();
+    } else {
+      window.addEventListener("load", onWindowLoad, { once: true });
+    }
+
+    return () => {
+      cancelled = true;
+      window.removeEventListener("load", onWindowLoad);
+      if (pollTimer !== undefined) {
+        window.clearTimeout(pollTimer);
+      }
+      if (settleTimer !== undefined) {
+        window.clearTimeout(settleTimer);
+      }
+    };
+  }, [suppressAutoTour]);
 
   if (isEmbedded || tourActive) {
     return null;
@@ -245,7 +373,7 @@ export function DemoTourBridge() {
   return (
     <button
       type="button"
-      onClick={startTour}
+      onClick={() => startTour({ auto: false })}
       className="fixed right-4 bottom-8 z-40 inline-flex items-center gap-2 rounded-full border border-border bg-primary px-4 py-2 text-xs font-medium text-primary-foreground shadow-lg transition-transform hover:scale-[1.02] cursor-pointer"
     >
       <CompassIcon className="size-3.5" aria-hidden="true" />

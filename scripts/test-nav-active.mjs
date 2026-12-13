@@ -3,21 +3,18 @@ import { readFileSync } from "node:fs";
 import test from "node:test";
 import { HOME_NAV_SECTIONS, parseHomeNavHash, resolveHomeNavKey } from "../src/lib/nav-active.ts";
 
-test("HOME_NAV_SECTIONS exposes capabilities and safety in document order", () => {
-  assert.deepEqual(HOME_NAV_SECTIONS, ["capabilities", "safety"]);
+test("HOME_NAV_SECTIONS exposes features section", () => {
+  assert.deepEqual(HOME_NAV_SECTIONS, ["features"]);
 });
 
-test("parseHomeNavHash resolves #capabilities and #safety and ignores other hashes", () => {
-  assert.equal(parseHomeNavHash("#capabilities"), "capabilities");
-  assert.equal(parseHomeNavHash("#SAFETY"), "safety");
+test("parseHomeNavHash resolves #features and ignores other hashes", () => {
+  assert.equal(parseHomeNavHash("#features"), "features");
+  assert.equal(parseHomeNavHash("#FEATURES"), "features");
   assert.equal(parseHomeNavHash("#unknown"), null);
 });
 
 test("resolveHomeNavKey switches across anchor sections", () => {
-  const sections = [
-    { key: "capabilities", top: 960 },
-    { key: "safety", top: 2400 },
-  ];
+  const sections = [{ key: "features", top: 960 }];
 
   assert.equal(
     resolveHomeNavKey({ scrollY: 0, viewportHeight: 900, docHeight: 3600, sections }),
@@ -25,11 +22,7 @@ test("resolveHomeNavKey switches across anchor sections", () => {
   );
   assert.equal(
     resolveHomeNavKey({ scrollY: 960 - 64, viewportHeight: 900, docHeight: 3600, sections }),
-    "capabilities",
-  );
-  assert.equal(
-    resolveHomeNavKey({ scrollY: 2400 - 64, viewportHeight: 900, docHeight: 3600, sections }),
-    "safety",
+    "features",
   );
 });
 
@@ -39,7 +32,6 @@ test("Header.astro wires desktop and drawer nav keys", () => {
     "utf8",
   );
   assert.match(headerSrc, /data-nav-key="home"/);
-  assert.match(headerSrc, /data-nav-key="capabilities"/);
-  assert.match(headerSrc, /data-nav-key="safety"/);
+  assert.match(headerSrc, /data-nav-key="features"/);
   assert.match(headerSrc, /resolveHomeNavKey/);
 });

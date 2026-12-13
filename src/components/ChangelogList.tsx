@@ -11,14 +11,12 @@ interface ChangelogListProps {
 
 export default function ChangelogList({ copy, initialEntries }: ChangelogListProps) {
   const [entries, setEntries] = useState<ChangelogEntry[]>(initialEntries);
-  const [isLive, setIsLive] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
-    refreshLatestChangelog(initialEntries).then(({ entries: next, live }) => {
+    refreshLatestChangelog(initialEntries).then(({ entries: next }) => {
       if (!cancelled) {
         setEntries(next);
-        setIsLive(live);
       }
     });
     return () => {
@@ -27,16 +25,11 @@ export default function ChangelogList({ copy, initialEntries }: ChangelogListPro
   }, [initialEntries]);
 
   return (
-    <div className="space-y-8">
-      <div className="flex items-center gap-2">
-        <span className="pill-tag text-breeze">
-          <span className="h-1.5 w-1.5 rounded-full bg-safe" aria-hidden="true" />
-          <span>{isLive ? copy.liveSyncedBadge : copy.bundledBadge}</span>
-        </span>
-      </div>
-
+    <>
       {entries.length === 0 ? (
-        <div className="card-paper p-6 text-[14px] text-ink-secondary">{copy.emptyState}</div>
+        <div className="card p-6 text-[15px] text-ink-secondary border border-hairline">
+          {copy.emptyState}
+        </div>
       ) : (
         <div className="space-y-8">
           {entries.map((entry) => {
@@ -48,25 +41,25 @@ export default function ChangelogList({ copy, initialEntries }: ChangelogListPro
             return (
               <article
                 key={entry.tag}
-                className="grid gap-4 md:grid-cols-[190px_1fr] md:gap-8 items-start"
+                className="grid gap-4 md:grid-cols-[210px_1fr] md:gap-8 items-start"
               >
                 {/* Left Timeline Meta */}
                 <div className="md:sticky md:top-20 space-y-2 pt-1">
                   <div className="flex flex-wrap items-center gap-2">
-                    <h2 className="font-mono text-[17px] font-semibold text-ink m-0 tabular-nums">
+                    <h2 className="font-mono text-[22px] font-semibold tracking-[-0.02em] text-ink tabular-nums">
                       {entry.tag}
                     </h2>
                     <span
-                      className={`rounded-full px-2.5 py-0.5 text-[11px] font-medium ${
+                      className={`rounded-full px-2.5 py-0.5 text-[11.5px] font-medium ${
                         entry.prerelease
-                          ? "bg-subtle text-ink-secondary border border-hairline"
-                          : "bg-safe-soft text-safe"
+                          ? "bg-surface text-ink-secondary border border-hairline"
+                          : "bg-brand-fill text-brand-on"
                       }`}
                     >
                       {entry.prerelease ? copy.prereleaseBadge : copy.stableBadge}
                     </span>
                   </div>
-                  <div className="font-mono text-[12px] text-ink-muted tabular-nums">
+                  <div className="font-mono text-[13px] text-ink-muted tabular-nums">
                     {entry.date}
                   </div>
                   <div>
@@ -74,7 +67,7 @@ export default function ChangelogList({ copy, initialEntries }: ChangelogListPro
                       href={entry.releaseUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 text-[12.5px] font-medium text-breeze no-underline hover:underline"
+                      className="inline-flex items-center gap-1.5 text-[13.5px] font-medium text-ink no-underline hover:underline underline-offset-4"
                     >
                       <span>{copy.viewOnGithub}</span>
                       <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
@@ -83,7 +76,7 @@ export default function ChangelogList({ copy, initialEntries }: ChangelogListPro
                 </div>
 
                 {/* Right Notes Card */}
-                <div className="card-paper p-5 sm:p-7 space-y-5">
+                <div className="card p-6 sm:p-8 space-y-5 border border-hairline">
                   {hasSections ? (
                     <div className="space-y-5">
                       {(["features", "fixes", "improvements"] as const).map((secKey) => {
@@ -91,14 +84,14 @@ export default function ChangelogList({ copy, initialEntries }: ChangelogListPro
                         if (items.length === 0) return null;
                         return (
                           <div key={secKey} className="space-y-2.5">
-                            <div className="inline-flex items-center rounded-full bg-subtle px-2.5 py-0.5 text-[11px] font-semibold text-breeze">
+                            <div className="inline-flex items-center rounded-full border border-hairline bg-canvas px-3 py-0.5 text-[12px] font-semibold text-ink">
                               {copy.sectionLabels[secKey]}
                             </div>
-                            <ul className="m-0 list-none p-0 space-y-2 text-[14px] leading-[1.65] text-ink-secondary">
+                            <ul className="list-none p-0 space-y-2 text-[15px] leading-[1.65] text-ink-secondary">
                               {items.map((item, idx) => (
                                 <li key={idx} className="flex items-start gap-2.5">
                                   <span
-                                    className="mt-2 h-1.5 w-1.5 rounded-full bg-breeze shrink-0"
+                                    className="mt-2.5 h-1.5 w-1.5 rounded-full bg-ink shrink-0"
                                     aria-hidden="true"
                                   />
                                   <span>{renderInlineMarkdown(item)}</span>
@@ -110,12 +103,12 @@ export default function ChangelogList({ copy, initialEntries }: ChangelogListPro
                       })}
                     </div>
                   ) : (
-                    <div className="text-[13.5px] text-ink-secondary">
+                    <div className="text-[14.5px] text-ink-secondary">
                       <a
                         href={entry.releaseUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="text-breeze no-underline hover:underline"
+                        className="text-ink no-underline hover:underline underline-offset-4"
                       >
                         {copy.viewOnGithub} ↗
                       </a>
@@ -127,6 +120,6 @@ export default function ChangelogList({ copy, initialEntries }: ChangelogListPro
           })}
         </div>
       )}
-    </div>
+    </>
   );
 }
