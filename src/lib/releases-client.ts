@@ -8,45 +8,23 @@ import type {
 export type { ChangelogEntry, NormalizedRelease, ReleaseAssetDownload, ReleasesPayload };
 
 const API_ENDPOINT = "/api/releases.json";
-const CACHE_KEY = "tuulik-releases-api-v1";
-const CACHE_TTL_MS = 60 * 1000;
 
 let inFlightRequest: Promise<ReleasesPayload | null> | null = null;
+let resolvedPayload: ReleasesPayload | null = null;
 
-function readSessionCache(): ReleasesPayload | null {
-  try {
-    if (typeof sessionStorage === "undefined") return null;
-    const raw = sessionStorage.getItem(CACHE_KEY);
-    if (!raw) return null;
-    const parsed = JSON.parse(raw) as { at?: unknown; data?: unknown };
-    if (
-      typeof parsed?.at === "number" &&
-      Date.now() - parsed.at < CACHE_TTL_MS &&
-      parsed.data &&
-      typeof parsed.data === "object"
-    ) {
-      return parsed.data as ReleasesPayload;
-    }
-  } catch {
-    // Ignore storage or JSON parse failures
-  }
-  return null;
+export function resetReleasesClientCache(): void {
+  inFlightRequest = null;
+  resolvedPayload = null;
 }
 
-function writeSessionCache(data: ReleasesPayload): void {
-  try {
-    if (typeof sessionStorage === "undefined") return;
-    sessionStorage.setItem(CACHE_KEY, JSON.stringify({ at: Date.now(), data }));
-  } catch {
-    // Ignore storage quota or private-mode errors
-  }
-}
-
-async function fetchReleasesPayload(): Promise<ReleasesPayload | null> {
+async function fetchReleasesPayload(options?: {
+  force?: boolean;
+}): Promise<ReleasesPayload | null> {
   if (typeof window === "undefined") return null;
 
-  const cached = readSessionCache();
-  if (cached) return cached;
+  if (!options?.force && resolvedPayload) {
+    return resolvedPayload;
+  }
 
   if (inFlightRequest) {
     return inFlightRequest;
@@ -55,6 +33,7 @@ async function fetchReleasesPayload(): Promise<ReleasesPayload | null> {
   inFlightRequest = (async () => {
     try {
       const res = await fetch(API_ENDPOINT, {
+        cache: "no-cache",
         headers: { Accept: "application/json" },
       });
       if (!res.ok) return null;
@@ -62,7 +41,7 @@ async function fetchReleasesPayload(): Promise<ReleasesPayload | null> {
       const data = (await res.json()) as ReleasesPayload | null;
       if (!data || typeof data !== "object") return null;
 
-      writeSessionCache(data);
+      resolvedPayload = data;
       return data;
     } catch {
       return null;

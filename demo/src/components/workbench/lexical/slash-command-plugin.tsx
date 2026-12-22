@@ -1,11 +1,4 @@
-import {
-  memo,
-  useCallback,
-  useEffect,
-  useMemo,
-  useState,
-  type ReactNode,
-} from "react";
+import { memo, useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { $createCodeNode } from "@lexical/code";
 import {
@@ -53,6 +46,7 @@ import {
 import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
 import { cn } from "@/lib/utils";
+import type { LexicalEditorMode } from "./editor-theme";
 
 class SlashCommandOption extends MenuOption {
   title: string;
@@ -88,38 +82,41 @@ function getDynamicTableOptions(
   t: TFunction<"composer">,
 ): SlashCommandOption[] {
   const match = queryString.match(/^([1-9]\d?)(?:\s*[xX*×]\s*([1-9]\d?))?$/);
+
   if (!match) {
     return [];
   }
+
   const rows = Math.min(10, Math.max(1, Number(match[1])));
   const cols = match[2] ? Math.min(10, Math.max(1, Number(match[2]))) : rows;
+
   return [
-    new SlashCommandOption(
-      t("modal.slashCommands.dynamicTableTitle", { rows, cols }),
-      {
-        description: t("modal.slashCommands.tableDesc"),
-        icon: <TableIcon className="size-4" aria-hidden="true" />,
-        keywords: ["table", "表格", `${rows}x${cols}`],
-        onSelect: () => {
-          editor.dispatchCommand(INSERT_TABLE_COMMAND, {
-            columns: String(cols),
-            rows: String(rows),
-          });
-        },
+    new SlashCommandOption(t("modal.slashCommands.dynamicTableTitle", { rows, cols }), {
+      description: t("modal.slashCommands.tableDesc"),
+      icon: <TableIcon className="size-4" aria-hidden="true" />,
+      keywords: ["table", "表格", `${rows}x${cols}`],
+      onSelect: () => {
+        editor.dispatchCommand(INSERT_TABLE_COMMAND, {
+          columns: String(cols),
+          rows: String(rows),
+        });
       },
-    ),
+    }),
   ];
 }
 
 function getBaseSlashOptions(
   editor: LexicalEditor,
   t: TFunction<"composer">,
+  mode: LexicalEditorMode,
 ): SlashCommandOption[] {
+  const isPromptMode = mode === "prompt";
+
   const applyAlignment = (format: ElementFormatType) => {
     editor.dispatchCommand(FORMAT_ELEMENT_COMMAND, format);
   };
 
-  return [
+  const items: SlashCommandOption[] = [
     new SlashCommandOption(t("modal.slashCommands.paragraphTitle"), {
       description: t("modal.slashCommands.paragraphDesc"),
       icon: <PilcrowIcon className="size-4" aria-hidden="true" />,
@@ -127,6 +124,7 @@ function getBaseSlashOptions(
       onSelect: () => {
         editor.update(() => {
           const selection = $getSelection();
+
           if ($isRangeSelection(selection)) {
             $setBlocksType(selection, () => $createParagraphNode());
           }
@@ -141,6 +139,7 @@ function getBaseSlashOptions(
       onSelect: () => {
         editor.update(() => {
           const selection = $getSelection();
+
           if ($isRangeSelection(selection)) {
             $setBlocksType(selection, () => $createHeadingNode("h1"));
           }
@@ -155,6 +154,7 @@ function getBaseSlashOptions(
       onSelect: () => {
         editor.update(() => {
           const selection = $getSelection();
+
           if ($isRangeSelection(selection)) {
             $setBlocksType(selection, () => $createHeadingNode("h2"));
           }
@@ -169,6 +169,7 @@ function getBaseSlashOptions(
       onSelect: () => {
         editor.update(() => {
           const selection = $getSelection();
+
           if ($isRangeSelection(selection)) {
             $setBlocksType(selection, () => $createHeadingNode("h3"));
           }
@@ -193,15 +194,6 @@ function getBaseSlashOptions(
         editor.dispatchCommand(INSERT_ORDERED_LIST_COMMAND, undefined);
       },
     }),
-    new SlashCommandOption(t("modal.slashCommands.checkTitle"), {
-      description: t("modal.slashCommands.checkDesc"),
-      shortcut: "[]",
-      icon: <CheckSquareIcon className="size-4" aria-hidden="true" />,
-      keywords: ["check", "checklist", "todo", "task", "待办", "清单", "复选框"],
-      onSelect: () => {
-        editor.dispatchCommand(INSERT_CHECK_LIST_COMMAND, undefined);
-      },
-    }),
     new SlashCommandOption(t("modal.slashCommands.quoteTitle"), {
       description: t("modal.slashCommands.quoteDesc"),
       shortcut: ">",
@@ -210,6 +202,7 @@ function getBaseSlashOptions(
       onSelect: () => {
         editor.update(() => {
           const selection = $getSelection();
+
           if ($isRangeSelection(selection)) {
             $setBlocksType(selection, () => $createQuoteNode());
           }
@@ -224,6 +217,7 @@ function getBaseSlashOptions(
       onSelect: () => {
         editor.update(() => {
           const selection = $getSelection();
+
           if ($isRangeSelection(selection)) {
             if (selection.isCollapsed()) {
               $setBlocksType(selection, () => $createCodeNode());
@@ -233,6 +227,7 @@ function getBaseSlashOptions(
               selection.insertNodes([codeNode]);
               codeNode.selectEnd();
               const nextSelection = $getSelection();
+
               if ($isRangeSelection(nextSelection)) {
                 nextSelection.insertRawText(textContent);
               }
@@ -241,56 +236,75 @@ function getBaseSlashOptions(
         });
       },
     }),
-    new SlashCommandOption(t("modal.slashCommands.dividerTitle"), {
-      description: t("modal.slashCommands.dividerDesc"),
-      shortcut: "---",
-      icon: <MinusIcon className="size-4" aria-hidden="true" />,
-      keywords: ["divider", "hr", "rule", "line", "分割线", "横线"],
-      onSelect: () => {
-        editor.dispatchCommand(INSERT_HORIZONTAL_RULE_COMMAND, undefined);
-      },
-    }),
-    new SlashCommandOption(t("modal.slashCommands.tableTitle"), {
-      description: t("modal.slashCommands.tableDesc"),
-      icon: <TableIcon className="size-4" aria-hidden="true" />,
-      keywords: ["table", "grid", "表格", "3x3"],
-      onSelect: () => {
-        editor.dispatchCommand(INSERT_TABLE_COMMAND, {
-          columns: "3",
-          rows: "3",
-        });
-      },
-    }),
-    new SlashCommandOption(t("modal.slashCommands.alignLeftTitle"), {
-      description: t("modal.slashCommands.alignLeftDesc"),
-      icon: <AlignLeftIcon className="size-4" aria-hidden="true" />,
-      keywords: ["align", "left", "左对齐"],
-      onSelect: () => applyAlignment("left"),
-    }),
-    new SlashCommandOption(t("modal.slashCommands.alignCenterTitle"), {
-      description: t("modal.slashCommands.alignCenterDesc"),
-      icon: <AlignCenterIcon className="size-4" aria-hidden="true" />,
-      keywords: ["align", "center", "居中", "居中对齐"],
-      onSelect: () => applyAlignment("center"),
-    }),
-    new SlashCommandOption(t("modal.slashCommands.alignRightTitle"), {
-      description: t("modal.slashCommands.alignRightDesc"),
-      icon: <AlignRightIcon className="size-4" aria-hidden="true" />,
-      keywords: ["align", "right", "右对齐"],
-      onSelect: () => applyAlignment("right"),
-    }),
   ];
+
+  if (!isPromptMode) {
+    items.push(
+      new SlashCommandOption(t("modal.slashCommands.checkTitle"), {
+        description: t("modal.slashCommands.checkDesc"),
+        shortcut: "[]",
+        icon: <CheckSquareIcon className="size-4" aria-hidden="true" />,
+        keywords: ["check", "checklist", "todo", "task", "待办", "清单", "复选框"],
+        onSelect: () => {
+          editor.dispatchCommand(INSERT_CHECK_LIST_COMMAND, undefined);
+        },
+      }),
+      new SlashCommandOption(t("modal.slashCommands.dividerTitle"), {
+        description: t("modal.slashCommands.dividerDesc"),
+        shortcut: "---",
+        icon: <MinusIcon className="size-4" aria-hidden="true" />,
+        keywords: ["divider", "hr", "rule", "line", "分割线", "横线"],
+        onSelect: () => {
+          editor.dispatchCommand(INSERT_HORIZONTAL_RULE_COMMAND, undefined);
+        },
+      }),
+      new SlashCommandOption(t("modal.slashCommands.tableTitle"), {
+        description: t("modal.slashCommands.tableDesc"),
+        icon: <TableIcon className="size-4" aria-hidden="true" />,
+        keywords: ["table", "grid", "表格", "3x3"],
+        onSelect: () => {
+          editor.dispatchCommand(INSERT_TABLE_COMMAND, {
+            columns: "3",
+            rows: "3",
+          });
+        },
+      }),
+      new SlashCommandOption(t("modal.slashCommands.alignLeftTitle"), {
+        description: t("modal.slashCommands.alignLeftDesc"),
+        icon: <AlignLeftIcon className="size-4" aria-hidden="true" />,
+        keywords: ["align", "left", "左对齐"],
+        onSelect: () => applyAlignment("left"),
+      }),
+      new SlashCommandOption(t("modal.slashCommands.alignCenterTitle"), {
+        description: t("modal.slashCommands.alignCenterDesc"),
+        icon: <AlignCenterIcon className="size-4" aria-hidden="true" />,
+        keywords: ["align", "center", "居中", "居中对齐"],
+        onSelect: () => applyAlignment("center"),
+      }),
+      new SlashCommandOption(t("modal.slashCommands.alignRightTitle"), {
+        description: t("modal.slashCommands.alignRightDesc"),
+        icon: <AlignRightIcon className="size-4" aria-hidden="true" />,
+        keywords: ["align", "right", "右对齐"],
+        onSelect: () => applyAlignment("right"),
+      }),
+    );
+  }
+
+  return items;
 }
 
 export interface SlashCommandPluginProps {
   anchorElem: HTMLElement | null;
   onOpenChange?: (open: boolean) => void;
+  mode?: LexicalEditorMode;
 }
 
 export const SlashCommandPlugin = memo(function SlashCommandPlugin({
   anchorElem,
   onOpenChange,
+  mode = "email",
 }: SlashCommandPluginProps) {
+  const isPromptMode = mode === "prompt";
   const { t } = useTranslation("composer");
   const [editor] = useLexicalComposerContext();
   const [queryString, setQueryString] = useState<string | null>(null);
@@ -301,18 +315,17 @@ export const SlashCommandPlugin = memo(function SlashCommandPlugin({
     minLength: 0,
   });
 
-  const baseOptions = useMemo(() => getBaseSlashOptions(editor, t), [editor, t]);
+  const baseOptions = useMemo(() => getBaseSlashOptions(editor, t, mode), [editor, mode, t]);
 
   const options = useMemo(() => {
     if (!queryString) {
       return baseOptions;
     }
-    const regex = new RegExp(
-      queryString.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"),
-      "i",
-    );
+
+    const regex = new RegExp(queryString.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i");
+
     return [
-      ...getDynamicTableOptions(editor, queryString, t),
+      ...(isPromptMode ? [] : getDynamicTableOptions(editor, queryString, t)),
       ...baseOptions.filter(
         (option) =>
           regex.test(option.title) ||
@@ -320,7 +333,7 @@ export const SlashCommandPlugin = memo(function SlashCommandPlugin({
           option.keywords.some((kw) => regex.test(kw)),
       ),
     ];
-  }, [baseOptions, editor, queryString, t]);
+  }, [baseOptions, editor, isPromptMode, queryString, t]);
 
   useEffect(() => {
     onOpenChange?.(isOpen);
@@ -330,10 +343,12 @@ export const SlashCommandPlugin = memo(function SlashCommandPlugin({
     if (!isOpen) {
       return;
     }
+
     return editor.registerCommand(
       KEY_ESCAPE_COMMAND,
       (event) => {
         event?.stopPropagation();
+
         return false;
       },
       COMMAND_PRIORITY_HIGH,
@@ -370,9 +385,11 @@ export const SlashCommandPlugin = memo(function SlashCommandPlugin({
         { selectedIndex, selectOptionAndCleanUp, setHighlightedIndex },
       ) => {
         const container = anchorElementRef.current;
+
         if (!container || options.length === 0) {
           return null;
         }
+
         return createPortal(
           <div
             role="listbox"
@@ -382,6 +399,7 @@ export const SlashCommandPlugin = memo(function SlashCommandPlugin({
           >
             {options.map((option, index) => {
               const isSelected = selectedIndex === index;
+
               return (
                 <button
                   key={option.key}
@@ -397,9 +415,7 @@ export const SlashCommandPlugin = memo(function SlashCommandPlugin({
                   }}
                   className={cn(
                     "flex w-full items-center gap-2.5 rounded-md px-2 py-1.5 text-left text-xs transition-colors",
-                    isSelected
-                      ? "bg-accent text-accent-foreground"
-                      : "hover:bg-accent/60",
+                    isSelected ? "bg-accent text-accent-foreground" : "hover:bg-accent/60",
                   )}
                 >
                   <span className="flex size-7 shrink-0 items-center justify-center rounded border border-border/70 bg-background text-muted-foreground">

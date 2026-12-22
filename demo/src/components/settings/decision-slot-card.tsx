@@ -1,24 +1,12 @@
 import { useEffect, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import {
-  ActivityIcon,
-  AlertTriangleIcon,
-  DownloadCloudIcon,
-  Loader2Icon,
-  Trash2Icon,
-  XIcon,
-} from "lucide-react";
+import { DownloadIcon, Trash2Icon, XIcon } from "@animateicons/react/lucide";
+import { ActivityIcon, AlertTriangleIcon, Loader2Icon } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import { AnimatedIconButton } from "@/components/settings/animated-icon-button";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import {
   Select,
@@ -46,12 +34,14 @@ import type {
 import { useTuulikTransport } from "@/services/transport/context";
 import { AiModelCombobox } from "./ai-model-combobox";
 import { CredentialReferenceSelect } from "./credential-reference-select";
+import { ProviderRadioGroup } from "./provider-radio-group";
 import { SlotProbeBar, type SlotProbeState } from "./slot-probe-bar";
 
 function clampThreshold(value: number): number {
   if (!Number.isFinite(value)) {
     return 0.75;
   }
+
   return Math.round(Math.min(1, Math.max(0, value)) * 100) / 100;
 }
 
@@ -72,12 +62,15 @@ function formatLayaBytes(bytes: number): string {
   if (bytes >= 1_000_000_000) {
     return `${(bytes / 1_000_000_000).toFixed(2)} GB`;
   }
+
   if (bytes >= 1_000_000) {
     return `${(bytes / 1_000_000).toFixed(1)} MB`;
   }
+
   if (bytes >= 1_000) {
     return `${Math.round(bytes / 1_000)} KB`;
   }
+
   return `${bytes} B`;
 }
 
@@ -97,20 +90,13 @@ export function DecisionSlotCard({
   const transport = useTuulikTransport();
   const queryClient = useQueryClient();
   const isDecisionActive = slot.enabled && slot.provider !== "disabled";
-  const selectedCredential = credentials.find(
-    (item) => item.id === slot.credentialId,
-  );
+  const selectedCredential = credentials.find((item) => item.id === slot.credentialId);
   const supportsInlineApiKey = isDecisionActive && slot.provider === "jevApi";
 
-  const [variantOverride, setSelectedVariant] =
-    useState<LayaModelVariant | null>(null);
-  const [selectedMirror, setSelectedMirror] =
-    useState<LayaMirrorSource>("hfMirror");
-  const [downloadProgress, setDownloadProgress] =
-    useState<LayaDownloadProgressEvent | null>(null);
-  const [lastFailureMessage, setLastFailureMessage] = useState<string | null>(
-    null,
-  );
+  const [variantOverride, setSelectedVariant] = useState<LayaModelVariant | null>(null);
+  const [selectedMirror, setSelectedMirror] = useState<LayaMirrorSource>("hfMirror");
+  const [downloadProgress, setDownloadProgress] = useState<LayaDownloadProgressEvent | null>(null);
+  const [lastFailureMessage, setLastFailureMessage] = useState<string | null>(null);
 
   const layaStatusQuery = useQuery<LayaRuntimeStatus>({
     queryKey: tuulikQueryKeys.layaRuntimeStatus(),
@@ -156,6 +142,7 @@ export function DecisionSlotCard({
             queryKey: tuulikQueryKeys.aiRoutingStatus(),
           }),
         ]);
+
         if (evt.error) {
           setLastFailureMessage(evt.error);
           toast.add({
@@ -190,6 +177,7 @@ export function DecisionSlotCard({
       if (!transport.downloadLayaModel) {
         throw new Error(t("ai.decision.layaRuntime.unsupported"));
       }
+
       return transport.downloadLayaModel({
         variant: selectedVariant,
         mirror: selectedMirror,
@@ -234,6 +222,7 @@ export function DecisionSlotCard({
       if (!transport.cancelLayaDownload) {
         return { cancelled: false };
       }
+
       return transport.cancelLayaDownload();
     },
     onSuccess: async (res) => {
@@ -263,6 +252,7 @@ export function DecisionSlotCard({
       if (!transport.deleteLayaModel) {
         return { deleted: false };
       }
+
       return transport.deleteLayaModel();
     },
     onSuccess: async (res) => {
@@ -273,6 +263,7 @@ export function DecisionSlotCard({
         }),
         queryClient.invalidateQueries({ queryKey: tuulikQueryKeys.aiConfig() }),
       ]);
+
       if (res.deleted) {
         toast.add({
           type: "info",
@@ -291,29 +282,30 @@ export function DecisionSlotCard({
   });
 
   const layaStatus = layaStatusQuery.data;
-  const polledProgress: LayaDownloadProgressEvent | null =
-    layaStatus?.downloading
-      ? {
-          stage: layaStatus.progressStage ?? "runtime",
-          downloadedBytes: layaStatus.downloadedBytes ?? 0,
-          totalBytes: layaStatus.totalBytes ?? null,
-          percent: layaStatus.progressPercent ?? 1,
-          done: false,
-          error: null,
-        }
-      : null;
+
+  const polledProgress: LayaDownloadProgressEvent | null = layaStatus?.downloading
+    ? {
+        stage: layaStatus.progressStage ?? "runtime",
+        downloadedBytes: layaStatus.downloadedBytes ?? 0,
+        totalBytes: layaStatus.totalBytes ?? null,
+        percent: layaStatus.progressPercent ?? 1,
+        done: false,
+        error: null,
+      }
+    : null;
+
   const effectiveProgress =
     downloadProgress &&
     (layaStatus?.downloading !== false ||
       (layaStatus?.lastError === null && !layaStatus?.installed))
       ? downloadProgress
       : polledProgress;
-  const isDownloadingLaya =
-    Boolean(effectiveProgress) || Boolean(layaStatus?.downloading);
-  const effectiveLayaError =
-    !isDownloadingLaya
-      ? (lastFailureMessage ?? layaStatus?.lastError ?? null)
-      : null;
+
+  const isDownloadingLaya = Boolean(effectiveProgress) || Boolean(layaStatus?.downloading);
+
+  const effectiveLayaError = !isDownloadingLaya
+    ? (lastFailureMessage ?? layaStatus?.lastError ?? null)
+    : null;
 
   const getProviderLabel = (provider: DecisionProvider) => {
     switch (provider) {
@@ -328,7 +320,6 @@ export function DecisionSlotCard({
 
   const ids = {
     enabled: `${baseId}-decision-enabled`,
-    provider: `${baseId}-decision-provider`,
     endpoint: `${baseId}-decision-endpoint`,
     model: `${baseId}-decision-model`,
     credential: `${baseId}-decision-credential`,
@@ -338,20 +329,15 @@ export function DecisionSlotCard({
   };
 
   return (
-    <Card className="gap-3.5 py-4 shadow-none">
+    <Card data-tour="ai-decision-slot" className="gap-3.5 py-4 shadow-none">
       <CardHeader className="px-4 py-0">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="space-y-0.5">
             <CardTitle className="flex items-center gap-2 text-sm font-semibold">
-              <ActivityIcon
-                className="size-4 text-muted-foreground"
-                aria-hidden="true"
-              />
+              <ActivityIcon className="size-4 text-muted-foreground" aria-hidden="true" />
               {t("ai.decision.title")}
             </CardTitle>
-            <CardDescription className="text-xs">
-              {t("ai.decision.description")}
-            </CardDescription>
+            <CardDescription className="text-xs">{t("ai.decision.description")}</CardDescription>
           </div>
           <div className="flex items-center gap-2">
             <label htmlFor={ids.enabled} className="text-xs text-muted-foreground">
@@ -366,10 +352,7 @@ export function DecisionSlotCard({
                   {
                     ...slot,
                     enabled: checked,
-                    provider:
-                      checked && slot.provider === "disabled"
-                        ? "layaLocal"
-                        : slot.provider,
+                    provider: checked && slot.provider === "disabled" ? "layaLocal" : slot.provider,
                   },
                   true,
                 )
@@ -380,48 +363,76 @@ export function DecisionSlotCard({
       </CardHeader>
 
       <CardContent className="space-y-3.5 px-4 py-0">
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-          <div className="space-y-1.5">
-            <label
-              htmlFor={ids.provider}
-              className="block text-xs font-medium text-foreground"
-            >
-              {t("ai.decision.providerLabel")}
-            </label>
-            <Select
-              value={slot.provider}
-              onValueChange={(nextValue) => {
-                if (!nextValue) {
-                  return;
-                }
-                const provider = nextValue as DecisionProvider;
-                onChange(
-                  {
-                    ...slot,
-                    provider,
-                    enabled: provider !== "disabled",
-                  },
-                  true,
-                );
-              }}
-            >
-              <SelectTrigger
-                id={ids.provider}
-                aria-label={t("ai.decision.providerAria")}
-                className="h-8 w-full min-w-0 text-xs"
-              >
-                <SelectValue>{getProviderLabel(slot.provider)}</SelectValue>
-              </SelectTrigger>
-              <SelectContent>
-                {DECISION_PROVIDER_OPTIONS.map((option) => (
-                  <SelectItem key={option.value} value={option.value}>
-                    {getProviderLabel(option.value)}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
+        <ProviderRadioGroup<DecisionProvider>
+          label={t("ai.decision.providerLabel")}
+          ariaLabel={t("ai.decision.providerAria")}
+          value={slot.provider}
+          disabled={!isDecisionActive}
+          columnsClassName="grid-cols-1 sm:grid-cols-2"
+          options={DECISION_PROVIDER_OPTIONS.filter((option) => option.value !== "disabled").map(
+            (option) => ({
+              value: option.value,
+              label: getProviderLabel(option.value),
+              description: t(`ai.decision.providerHints.${option.value}`),
+            }),
+          )}
+          onChange={(provider) =>
+            onChange(
+              {
+                ...slot,
+                provider,
+                enabled: true,
+              },
+              true,
+            )
+          }
+        />
 
+        {supportsInlineApiKey && onInlineApiKeyChange ? (
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <CredentialReferenceSelect
+              id={ids.credential}
+              ariaLabel={t("ai.decision.credentialAria")}
+              value={slot.credentialId}
+              disabled={!isDecisionActive}
+              emptyOptionLabel={t("ai.decision.credentialEmpty")}
+              credentials={credentials}
+              onChange={(nextCredentialId) =>
+                onChange({ ...slot, credentialId: nextCredentialId }, true)
+              }
+              onOpenCredentialsTab={onOpenCredentialsTab}
+            />
+            <div className="space-y-1.5">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <label
+                  htmlFor={ids.inlineApiKey}
+                  className="block text-xs font-medium text-foreground"
+                >
+                  {t("ai.inlineApiKey.label")}
+                </label>
+                {selectedCredential?.maskedPreview && (
+                  <code className="rounded border border-border/70 bg-muted/40 px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground">
+                    {selectedCredential.maskedPreview}
+                  </code>
+                )}
+              </div>
+              <Input
+                id={ids.inlineApiKey}
+                type="password"
+                aria-label={t("ai.decision.inlineApiKeyAria")}
+                value={inlineApiKey}
+                autoComplete="off"
+                onChange={(event) => onInlineApiKeyChange(event.currentTarget.value)}
+                placeholder={
+                  selectedCredential?.configured
+                    ? t("ai.inlineApiKey.rotatePlaceholder")
+                    : t("ai.inlineApiKey.enterPlaceholder")
+                }
+                className="h-8 font-mono text-xs"
+              />
+            </div>
+          </div>
+        ) : (
           <CredentialReferenceSelect
             id={ids.credential}
             ariaLabel={t("ai.decision.credentialAria")}
@@ -434,38 +445,6 @@ export function DecisionSlotCard({
             }
             onOpenCredentialsTab={onOpenCredentialsTab}
           />
-        </div>
-
-        {supportsInlineApiKey && onInlineApiKeyChange && (
-          <div className="space-y-1.5">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <label
-                htmlFor={ids.inlineApiKey}
-                className="block text-xs font-medium text-foreground"
-              >
-                {t("ai.inlineApiKey.label")}
-              </label>
-              {selectedCredential?.maskedPreview && (
-                <code className="rounded border border-border/70 bg-muted/40 px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground">
-                  {selectedCredential.maskedPreview}
-                </code>
-              )}
-            </div>
-            <Input
-              id={ids.inlineApiKey}
-              type="password"
-              aria-label={t("ai.decision.inlineApiKeyAria")}
-              value={inlineApiKey}
-              autoComplete="off"
-              onChange={(event) => onInlineApiKeyChange(event.currentTarget.value)}
-              placeholder={
-                selectedCredential?.configured
-                  ? t("ai.inlineApiKey.rotatePlaceholder")
-                  : t("ai.inlineApiKey.enterPlaceholder")
-              }
-              className="h-8 font-mono text-xs"
-            />
-          </div>
         )}
 
         {slot.provider === "layaLocal" && (
@@ -481,11 +460,7 @@ export function DecisionSlotCard({
               </div>
               <Badge
                 variant={
-                  layaStatus?.running
-                    ? "default"
-                    : layaStatus?.installed
-                      ? "secondary"
-                      : "outline"
+                  layaStatus?.running ? "default" : layaStatus?.installed ? "secondary" : "outline"
                 }
                 className="shrink-0 text-[10px]"
               >
@@ -562,16 +537,14 @@ export function DecisionSlotCard({
                 <div className="flex items-center justify-between gap-2 text-[11px] text-muted-foreground">
                   <span className="truncate">
                     {t("ai.decision.layaRuntime.progressLabel", {
-                      stage: t(
-                        `ai.decision.layaRuntime.stages.${effectiveProgress.stage}`,
-                        { defaultValue: effectiveProgress.stage },
-                      ),
+                      stage: t(`ai.decision.layaRuntime.stages.${effectiveProgress.stage}`, {
+                        defaultValue: effectiveProgress.stage,
+                      }),
                       percent: effectiveProgress.percent,
                     })}
                   </span>
                   <span className="shrink-0 tabular-nums">
-                    {effectiveProgress.totalBytes &&
-                    effectiveProgress.totalBytes > 0
+                    {effectiveProgress.totalBytes && effectiveProgress.totalBytes > 0
                       ? `${formatLayaBytes(effectiveProgress.downloadedBytes)} / ${formatLayaBytes(effectiveProgress.totalBytes)} (${effectiveProgress.percent}%)`
                       : `${effectiveProgress.percent}%`}
                   </span>
@@ -593,29 +566,26 @@ export function DecisionSlotCard({
                 </AlertTitle>
                 <AlertDescription className="space-y-0.5 text-[11px]">
                   <p className="break-all">{effectiveLayaError}</p>
-                  <p className="text-muted-foreground">
-                    {t("ai.decision.layaRuntime.errorHint")}
-                  </p>
+                  <p className="text-muted-foreground">{t("ai.decision.layaRuntime.errorHint")}</p>
                 </AlertDescription>
               </Alert>
             )}
 
             <div className="flex flex-wrap items-center gap-2">
-              <Button
+              <AnimatedIconButton
                 type="button"
                 size="xs"
                 disabled={isDownloadingLaya || downloadMutation.isPending}
                 onClick={() => downloadMutation.mutate()}
                 className="h-7 gap-1.5 px-2.5 text-[11px]"
+                renderIcon={(iconProps) =>
+                  isDownloadingLaya || downloadMutation.isPending ? (
+                    <Loader2Icon className="size-3 animate-spin" aria-hidden="true" />
+                  ) : (
+                    <DownloadIcon size={12} className="size-3" {...iconProps} />
+                  )
+                }
               >
-                {isDownloadingLaya || downloadMutation.isPending ? (
-                  <Loader2Icon
-                    className="size-3 animate-spin"
-                    aria-hidden="true"
-                  />
-                ) : (
-                  <DownloadCloudIcon className="size-3" aria-hidden="true" />
-                )}
                 <span>
                   {isDownloadingLaya
                     ? t("ai.decision.layaRuntime.downloadingButton")
@@ -623,34 +593,36 @@ export function DecisionSlotCard({
                       ? t("ai.decision.layaRuntime.redownload")
                       : t("ai.decision.layaRuntime.downloadAndConfigure")}
                 </span>
-              </Button>
+              </AnimatedIconButton>
 
               {isDownloadingLaya && (
-                <Button
+                <AnimatedIconButton
                   type="button"
                   variant="outline"
                   size="xs"
                   disabled={cancelDownloadMutation.isPending}
                   onClick={() => cancelDownloadMutation.mutate()}
                   className="h-7 gap-1 px-2 text-[11px]"
+                  renderIcon={(iconProps) => <XIcon size={12} className="size-3" {...iconProps} />}
                 >
-                  <XIcon className="size-3" aria-hidden="true" />
                   <span>{t("ai.decision.layaRuntime.cancelDownload")}</span>
-                </Button>
+                </AnimatedIconButton>
               )}
 
               {layaStatus?.installed && !isDownloadingLaya && (
-                <Button
+                <AnimatedIconButton
                   type="button"
                   variant="ghost"
                   size="xs"
                   disabled={deleteModelMutation.isPending}
                   onClick={() => deleteModelMutation.mutate()}
                   className="ml-auto h-7 gap-1 px-2 text-[11px] text-destructive hover:bg-destructive/10 hover:text-destructive"
+                  renderIcon={(iconProps) => (
+                    <Trash2Icon size={12} className="size-3" {...iconProps} />
+                  )}
                 >
-                  <Trash2Icon className="size-3" aria-hidden="true" />
                   <span>{t("ai.decision.layaRuntime.deleteModel")}</span>
-                </Button>
+                </AnimatedIconButton>
               )}
             </div>
           </div>
@@ -658,10 +630,7 @@ export function DecisionSlotCard({
 
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <div className="space-y-1.5">
-            <label
-              htmlFor={ids.endpoint}
-              className="block text-xs font-medium text-foreground"
-            >
+            <label htmlFor={ids.endpoint} className="block text-xs font-medium text-foreground">
               {t("ai.decision.endpointLabel")}
             </label>
             <Input
@@ -669,9 +638,7 @@ export function DecisionSlotCard({
               aria-label={t("ai.decision.endpointAria")}
               value={slot.endpoint}
               disabled={!isDecisionActive}
-              onChange={(event) =>
-                onChange({ ...slot, endpoint: event.target.value }, true)
-              }
+              onChange={(event) => onChange({ ...slot, endpoint: event.target.value }, true)}
               placeholder="http://127.0.0.1:18420/v1"
               spellCheck={false}
               className="text-xs"
@@ -679,10 +646,7 @@ export function DecisionSlotCard({
           </div>
 
           <div className="space-y-1.5">
-            <label
-              htmlFor={ids.model}
-              className="block text-xs font-medium text-foreground"
-            >
+            <label htmlFor={ids.model} className="block text-xs font-medium text-foreground">
               {t("ai.decision.modelLabel")}
             </label>
             <AiModelCombobox
@@ -703,10 +667,7 @@ export function DecisionSlotCard({
 
         <div className="space-y-1.5">
           <div className="flex items-center justify-between gap-2">
-            <label
-              htmlFor={ids.thresholdNumber}
-              className="text-xs font-medium text-foreground"
-            >
+            <label htmlFor={ids.thresholdNumber} className="text-xs font-medium text-foreground">
               {t("ai.decision.thresholdLabel")}
             </label>
             <span className="text-xs font-semibold tabular-nums text-foreground">
@@ -745,11 +706,9 @@ export function DecisionSlotCard({
               value={slot.confidenceThreshold}
               onChange={(event) => {
                 const parsed = Number(event.target.value);
+
                 if (!Number.isNaN(parsed)) {
-                  onChange(
-                    { ...slot, confidenceThreshold: clampThreshold(parsed) },
-                    false,
-                  );
+                  onChange({ ...slot, confidenceThreshold: clampThreshold(parsed) }, false);
                 }
               }}
               className="h-8 w-20 text-right text-xs tabular-nums"

@@ -18,7 +18,9 @@
     "batchTriageCancelNone": "No batch AI classification task is currently running",
     "batchTriageCancelFailed": "Failed to cancel batch AI classification",
     "batchTriageCompletedTitle": "Batch AI classification finished",
+    "batchTriagePartialTitle": "Batch AI classification partially failed",
     "batchTriageCompletedDesc": "Processed {{processed}} messages ({{succeeded}} succeeded, {{failed}} skipped/failed).",
+    "batchTriageCompletedWithErrorDesc": "Processed {{processed}} messages ({{succeeded}} succeeded, {{failed}} failed). Reason: {{error}}",
     "batchTriageEmptyTitle": "Nothing to classify",
     "batchTriageAiMissingTitle": "AI engine not configured",
     "batchTriageAiMissingAction": "Configure AI",
@@ -86,7 +88,10 @@
     "aiUnavailable": "AI triage unavailable",
     "aiCalls": "· {{count}} calls",
     "aiTokens": "· {{tokens}} tokens",
-    "l2Direct": "L2 Direct"
+    "l2Direct": "L2 Direct",
+    "updateAvailable": "Update v{{version}}",
+    "updateDownloading": "Updating {{percent}}%",
+    "updateReady": "Restart for v{{version}}"
   },
   "schedule": {
     "unscheduled": "Unscheduled",

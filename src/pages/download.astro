@@ -1,5 +1,10 @@
 ---
 import DownloadPage from '../components/DownloadPage.astro';
+import { loadServerReleases } from '../lib/releases-r2';
+
+export const prerender = false;
+
+const releases = await loadServerReleases();
 ---
 
-<DownloadPage locale="en" />
+<DownloadPage locale="en" releases={releases} />

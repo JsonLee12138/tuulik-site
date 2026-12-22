@@ -1,5 +1,10 @@
 ---
 import ChangelogPage from '../components/ChangelogPage.astro';
+import { loadServerReleases } from '../lib/releases-r2';
+
+export const prerender = false;
+
+const releases = await loadServerReleases();
 ---
 
-<ChangelogPage locale="en" />
+<ChangelogPage locale="en" releases={releases} />

@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { Trash2Icon } from "@animateicons/react/lucide";
 import {
   ArrowRightIcon,
   BrainCircuitIcon,
@@ -6,19 +7,13 @@ import {
   LayersIcon,
   Loader2Icon,
   RefreshCwIcon,
-  Trash2Icon,
 } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import { AnimatedIconButton } from "@/components/settings/animated-icon-button";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   Empty,
   EmptyDescription,
@@ -41,11 +36,7 @@ import { RecentAuditLogsCard } from "./recent-audit-logs-card";
 import { useDeleteRule, useRules } from "@/services/queries/ai-settings";
 import { sanitizeCredentialError } from "@/services/queries/credentials";
 import { useCategories } from "@/services/queries/workbench";
-import type {
-  CorrectionMemorySummary,
-  DaemonStatus,
-  HardRuleSummary,
-} from "@/services/transport";
+import type { CorrectionMemorySummary, DaemonStatus, HardRuleSummary } from "@/services/transport";
 
 export interface RulesMemoryPanelProps {
   daemonStatus?: DaemonStatus;
@@ -99,9 +90,12 @@ export function RulesMemoryPanel({ daemonStatus }: RulesMemoryPanelProps) {
     if (deletingArtifactId) {
       return;
     }
+
     setDeletingArtifactId(rule.id);
+
     try {
       const result = await deleteRuleMutation.mutateAsync({ ruleId: rule.id });
+
       if (result.deleted) {
         toast.add({
           type: "success",
@@ -137,9 +131,12 @@ export function RulesMemoryPanel({ daemonStatus }: RulesMemoryPanelProps) {
     if (deletingArtifactId) {
       return;
     }
+
     setDeletingArtifactId(memory.id);
+
     try {
       const result = await deleteRuleMutation.mutateAsync({ ruleId: memory.id });
+
       if (result.deleted) {
         toast.add({
           type: "success",
@@ -187,11 +184,7 @@ export function RulesMemoryPanel({ daemonStatus }: RulesMemoryPanelProps) {
         <AlertTitle>{t("rules.loadErrorTitle")}</AlertTitle>
         <AlertDescription className="mt-1 space-y-2">
           <p>
-            {sanitizeCredentialError(
-              rulesQuery.error,
-              undefined,
-              t("rules.loadErrorFallback"),
-            )}
+            {sanitizeCredentialError(rulesQuery.error, undefined, t("rules.loadErrorFallback"))}
           </p>
           <Button
             type="button"
@@ -216,9 +209,7 @@ export function RulesMemoryPanel({ daemonStatus }: RulesMemoryPanelProps) {
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             <LayersIcon className="size-4 text-muted-foreground" aria-hidden="true" />
-            <h3 className="text-sm font-semibold text-foreground">
-              {t("rules.hardRulesTitle")}
-            </h3>
+            <h3 className="text-sm font-semibold text-foreground">{t("rules.hardRulesTitle")}</h3>
             <Badge variant="secondary" className="h-5 rounded-full px-2 text-[11px] tabular-nums">
               {hardRules.length}
             </Badge>
@@ -246,9 +237,7 @@ export function RulesMemoryPanel({ daemonStatus }: RulesMemoryPanelProps) {
               <EmptyMedia variant="icon">
                 <LayersIcon className="size-4" aria-hidden="true" />
               </EmptyMedia>
-              <EmptyTitle className="text-xs">
-                {t("rules.hardRulesEmptyTitle")}
-              </EmptyTitle>
+              <EmptyTitle className="text-xs">{t("rules.hardRulesEmptyTitle")}</EmptyTitle>
               <EmptyDescription className="text-xs">
                 {t("rules.hardRulesEmptyDescription")}
               </EmptyDescription>
@@ -258,9 +247,7 @@ export function RulesMemoryPanel({ daemonStatus }: RulesMemoryPanelProps) {
           <ul className="space-y-2.5">
             {hardRules.map((rule) => {
               const category = categoriesById.get(rule.targetCategoryId);
-              const urgencyMeta = rule.targetUrgency
-                ? getUrgencyMeta(rule.targetUrgency)
-                : null;
+              const urgencyMeta = rule.targetUrgency ? getUrgencyMeta(rule.targetUrgency) : null;
               const isDeleting = deletingArtifactId === rule.id;
 
               return (
@@ -271,10 +258,7 @@ export function RulesMemoryPanel({ daemonStatus }: RulesMemoryPanelProps) {
                   <div className="flex flex-wrap items-start justify-between gap-2.5">
                     <div className="min-w-0 flex-1 space-y-1.5">
                       <div className="flex flex-wrap items-center gap-1.5">
-                        <Badge
-                          variant="outline"
-                          className="h-5 rounded-sm px-1.5 text-[10px]"
-                        >
+                        <Badge variant="outline" className="h-5 rounded-sm px-1.5 text-[10px]">
                           {getMatchTypeLabel(rule.matchType)}
                         </Badge>
                         <code className="max-w-full truncate rounded bg-muted px-1.5 py-0.5 font-mono text-xs text-foreground">
@@ -324,10 +308,7 @@ export function RulesMemoryPanel({ daemonStatus }: RulesMemoryPanelProps) {
                           </Badge>
                         )}
 
-                        <Badge
-                          variant="secondary"
-                          className="h-4.5 rounded-sm px-1.5 text-[10px]"
-                        >
+                        <Badge variant="secondary" className="h-4.5 rounded-sm px-1.5 text-[10px]">
                           {getSourceLabel(rule.source)}
                         </Badge>
                       </div>
@@ -342,7 +323,7 @@ export function RulesMemoryPanel({ daemonStatus }: RulesMemoryPanelProps) {
                       </div>
                     </div>
 
-                    <Button
+                    <AnimatedIconButton
                       type="button"
                       variant="outline"
                       size="xs"
@@ -352,14 +333,16 @@ export function RulesMemoryPanel({ daemonStatus }: RulesMemoryPanelProps) {
                         value: rule.matchValue,
                       })}
                       className="h-7 shrink-0 gap-1 border-destructive/30 px-2 text-xs text-destructive hover:bg-destructive/10 hover:text-destructive"
+                      renderIcon={(iconProps) =>
+                        isDeleting ? (
+                          <Loader2Icon className="size-3 animate-spin" aria-hidden="true" />
+                        ) : (
+                          <Trash2Icon size={12} className="size-3" {...iconProps} />
+                        )
+                      }
                     >
-                      {isDeleting ? (
-                        <Loader2Icon className="size-3 animate-spin" aria-hidden="true" />
-                      ) : (
-                        <Trash2Icon className="size-3" aria-hidden="true" />
-                      )}
                       {t("rules.revokeButton")}
-                    </Button>
+                    </AnimatedIconButton>
                   </div>
                 </li>
               );
@@ -373,13 +356,8 @@ export function RulesMemoryPanel({ daemonStatus }: RulesMemoryPanelProps) {
       {/* AI Semantic Correction Memories */}
       <section aria-label={t("rules.memoriesTitle")} className="space-y-3">
         <div className="flex items-center gap-2">
-          <BrainCircuitIcon
-            className="size-4 text-muted-foreground"
-            aria-hidden="true"
-          />
-          <h3 className="text-sm font-semibold text-foreground">
-            {t("rules.memoriesTitle")}
-          </h3>
+          <BrainCircuitIcon className="size-4 text-muted-foreground" aria-hidden="true" />
+          <h3 className="text-sm font-semibold text-foreground">{t("rules.memoriesTitle")}</h3>
           <Badge variant="secondary" className="h-5 rounded-full px-2 text-[11px] tabular-nums">
             {correctionMemories.length}
           </Badge>
@@ -391,9 +369,7 @@ export function RulesMemoryPanel({ daemonStatus }: RulesMemoryPanelProps) {
               <EmptyMedia variant="icon">
                 <BrainCircuitIcon className="size-4" aria-hidden="true" />
               </EmptyMedia>
-              <EmptyTitle className="text-xs">
-                {t("rules.memoriesEmptyTitle")}
-              </EmptyTitle>
+              <EmptyTitle className="text-xs">{t("rules.memoriesEmptyTitle")}</EmptyTitle>
               <EmptyDescription className="text-xs">
                 {t("rules.memoriesEmptyDescription")}
               </EmptyDescription>
@@ -405,16 +381,20 @@ export function RulesMemoryPanel({ daemonStatus }: RulesMemoryPanelProps) {
               const originalCat = memory.originalCategoryId
                 ? categoriesById.get(memory.originalCategoryId)
                 : undefined;
+
               const originalCategoryLabel = memory.originalCategoryId
                 ? getLocalizedCategoryName(
                     originalCat?.id ?? memory.originalCategoryId,
                     originalCat?.name,
                   )
                 : t("rules.uncategorized");
+
               const correctedCat = categoriesById.get(memory.correctedCategoryId);
+
               const urgencyMeta = memory.correctedUrgency
                 ? getUrgencyMeta(memory.correctedUrgency)
                 : null;
+
               const isDeleting = deletingArtifactId === memory.id;
 
               return (
@@ -442,9 +422,7 @@ export function RulesMemoryPanel({ daemonStatus }: RulesMemoryPanelProps) {
                       </div>
 
                       <div className="flex flex-wrap items-center gap-1.5 text-xs">
-                        <span className="text-muted-foreground">
-                          {originalCategoryLabel}
-                        </span>
+                        <span className="text-muted-foreground">{originalCategoryLabel}</span>
                         <ArrowRightIcon
                           className="size-3 text-muted-foreground"
                           aria-hidden="true"
@@ -489,7 +467,7 @@ export function RulesMemoryPanel({ daemonStatus }: RulesMemoryPanelProps) {
                       )}
                     </div>
 
-                    <Button
+                    <AnimatedIconButton
                       type="button"
                       variant="outline"
                       size="xs"
@@ -499,14 +477,16 @@ export function RulesMemoryPanel({ daemonStatus }: RulesMemoryPanelProps) {
                         pattern: memory.subjectPattern,
                       })}
                       className="h-7 shrink-0 gap-1 border-destructive/30 px-2 text-xs text-destructive hover:bg-destructive/10 hover:text-destructive"
+                      renderIcon={(iconProps) =>
+                        isDeleting ? (
+                          <Loader2Icon className="size-3 animate-spin" aria-hidden="true" />
+                        ) : (
+                          <Trash2Icon size={12} className="size-3" {...iconProps} />
+                        )
+                      }
                     >
-                      {isDeleting ? (
-                        <Loader2Icon className="size-3 animate-spin" aria-hidden="true" />
-                      ) : (
-                        <Trash2Icon className="size-3" aria-hidden="true" />
-                      )}
                       {t("rules.revokeButton")}
-                    </Button>
+                    </AnimatedIconButton>
                   </div>
                 </li>
               );
@@ -520,10 +500,7 @@ export function RulesMemoryPanel({ daemonStatus }: RulesMemoryPanelProps) {
         <CardHeader className="px-4 py-0">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <CardTitle className="flex items-center gap-1.5 text-xs font-semibold">
-              <CalendarClockIcon
-                className="size-3.5 text-muted-foreground"
-                aria-hidden="true"
-              />
+              <CalendarClockIcon className="size-3.5 text-muted-foreground" aria-hidden="true" />
               {t("rules.scheduleTitle")}
             </CardTitle>
             <span className="text-xs font-medium tabular-nums text-foreground">

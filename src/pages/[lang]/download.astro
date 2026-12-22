@@ -1,12 +1,16 @@
 ---
 import DownloadPage from '../../components/DownloadPage.astro';
 import { NON_DEFAULT_LOCALES, type Locale } from '../../i18n';
+import { loadServerReleases } from '../../lib/releases-r2';
 
-export function getStaticPaths() {
-  return NON_DEFAULT_LOCALES.map((lang) => ({ params: { lang } }));
+export const prerender = false;
+
+const langParam = Astro.params.lang ?? '';
+if (!NON_DEFAULT_LOCALES.includes(langParam as Exclude<Locale, 'en'>)) {
+  return new Response('Not Found', { status: 404 });
 }
 
-const { lang } = Astro.params as { lang: Locale };
+const releases = await loadServerReleases();
 ---
 
-<DownloadPage locale={lang} />
+<DownloadPage locale={langParam as Locale} releases={releases} />

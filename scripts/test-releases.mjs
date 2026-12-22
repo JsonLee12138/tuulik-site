@@ -17,7 +17,9 @@ import {
   refreshHeaderMeta,
   refreshLatestChangelog,
   refreshLatestReleases,
+  resetReleasesClientCache,
 } from "../src/lib/releases-client.ts";
+import { ifNoneMatchMatches, normalizeEtag, readReleasesFromR2 } from "../src/lib/releases-r2.ts";
 import { isStrictMode, syncReleases } from "./sync-releases.mjs";
 
 registerHooks({
@@ -71,41 +73,22 @@ function makeRawRelease(tag, prerelease = true) {
   };
 }
 
-function parseEdgeTtlMs(cacheControl) {
-  const sMaxAge = cacheControl.match(/s-maxage=(\d+)/i);
-  if (sMaxAge) return Number(sMaxAge[1]) * 1000;
-  const maxAge = cacheControl.match(/max-age=(\d+)/i);
-  if (maxAge) return Number(maxAge[1]) * 1000;
-  return 0;
-}
-
-function createFakeCache(getNow) {
-  const store = new Map();
-  const keyOf = (req) => (typeof req === "string" ? req : req.url);
-
+function createFakeR2Bucket(rawText, etag = '"abc123"') {
+  const calls = [];
   return {
-    async match(req) {
-      const key = keyOf(req);
-      const entry = store.get(key);
-      if (!entry) return undefined;
-      if (getNow() >= entry.expiresAt) {
-        store.delete(key);
-        return undefined;
-      }
-      return entry.response.clone();
+    calls,
+    async get(key) {
+      calls.push(key);
+      if (rawText === null) return null;
+      if (rawText instanceof Error) throw rawText;
+      return {
+        httpEtag: etag,
+        etag,
+        async text() {
+          return rawText;
+        },
+      };
     },
-    async put(req, response) {
-      const key = keyOf(req);
-      const ttlMs = parseEdgeTtlMs(response.headers.get("Cache-Control") || "");
-      store.set(key, {
-        response: response.clone(),
-        expiresAt: getNow() + ttlMs,
-      });
-    },
-    async delete(req) {
-      return store.delete(keyOf(req));
-    },
-    _store: store,
   };
 }
 
@@ -159,145 +142,136 @@ test("fetchGitHubReleasesPayload falls back to GitHub release bodies when CHANGE
   assert.ok(bundledReleases.beta || bundledReleases.stable);
 });
 
-test("api/releases.json caches live responses for <=5m and executes two-stage backoff (300s -> 3600s -> reset)", async () => {
+test("ETag helpers normalize quotes and match weak/list If-None-Match headers", () => {
+  assert.equal(normalizeEtag("abc"), '"abc"');
+  assert.equal(normalizeEtag('"abc"'), '"abc"');
+  assert.equal(normalizeEtag('W/"abc"'), '"abc"');
+  assert.equal(normalizeEtag(""), null);
+  assert.equal(ifNoneMatchMatches('"abc"', '"abc"'), true);
+  assert.equal(ifNoneMatchMatches('W/"abc"', '"abc"'), true);
+  assert.equal(ifNoneMatchMatches('"other", W/"abc"', '"abc"'), true);
+  assert.equal(ifNoneMatchMatches("*", '"abc"'), true);
+  assert.equal(ifNoneMatchMatches('"xyz"', '"abc"'), false);
+});
+
+test("api/releases.json serves directly from R2 with ETag/304, falls back cleanly, and never calls GitHub", async () => {
   const originalFetch = globalThis.fetch;
-  const originalCachesDescriptor = Object.getOwnPropertyDescriptor(globalThis, "caches");
-  let now = 1_700_000_000_000;
-  let upstreamMode = "ok";
   let fetchCalls = 0;
-
-  const fakeCache = createFakeCache(() => now);
-  Object.defineProperty(globalThis, "caches", {
-    configurable: true,
-    value: { default: fakeCache },
-  });
-
-  globalThis.fetch = async (url) => {
+  globalThis.fetch = async () => {
     fetchCalls += 1;
-    if (upstreamMode === "fail") {
-      return new Response("rate limited", { status: 403 });
-    }
-    const target = String(url);
-    if (target.endsWith("/repos/JsonLee12138/Tuulik")) {
-      return new Response(JSON.stringify({ stargazers_count: 88 }), { status: 200 });
-    }
-    if (target.includes("/releases?")) {
-      return new Response(JSON.stringify([makeRawRelease("v1.3.0", false)]), { status: 200 });
-    }
-    return new Response("", { status: 404 });
+    throw new Error("api/releases.json must never make outbound HTTP requests");
   };
 
-  const callGet = () =>
-    apiRoute.GET({
-      request: new Request("https://tuulik.jsonlee12138.com/api/releases.json"),
-    });
+  const livePayload = {
+    ...bundledReleases,
+    stars: 42,
+    stable: {
+      ...(bundledReleases.stable ?? bundledReleases.beta),
+      tag: "v9.9.9",
+      name: "Tuulik 9.9.9",
+      prerelease: false,
+    },
+  };
+  const liveBucket = createFakeR2Bucket(JSON.stringify(livePayload), '"etag-v999"');
 
   try {
-    // 1. Live fetch
-    const live1 = await callGet();
-    assert.equal(live1.status, 200);
-    assert.equal(live1.headers.get("X-Releases-Source"), "live");
-    assert.equal(live1.headers.get("X-Releases-Backoff"), null);
-    assert.equal(
-      live1.headers.get("Cache-Control"),
-      "public, max-age=60, s-maxage=240, stale-while-revalidate=60",
+    // 1. Live R2 hit
+    const res1 = await apiRoute.handleReleasesRequest(
+      new Request("https://tuulik.jsonlee12138.com/api/releases.json"),
+      { bucket: liveBucket },
     );
-    const liveData1 = await live1.json();
-    assert.equal(liveData1.stable?.tag, "v1.3.0");
-    assert.equal(liveData1.stars, 88);
-    const callsAfterLive = fetchCalls;
-    assert.ok(callsAfterLive > 0);
+    assert.equal(res1.status, 200);
+    assert.equal(res1.headers.get("X-Releases-Source"), "r2");
+    assert.equal(res1.headers.get("Cache-Control"), "public, max-age=0, must-revalidate");
+    assert.equal(res1.headers.get("ETag"), '"etag-v999"');
+    const body1 = await res1.json();
+    assert.equal(body1.stable?.tag, "v9.9.9");
+    assert.equal(body1.stars, 42);
+    assert.deepEqual(liveBucket.calls, ["site/releases.json"]);
 
-    // 2. Cache hit within 240s
-    now += 120_000;
-    const liveHit = await callGet();
-    assert.equal(liveHit.headers.get("X-Releases-Source"), "live");
-    assert.equal(fetchCalls, callsAfterLive, "must serve from caches.default within 240s");
-
-    // 3. First failure after live cache expires -> 300s backoff
-    now += 121_000;
-    upstreamMode = "fail";
-    const fb1 = await callGet();
-    assert.equal(fb1.status, 200);
-    assert.equal(fb1.headers.get("X-Releases-Source"), "fallback");
-    assert.equal(fb1.headers.get("X-Releases-Backoff"), "300");
-    assert.equal(fb1.headers.get("Cache-Control"), "public, max-age=60, s-maxage=300");
-    const callsAfterFb1 = fetchCalls;
-
-    // 4. Cached fallback within 300s
-    now += 150_000;
-    const fb1Hit = await callGet();
-    assert.equal(fb1Hit.headers.get("X-Releases-Backoff"), "300");
-    assert.equal(fetchCalls, callsAfterFb1, "must honor 300s backoff cache");
-
-    // 5. Second consecutive failure after 300s -> 3600s backoff
-    now += 151_000;
-    const fb2 = await callGet();
-    assert.equal(fb2.status, 200);
-    assert.equal(fb2.headers.get("X-Releases-Source"), "fallback");
-    assert.equal(fb2.headers.get("X-Releases-Backoff"), "3600");
-    assert.equal(fb2.headers.get("Cache-Control"), "public, max-age=60, s-maxage=3600");
-    const callsAfterFb2 = fetchCalls;
-
-    // 6. Cached fallback within 3600s
-    now += 1_800_000;
-    const fb2Hit = await callGet();
-    assert.equal(fb2Hit.headers.get("X-Releases-Backoff"), "3600");
-    assert.equal(fetchCalls, callsAfterFb2, "must honor 3600s backoff cache");
-
-    // 7. Recovery after 3600s resets backoff state
-    now += 1_801_000;
-    upstreamMode = "ok";
-    const recovered = await callGet();
-    assert.equal(recovered.status, 200);
-    assert.equal(recovered.headers.get("X-Releases-Source"), "live");
-    assert.equal(recovered.headers.get("X-Releases-Backoff"), null);
-    assert.equal(
-      recovered.headers.get("Cache-Control"),
-      "public, max-age=60, s-maxage=240, stale-while-revalidate=60",
+    // 2. Conditional 304 Not Modified (including weak ETag)
+    const res304 = await apiRoute.handleReleasesRequest(
+      new Request("https://tuulik.jsonlee12138.com/api/releases.json", {
+        headers: { "If-None-Match": 'W/"etag-v999"' },
+      }),
+      { bucket: liveBucket },
     );
+    assert.equal(res304.status, 304);
+    assert.equal(res304.headers.get("X-Releases-Source"), "r2");
+    assert.equal(res304.headers.get("ETag"), '"etag-v999"');
+    assert.equal(await res304.text(), "");
 
-    // 8. Subsequent single failure restarts backoff at 300s (proving reset worked)
-    now += 241_000;
-    upstreamMode = "fail";
-    const fbAfterReset = await callGet();
-    assert.equal(fbAfterReset.headers.get("X-Releases-Source"), "fallback");
-    assert.equal(fbAfterReset.headers.get("X-Releases-Backoff"), "300");
-    assert.equal(fbAfterReset.headers.get("Cache-Control"), "public, max-age=60, s-maxage=300");
+    // 3. Missing object falls back cleanly to bundled snapshot
+    const missingRes = await apiRoute.handleReleasesRequest(
+      new Request("https://tuulik.jsonlee12138.com/api/releases.json"),
+      { bucket: createFakeR2Bucket(null) },
+    );
+    assert.equal(missingRes.status, 200);
+    assert.equal(missingRes.headers.get("X-Releases-Source"), "fallback");
+    assert.equal(missingRes.headers.get("ETag"), null);
+    const missingBody = await missingRes.json();
+    assert.equal(missingBody.repo, bundledReleases.repo);
+
+    // 4. Corrupt JSON falls back cleanly
+    const corrupt = await readReleasesFromR2({
+      bucket: createFakeR2Bucket("{not-json"),
+      fallback: bundledReleases,
+    });
+    assert.equal(corrupt.source, "fallback");
+    assert.equal(corrupt.etag, null);
+
+    // 5. Missing bucket falls back cleanly
+    const noBucketRes = await apiRoute.handleReleasesRequest(
+      new Request("https://tuulik.jsonlee12138.com/api/releases.json"),
+      { bucket: null },
+    );
+    assert.equal(noBucketRes.status, 200);
+    assert.equal(noBucketRes.headers.get("X-Releases-Source"), "fallback");
+
+    // 6. Invalid schema falls back cleanly
+    const badSchema = await readReleasesFromR2({
+      bucket: createFakeR2Bucket(
+        JSON.stringify({ repo: "x", changelog: [], stable: null, beta: null }),
+      ),
+      fallback: bundledReleases,
+    });
+    assert.equal(badSchema.source, "fallback");
+
+    assert.equal(fetchCalls, 0, "API route must never call fetch()/GitHub");
   } finally {
     globalThis.fetch = originalFetch;
-    if (originalCachesDescriptor) {
-      Object.defineProperty(globalThis, "caches", originalCachesDescriptor);
-    } else {
-      delete globalThis.caches;
-    }
   }
 });
 
-test("releases-client deduplicates concurrent requests, enforces 60s sessionStorage TTL, and never calls GitHub directly", async () => {
+test("releases-client deduplicates per-page-load requests, uses cache: no-cache, and never touches sessionStorage or GitHub", async () => {
   const originalWindow = globalThis.window;
   const originalStorage = globalThis.sessionStorage;
   const originalFetch = globalThis.fetch;
-  const originalNow = Date.now;
 
-  let now = 1_700_000_000_000;
-  const storageMap = new Map();
-  const requestedUrls = [];
+  const requested = [];
+  let storageTouches = 0;
 
+  resetReleasesClientCache();
   globalThis.window = {};
   globalThis.sessionStorage = {
-    getItem: (key) => storageMap.get(key) ?? null,
-    setItem: (key, value) => storageMap.set(key, String(value)),
-    removeItem: (key) => storageMap.delete(key),
+    getItem() {
+      storageTouches += 1;
+      return null;
+    },
+    setItem() {
+      storageTouches += 1;
+    },
+    removeItem() {
+      storageTouches += 1;
+    },
   };
-  Date.now = () => now;
-  globalThis.fetch = async (url) => {
-    requestedUrls.push(String(url));
+  globalThis.fetch = async (url, init) => {
+    requested.push({ url: String(url), cache: init?.cache });
     await new Promise((resolve) => setTimeout(resolve, 10));
     return new Response(
       JSON.stringify({
         ...bundledReleases,
-        stars: requestedUrls.length * 10,
+        stars: requested.length * 10,
       }),
       { status: 200, headers: { "Content-Type": "application/json" } },
     );
@@ -310,34 +284,36 @@ test("releases-client deduplicates concurrent requests, enforces 60s sessionStor
       refreshLatestChangelog([]),
     ]);
 
-    assert.equal(requestedUrls.length, 1, "concurrent calls must share a single fetch");
-    assert.equal(requestedUrls[0], "/api/releases.json");
+    assert.equal(requested.length, 1, "concurrent calls must share a single fetch");
+    assert.equal(requested[0].url, "/api/releases.json");
+    assert.equal(requested[0].cache, "no-cache");
     assert.equal(r1.stars, 10);
     assert.equal(h1.stars, 10);
     assert.equal(c1.live, true);
 
-    // Within 60s TTL -> served from sessionStorage
-    now += 30_000;
-    const cachedMeta = await refreshHeaderMeta({ tag: "v1.0.0", stars: 0 });
-    assert.equal(requestedUrls.length, 1, "call within 60s must reuse sessionStorage cache");
-    assert.equal(cachedMeta.stars, 10);
+    // Subsequent call within same page load reuses in-memory memo
+    const samePageMeta = await refreshHeaderMeta({ tag: "v1.0.0", stars: 0 });
+    assert.equal(requested.length, 1);
+    assert.equal(samePageMeta.stars, 10);
 
-    // Past 60s TTL -> fetches fresh payload
-    now += 31_000;
+    // Fresh page load resets memo and revalidates /api/releases.json
+    resetReleasesClientCache();
     const freshMeta = await refreshHeaderMeta({ tag: "v1.0.0", stars: 0 });
-    assert.equal(requestedUrls.length, 2, "call after 60s must refetch /api/releases.json");
+    assert.equal(requested.length, 2);
     assert.equal(freshMeta.stars, 20);
+    assert.equal(storageTouches, 0, "must not cache releases in sessionStorage");
     assert.equal(
-      requestedUrls.every(
-        (u) => !u.includes("api.github.com") && !u.includes("raw.githubusercontent.com"),
+      requested.every(
+        (req) =>
+          !req.url.includes("api.github.com") && !req.url.includes("raw.githubusercontent.com"),
       ),
       true,
     );
   } finally {
+    resetReleasesClientCache();
     globalThis.window = originalWindow;
     globalThis.sessionStorage = originalStorage;
     globalThis.fetch = originalFetch;
-    Date.now = originalNow;
   }
 });
 

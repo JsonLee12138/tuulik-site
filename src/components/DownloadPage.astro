@@ -11,11 +11,12 @@ import SupportSection from './SupportSection.astro';
 
 interface Props {
   locale: Locale;
+  releases?: ReleasesPayload;
 }
 
-const { locale } = Astro.props;
+const { locale, releases } = Astro.props;
 const copy = getCopy(locale);
-const initialData = releasesData as unknown as ReleasesPayload;
+const initialData = releases ?? (releasesData as unknown as ReleasesPayload);
 const downloadHref = localePath(locale, 'download');
 ---
 
@@ -24,8 +25,9 @@ const downloadHref = localePath(locale, 'download');
   title={copy.meta.downloadTitle}
   description={copy.meta.downloadDescription}
   subpath="download"
+  releases={initialData}
 >
-  <Header locale={locale} subpath="download" />
+  <Header locale={locale} subpath="download" releases={initialData} />
 
   <main class="min-h-[75vh] bg-canvas">
     <div class="mx-auto max-w-[1120px] px-4 py-12 sm:px-6 sm:py-16 flex flex-col gap-10">

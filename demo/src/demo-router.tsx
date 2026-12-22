@@ -13,7 +13,10 @@ import {
   parseSettingsTab,
   type SettingsTab,
 } from "@/components/settings/settings-tabs";
+import { GlobalAppUpdateDialogHost } from "@/components/workbench/app-update-dialog";
 import { GlobalApprovalDialogHost } from "@/components/workbench/approval-confirm-dialog";
+import { GlobalExternalLinkDialogHost } from "@/components/workbench/external-link-confirm-dialog";
+import { OnboardingTourController } from "@/components/workbench/onboarding-tour-controller";
 import { GlobalReauthorizeDialogHost } from "@/components/workbench/reauthorize-account-dialog";
 import { TuulikWorkbench } from "@/components/workbench/tuulik-workbench";
 import { NotificationNavigationProvider } from "@/contexts/notification-navigation";
@@ -49,6 +52,13 @@ function resolveInitialTheme(): "light" | "dark" | "system" {
   return "light";
 }
 
+function isTourSuppressedFromUrl(): boolean {
+  if (typeof window === "undefined") {
+    return true;
+  }
+  return new URLSearchParams(window.location.search).get("notour") === "1";
+}
+
 function RootLayout() {
   return (
     <AppProviders
@@ -60,6 +70,9 @@ function RootLayout() {
         <Outlet />
         <GlobalApprovalDialogHost />
         <GlobalReauthorizeDialogHost />
+        <GlobalExternalLinkDialogHost />
+        <GlobalAppUpdateDialogHost />
+        <OnboardingTourController autoStartEnabled={!isTourSuppressedFromUrl()} />
         <DemoTourBridge />
       </NotificationNavigationProvider>
     </AppProviders>
@@ -116,7 +129,7 @@ const settingsRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/settings",
   validateSearch: (search: Record<string, unknown>): { tab: SettingsTab } => ({
-    tab: parseSettingsTab(search.tab),
+    tab: parseSettingsTab(typeof search.tab === "string" ? search.tab : undefined),
   }),
   component: SettingsRoute,
 });

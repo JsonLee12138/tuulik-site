@@ -68,12 +68,61 @@
     }
   },
   "general": {
+    "updates": {
+      "title": "软件更新",
+      "description": "检测并安装 Tuulik 桌面端新版本，支持后台静默检测与签名校验。",
+      "loadingLabel": "正在读取更新配置",
+      "currentVersion": "当前版本 v{{version}}",
+      "upToDateBadge": "已是最新版本",
+      "availableBadge": "发现新版本 v{{version}}",
+      "downloadingBadge": "正在下载 {{percent}}%",
+      "readyBadge": "待重启安装",
+      "checkButton": "检查更新",
+      "checkingButton": "正在检查...",
+      "viewUpdateButton": "查看更新 v{{version}}",
+      "autoCheckTitle": "自动检查更新",
+      "autoCheckDesc": "启动后定期安静检测新版本，有可用更新时在底部状态条轻提示。",
+      "includeBetaTitle": "接收 Beta 预览版更新",
+      "includeBetaDesc": "提前体验新特性；当有更高版本的正式版发布时将自动升级至正式版。",
+      "lastChecked": "上次检测：{{time}}",
+      "neverChecked": "尚未检测",
+      "skippedNote": "已跳过版本 v{{version}}",
+      "clearSkipped": "恢复提醒",
+      "saveErrorTitle": "保存更新偏好失败",
+      "saveErrorFallback": "无法保存软件更新设置，请稍后重试。",
+      "toastAutoCheckEnabled": "已开启自动检查更新",
+      "toastAutoCheckDisabled": "已关闭自动检查更新",
+      "toastBetaEnabled": "已开启 Beta 预览版通道",
+      "toastBetaDisabled": "已切回正式版通道",
+      "toastUpToDateTitle": "当前已是最新版本",
+      "toastUpToDateDesc": "Tuulik v{{version}} 已是当前通道的最新版本。",
+      "installKinds": {
+        "mac_app_bundle": "macOS 应用包",
+        "windows_inno": "Windows 安装器",
+        "windows_msi": "Windows MSI",
+        "windows_portable": "Windows 便携版",
+        "linux_appimage": "Linux AppImage",
+        "linux_tarball": "Linux 压缩包",
+        "linux_system_package": "系统软件包",
+        "cli_standalone": "命令行独立安装",
+        "development": "本地开发构建"
+      }
+    },
+    "sections": {
+      "appearance": "外观与交互",
+      "appearanceDesc": "调整主题配色、界面语言、微风提示音与功能引导。",
+      "privacy": "阅读与隐私",
+      "privacyDesc": "控制邮件远程图片加载与第三方链接打开策略。",
+      "system": "系统集成与维护",
+      "systemDesc": "管理开机自启动、终端命令行入口与本地邮件缓存。",
+      "technicalDetails": "查看技术详情",
+      "hideTechnicalDetails": "收起技术详情"
+    },
     "autostart": {
       "title": "开机自启动与后台同步",
       "unsupported": "当前平台不支持",
       "enabled": "已开启",
       "disabled": "未开启",
-      "description": "开机自动在后台保持多邮箱实时同步，关闭桌面窗口后仍可及时接收新邮件。",
       "loadingLabel": "正在读取开机自启动状态",
       "loadErrorTitle": "无法读取开机自启动状态",
       "loadErrorFallback": "暂时无法查询系统登录项状态，请稍后重试。",
@@ -100,7 +149,6 @@
     },
     "cliInstall": {
       "title": "命令行工具",
-      "description": "将 Tuulik 命令行入口注册到系统 PATH，方便在终端直接调用智能助手连接与日常检查。",
       "installed": "已安装",
       "notInstalled": "未安装",
       "unsupported": "当前不可用",
@@ -133,8 +181,6 @@
       "toastUninstalledDesc": "已移除 {{command}} 的系统路径注册。"
     },
     "interaction": {
-      "title": "交互与体验反馈",
-      "description": "调整列表下拉刷新时的风铃轻响与日常交互提示反馈。",
       "breezeSoundTitle": "下拉刷新风铃声效",
       "breezeSoundDescription": "在邮件列表下拉触发同步时播放轻柔的风铃提示音。"
     },
@@ -157,13 +203,57 @@
       }
     },
     "remoteImages": {
-      "title": "邮件正文远程图片加载",
       "enabledBadge": "默认加载",
       "disabledBadge": "默认阻断",
-      "description": "控制是否在打开邮件正文时自动加载外链图片；设为默认不加载可防止追踪像素。",
       "toggleTitle": "默认加载远程图片",
       "toggleDescription": "关闭后将在每封含外链图片的邮件顶部显示防追踪提示，支持单封邮件按需放行。",
       "switchAria": "默认加载远程图片开关"
+    },
+    "externalLinks": {
+      "title": "邮件外部链接打开方式",
+      "description": "设置点击邮件正文中的第三方链接或 mailto 地址时的默认处理习惯。",
+      "badges": {
+        "ask": "每次询问",
+        "open": "始终打开浏览器",
+        "copy": "始终复制链接"
+      },
+      "options": {
+        "ask": {
+          "label": "每次询问（默认）",
+          "description": "点击链接时先弹出确认框，可核对完整网址后决定取消、复制或打开浏览器。"
+        },
+        "open": {
+          "label": "始终外部浏览器打开",
+          "description": "跳过确认弹窗，直接交由系统默认浏览器或邮件客户端打开。"
+        },
+        "copy": {
+          "label": "始终复制链接",
+          "description": "跳过确认弹窗，直接将链接地址复制到系统剪贴板。"
+        }
+      }
+    },
+    "messageCache": {
+      "actionTitle": "清理邮件渲染缓存",
+      "actionDescription": "不会删除账号、密钥、AI 分类、规则、草稿或操作审计记录。",
+      "triggerButton": "清理缓存并重新同步",
+      "confirmTitle": "确认清理邮件渲染缓存？",
+      "confirmDescription": "将清空各邮箱文件夹的本地同步水位并立即从服务器重新拉取邮件正文。",
+      "confirmPreservedNote": "您的账号授权、本地密钥、AI 分拣分类、L0 规则、草稿箱与审计日志均会完整保留；邮件数量较多时重新同步可能需要数秒至数十秒。",
+      "cancelButton": "取消",
+      "confirmButton": "确认清理并同步",
+      "toastSuccessTitle": "已清理邮件缓存并触发重同步",
+      "toastSuccessDesc": "已重置 {{count}} 个同步检查点，正在使用最新渲染规则刷新邮件正文。",
+      "toastErrorTitle": "清理邮件缓存失败",
+      "toastErrorFallback": "重置邮件缓存或触发同步失败，请稍后重试。"
+    },
+    "onboarding": {
+      "title": "基础教程与新手引导",
+      "actionDescription": "重新在主工作台打开基础引导流程，支持随时跳过或逐步浏览。",
+      "startButton": "开始基础引导",
+      "replayButton": "重新查看引导",
+      "statusUnseen": "尚未体验",
+      "statusCompleted": "已完成",
+      "statusSkipped": "已跳过"
     }
   },
   "credentials": {
@@ -249,7 +339,7 @@
     "toastSavedTitle": "AI 引擎配置已保存",
     "toastSavedDescription": "AI 引擎参数与全局偏好已保存。",
     "globalCardTitle": "全局偏好提示词与安全护栏",
-    "globalCardDescription": "输入的分类与提醒偏好将直接用于邮件智能分拣与提醒判断。",
+    "globalCardDescription": "与「分析与蒸馏」中的用户偏好画像双向同步；生效优先级高于系统默认内容优先规则，直接用于 AI 智能分拣与提醒判断。",
     "globalPromptLabel": "全局分类与提醒偏好说明",
     "globalPromptCountAria": "全局偏好提示词字数",
     "globalPromptPlaceholder": "例如：银行账单与发票统一归入财务；来自核心团队的 PR 评审保持 Digest 摘要；促销推广默认静默。",
@@ -280,6 +370,10 @@
         "layaLocal": "Laya 内置本地模型",
         "jevApi": "Jev API",
         "disabled": "关闭"
+      },
+      "providerHints": {
+        "layaLocal": "本地 ONNX 小模型，正文不出本机",
+        "jevApi": "高速远程结构化决策接口"
       },
       "layaRuntime": {
         "title": "一键部署laya",
@@ -333,6 +427,8 @@
       "providerAria": "System 2 生成式提供方",
       "cliPresetLabel": "CLI 工具预设",
       "cliPresetAria": "AI CLI 预设",
+      "redetectCliAria": "重新检测本机 CLI 工具",
+      "notDetected": "未检测到",
       "credentialAria": "System 2 关联凭据",
       "credentialEmpty": "不关联凭据（Ollama / 本地免密钥）",
       "inlineApiKeyAria": "直接输入 System 2 API Key",
@@ -341,7 +437,8 @@
       "cliCommandPlaceholder": "例如 agy / codex / /usr/local/bin/my-ai-cli",
       "cliExtraArgsLabel": "附加命令行参数（按参数逐项传入，避免 Shell 拼接）",
       "cliExtraArgAria": "新增 CLI 附加参数",
-      "cliExtraArgPlaceholder": "例如 --model 或 --json，按回车添加",
+      "cliExtraArgPlaceholder": "例如 --json 或 --reasoning-effort，按回车添加",
+      "cliExtraArgModelForbidden": "模型请直接在上方「模型标识」中选择，附加参数不允许填写 --model / -m",
       "addArgButton": "添加参数",
       "removeArgAria": "移除参数 {{arg}}",
       "noExtraArgs": "当前无附加参数。",
@@ -349,13 +446,95 @@
       "endpointAria": "System 2 API 端点",
       "modelLabel": "模型标识",
       "modelAria": "System 2 模型标识",
+      "cliModelPlaceholder": "留空使用 CLI 默认模型，或点选 / 输入模型名",
       "probeButtonAria": "测试 System 2 连接与测速",
       "providers": {
         "openai": "OpenAI",
         "anthropic": "Anthropic",
         "openaiCompatible": "OpenAI 兼容",
         "ollama": "Ollama 本地",
+        "localLlm": "内置本地模型",
         "aiCli": "本地 AI CLI"
+      },
+      "providerHints": {
+        "openai": "官方 OpenAI API",
+        "anthropic": "官方 Claude API",
+        "openaiCompatible": "自定义兼容接口或网关",
+        "ollama": "本机 Ollama 服务，免密钥",
+        "localLlm": "内置 Qwen3.5，免代理一键下载",
+        "aiCli": "调用本机桌面 AI CLI 工具"
+      },
+      "localLlm": {
+        "title": "免费内置本地大模型（Qwen3.5 GGUF + llama-server）",
+        "description": "零三方依赖一键下载即用，支持断点续传、国内魔搭直连、按需唤醒与空闲 5 分钟自动卸载省内存。",
+        "statusRunning": "推理运行中",
+        "statusSleeping": "休眠省内存 · 0 MB",
+        "statusNotInstalled": "未下载",
+        "mustDownloadNotice": "需先下载任意一档模型，下载完成后再点击下方「保存 AI 配置」正式启用；未下载前不可保存或测试该预设。",
+        "pendingSaveNotice": "已选中当前本地模型档位，请点击下方「保存 AI 配置」使其正式生效。",
+        "mirrorLabel": "下载源",
+        "mirrors": {
+          "modelScope": "魔搭 ModelScope（中国大陆推荐 · 免代理）",
+          "hfMirror": "HF-Mirror 国内加速镜像",
+          "huggingFace": "HuggingFace 官方源"
+        },
+        "recommendedBadge": "默认推荐",
+        "activeBadge": "当前启用",
+        "pendingSaveBadge": "已选择（待保存）",
+        "installedBadge": "已下载",
+        "notInstalledBadge": "未下载",
+        "downloadModel": "下载模型",
+        "switchTier": "选择此档位",
+        "downloadingButton": "正在下载...",
+        "cancelDownload": "取消下载",
+        "deleteTier": "删除",
+        "diskUsage": "已占用 {{size}}",
+        "progressLabel": "正在获取 {{stage}}（{{percent}}%）",
+        "stages": {
+          "preparing": "准备下载",
+          "runtime": "llama-server 运行时",
+          "model": "Qwen3.5 模型权重",
+          "starting": "验证本地推理服务",
+          "ready": "准备就绪",
+          "cancelled": "已取消",
+          "error": "下载异常"
+        },
+        "errorAlertTitle": "本地模型部署未能完成",
+        "errorHint": "支持断点续传，可尝试切换下载源（如魔搭 ModelScope 或 HF-Mirror）后继续下载。",
+        "unsupported": "当前运行模式不支持自动下载内置本地模型",
+        "toastReadyTitle": "本地模型下载完成",
+        "toastReadyDesc": "已完成校验并在表单中选中，请点击下方「保存 AI 配置」正式启用。",
+        "toastErrorTitle": "内置本地模型部署失败",
+        "toastCancelling": "正在取消下载（已下载部分会保留以便续传）…",
+        "toastCancelNone": "当前没有进行中的下载任务",
+        "toastCancelled": "已暂停本地模型下载",
+        "toastDeleted": "已删除本地模型文件",
+        "tiers": {
+          "lite": {
+            "name": "老旧机型",
+            "modelLabel": "Qwen3.5-0.8B · Q8_0",
+            "sizeLabel": "774 MB",
+            "ramLabel": "4–8 GB 内存",
+            "pros": "体积最小、下载极快，4–8 GB 老旧纯 CPU 电脑也可秒出；Q8_0 保住结构化 JSON 稳定。",
+            "cons": "参数较小，复杂多条件规则推理和长邮件深层归纳偏弱。"
+          },
+          "balanced": {
+            "name": "默认首选（8G）",
+            "modelLabel": "Qwen3.5-2B · Q4_K_M",
+            "sizeLabel": "1.22 GB",
+            "ramLabel": "8 GB+ 内存",
+            "pros": "8 GB 轻薄本可流畅运行，中英文理解、纠错记忆泛化与日常摘要全面均衡。",
+            "cons": "超长多轮邮件线程的深度总结略逊于 4B 高质档。"
+          },
+          "pro": {
+            "name": "高质主力（16G）",
+            "modelLabel": "Qwen3.5-4B · Q4_K_M",
+            "sizeLabel": "2.55 GB",
+            "ramLabel": "16 GB+ 内存",
+            "pros": "本地思考与摘要天花板性价比档，复杂自定义分类与规则蒸馏接近云端轻量模型。",
+            "cons": "下载体积较大；无独显/核显的纯 CPU 老电脑单封约 2–4 秒，8 GB 内存运行偏紧。"
+          }
+        }
       },
       "cliPresets": {
         "custom": "自定义命令"
@@ -371,7 +550,22 @@
       "okLabel": "连接正常",
       "unavailableLabel": "连接不可用",
       "discoveredModels": "探测到可用模型（点击快速选用）：",
-      "discoveredCliTargets": "探测到可用 CLI 目标："
+      "discoveredCliTargets": "探测到可用 CLI 目标：",
+      "authAuthenticatedBadge": "已登录",
+      "authUnauthenticatedBadge": "需登录",
+      "authMethodLabel": "选择登录认证方式",
+      "startLoginButton": "发起登录鉴权",
+      "loggingInButton": "正在鉴权...",
+      "terminalLoginHint": "或在终端中运行以下登录命令：",
+      "openTerminalLoginButton": "打开终端登录",
+      "copyLoginCommandButton": "复制命令",
+      "recheckButton": "重新检测",
+      "loginUnsupported": "当前运行环境不支持发起本地 CLI 登录",
+      "loginSuccessTitle": "登录鉴权成功",
+      "loginLaunchedTitle": "已打开终端登录",
+      "loginErrorTitle": "登录鉴权失败",
+      "commandCopiedTitle": "已复制登录命令",
+      "commandCopyFailedTitle": "复制登录命令失败"
     },
     "inlineApiKey": {
       "label": "直接输入或更新 API Key（保存配置时自动加密存入凭据）",
@@ -380,8 +574,10 @@
     },
     "models": {
       "refreshTooltip": "根据当前 API Key 和端点拉取可用模型列表",
+      "cliRefreshTooltip": "检测当前 CLI 工具可用的模型列表",
       "loadingLabel": "正在拉取可用模型...",
       "emptyHint": "暂无远程模型列表，可直接手动输入模型 ID",
+      "cliEmptyHint": "当前 CLI 未发现可用模型列表，可留空使用 CLI 默认模型或手动输入",
       "countHint": "已获取 {{count}} 个可选模型，可直接点选或手动输入。"
     }
   },
@@ -403,11 +599,28 @@
     "enableSwitchAria": "启用 ACP 外部智能体转发",
     "presetLabel": "Agent 预设",
     "presetAria": "选择 ACP Agent 预设",
+    "redetectAgentsAria": "重新检测本机 ACP 智能体",
+    "needsAdapterBadge": "需安装适配器",
+    "notDetectedBadge": "未检测到",
+    "modelLabel": "模型选择（可选）",
+    "modelAria": "ACP 模型选择",
+    "modelPlaceholder": "留空使用 Agent 默认模型，或从列表选用",
+    "adapterHintTitle": "检测到基础 CLI，需补充安装 ACP 适配器",
+    "copyHintButton": "复制命令",
+    "hintCopied": "已复制适配器命令",
+    "hintCopyFailed": "复制失败，请手动复制命令",
+    "advancedLaunchToggle": "高级启动配置（命令 / 参数 / 工作目录）",
+    "sendTestEventButton": "发送测试事件",
+    "sendingTestEvent": "发送中...",
+    "permissionPolicyLabel": "工具执行权限策略",
+    "permissionPolicyAria": "选择 ACP 工具权限策略",
+    "permissionPolicyDesc": "控制外部 ACP Agent 接收邮件事件时允许调用的工具权限范围。",
+    "permissions": {
+      "denyAll": "仅接收通知（禁止调用工具）",
+      "allowReadOnly": "允许只读工具",
+      "allowAll": "允许全部工具调用"
+    },
     "presets": {
-      "agy": "AGY (agy acp)",
-      "codex": "Codex (codex-acp)",
-      "claude": "Claude Code (claude-code-acp)",
-      "grok": "Grok (grok --acp)",
       "custom": "自定义命令"
     },
     "commandLabel": "可执行命令",
@@ -431,6 +644,9 @@
     "loggingIn": "正在登录...",
     "loginSuccessTitle": "ACP 登录成功",
     "loginErrorTitle": "ACP 登录失败",
+    "terminalLoginHint": "也可直接打开终端运行登录命令完成鉴权：",
+    "openTerminalLoginButton": "打开终端登录",
+    "recheckButton": "重新检测",
     "eventsTitle": "推送范围与隐私护栏",
     "eventsDescription": "精确控制哪些后台事件与邮件内容允许转发给 ACP Agent（历史回溯同步绝不推送）。",
     "forwardNotificationsLabel": "推送分析后的风铃通知",
@@ -686,6 +902,22 @@
     "profileUpdatedAt": "更新于 {{time}}",
     "profileSourceRun": "来源批次：",
     "profileManualInit": "手动初始化",
+    "profilePriorityNote": "生效优先级高于系统默认「按正文内容分类」规则；下次月蒸馏会在此基线之上增量再蒸馏。",
+    "profileManualBadge": "手动编辑",
+    "profileDistilledBadge": "AI 蒸馏",
+    "profileEditButton": "编辑偏好画像",
+    "profileCreateManualButton": "手动编写偏好画像",
+    "profileSaveButton": "保存偏好画像",
+    "profileSavingButton": "正在保存...",
+    "profileCancelButton": "取消编辑",
+    "profileEditorLabel": "编辑月度用户偏好画像",
+    "profileEditorPlaceholder": "使用 Markdown 条目描述您的分类与提醒偏好（例如：将同一发件人的账单归入 finance、促销归入 promo）。",
+    "profileOverTokenWarning": "当前估算约 {{tokens}} Token（建议不超过 {{limit}} Token），超限部分将在 L2 推理时按预算自动截断。",
+    "profileOverCharError": "偏好画像正文不能超过 {{limit}} 个字符，请精简后再保存。",
+    "profileSaveSuccessTitle": "偏好画像已更新",
+    "profileSaveSuccessDescription": "已保存手动偏好画像 v{{version}} 并同步至 AI 全局提示词，后续月蒸馏将在此基础上增量演进。",
+    "profileClearedSuccessDescription": "已清空用户偏好画像，分类将回退为系统默认内容优先规则。",
+    "profileSaveErrorTitle": "保存偏好画像失败",
     "runsSectionAria": "规则蒸馏审阅与一键回滚",
     "runsTitle": "规则蒸馏执行记录",
     "runningButton": "执行中...",
@@ -711,7 +943,13 @@
     "headerTitle": "Tuulik 设置 · {{label}}",
     "sidebarAriaLabel": "设置分类导航",
     "menuAriaLabel": "设置菜单",
-    "eyebrow": "偏好与控制面板"
+    "eyebrow": "偏好与控制面板",
+    "updateAvailableDotAria": "有新版本可用"
+  },
+  "navGroups": {
+    "workspace": "常规与账户",
+    "intelligence": "智能与集成",
+    "triage": "通知与治理"
   },
   "tabs": {
     "general": {
@@ -784,7 +1022,7 @@
     "distillationRunsLoadFailed": "读取规则蒸馏记录失败，请稍后重试",
     "distillationTriggerFailed": "手动执行规则蒸馏失败，请稍后重试",
     "distillationRollbackFailed": "回滚规则蒸馏批次失败，请稍后重试",
-    "approvalPolicySaveFailed": "保存定时审阅策略失败，请稍后重试",
+    "userProfileUpdateFailed": "保存用户偏好画像失败，请稍后重试",
     "auditUndoFailed": "撤销操作记录失败，请稍后重试",
     "cliInstallFailed": "安装命令行工具失败，请检查权限后重试",
     "cliUninstallFailed": "卸载命令行工具失败，请检查权限后重试"
@@ -800,6 +1038,10 @@
     "cliWarning": {
       "title": "尚未在系统 PATH 中检测到 {{command}} 命令",
       "description": "外部 AI 工具通过 `{{command}} mcp` 启动 Tuulik MCP 服务。建议先一键安装命令行入口，再安装或刷新下方集成。"
+    },
+    "empty": {
+      "title": "本机暂未检测到已安装的 AI 客户端",
+      "description": "当前仅展示本机已安装的受支持客户端；安装受支持工具后点击右上角「重新检测」即可接入。"
     },
     "groups": {
       "plugin": {

@@ -1,16 +1,14 @@
 import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { CheckIcon, CopyIcon, PencilIcon, Trash2Icon } from "@animateicons/react/lucide";
 import {
-  CheckIcon,
-  CopyIcon,
   KeyRoundIcon,
   Loader2Icon,
-  PencilIcon,
   RefreshCwIcon,
   ShieldAlertIcon,
   ShieldCheckIcon,
-  Trash2Icon,
 } from "lucide-react";
+import { AnimatedIconButton } from "@/components/settings/animated-icon-button";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -26,10 +24,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { toast } from "@/components/ui/toast";
 import { formatScheduleLabel } from "@/lib/format";
 import { cn } from "@/lib/utils";
-import {
-  sanitizeCredentialError,
-  useCopyCredentialSecret,
-} from "@/services/queries/credentials";
+import { sanitizeCredentialError, useCopyCredentialSecret } from "@/services/queries/credentials";
 import type { CredentialKind, CredentialSummary } from "@/services/transport";
 
 export interface CredentialListProps {
@@ -65,15 +60,19 @@ export function CredentialList({
     if (!credential.configured || copySecretMutation.isPending) {
       return;
     }
+
     try {
       const result = await copySecretMutation.mutateAsync({ id: credential.id });
+
       if (!result.copied) {
         toast.add({
           type: "info",
           title: t("credentials.list.copyUnavailableTitle"),
         });
+
         return;
       }
+
       setCopiedId(credential.id);
       toast.add({
         type: "success",
@@ -125,10 +124,7 @@ export function CredentialList({
             {t("credentials.list.title")}
           </HeadingTag>
           {!isLoading && !error && (
-            <Badge
-              variant="secondary"
-              className="h-5 rounded-full px-2 text-[11px] tabular-nums"
-            >
+            <Badge variant="secondary" className="h-5 rounded-full px-2 text-[11px] tabular-nums">
               {credentials.length}
             </Badge>
           )}
@@ -151,11 +147,7 @@ export function CredentialList({
       </div>
 
       {isLoading ? (
-        <div
-          className="space-y-2.5"
-          role="status"
-          aria-label={t("credentials.list.loadingLabel")}
-        >
+        <div className="space-y-2.5" role="status" aria-label={t("credentials.list.loadingLabel")}>
           <Skeleton className="h-24 w-full rounded-xl" />
           <Skeleton className="h-24 w-full rounded-xl" />
         </div>
@@ -164,11 +156,7 @@ export function CredentialList({
           <AlertTitle>{t("credentials.list.loadErrorTitle")}</AlertTitle>
           <AlertDescription className="mt-1 space-y-2">
             <p>
-              {sanitizeCredentialError(
-                error,
-                undefined,
-                t("credentials.list.loadErrorFallback"),
-              )}
+              {sanitizeCredentialError(error, undefined, t("credentials.list.loadErrorFallback"))}
             </p>
             <Button type="button" variant="outline" size="sm" onClick={onRefresh}>
               <RefreshCwIcon className="size-3.5" aria-hidden="true" />
@@ -182,9 +170,7 @@ export function CredentialList({
             <EmptyMedia variant="icon">
               <KeyRoundIcon className="size-5" aria-hidden="true" />
             </EmptyMedia>
-            <EmptyTitle className="text-sm">
-              {t("credentials.list.emptyTitle")}
-            </EmptyTitle>
+            <EmptyTitle className="text-sm">{t("credentials.list.emptyTitle")}</EmptyTitle>
             <EmptyDescription className="text-xs">
               {t("credentials.list.emptyDescription")}
             </EmptyDescription>
@@ -194,6 +180,7 @@ export function CredentialList({
         <ul aria-label={t("credentials.list.listAriaLabel")} className="space-y-2.5">
           {credentials.map((credential) => {
             const isBeingEdited = editingCredentialId === credential.id;
+
             return (
               <li key={credential.id}>
                 <Card
@@ -227,10 +214,7 @@ export function CredentialList({
                               ? t("credentials.list.encryptedBadge")
                               : t("credentials.list.unconfiguredBadge")}
                           </Badge>
-                          <Badge
-                            variant="secondary"
-                            className="h-5 rounded-sm px-1.5 text-[10px]"
-                          >
+                          <Badge variant="secondary" className="h-5 rounded-sm px-1.5 text-[10px]">
                             {getKindLabel(credential.kind)}
                           </Badge>
                         </div>
@@ -248,15 +232,13 @@ export function CredentialList({
                               {credential.maskedPreview}
                             </code>
                           )}
-                          <span className="min-w-0 truncate">
-                            {credential.accountOrProvider}
-                          </span>
+                          <span className="min-w-0 truncate">{credential.accountOrProvider}</span>
                         </div>
                       </div>
 
                       <div className="flex shrink-0 items-center gap-1">
                         {credential.configured && (
-                          <Button
+                          <AnimatedIconButton
                             type="button"
                             variant="outline"
                             size="xs"
@@ -265,26 +247,26 @@ export function CredentialList({
                               label: credential.label,
                             })}
                             onClick={() => void handleCopySecret(credential)}
+                            renderIcon={(iconProps) =>
+                              copySecretMutation.isPending ? (
+                                <Loader2Icon className="size-3 animate-spin" aria-hidden="true" />
+                              ) : copiedId === credential.id ? (
+                                <CheckIcon
+                                  size={12}
+                                  className="size-3 text-emerald-600 dark:text-emerald-400"
+                                  {...iconProps}
+                                />
+                              ) : (
+                                <CopyIcon size={12} className="size-3" {...iconProps} />
+                              )
+                            }
                           >
-                            {copySecretMutation.isPending ? (
-                              <Loader2Icon
-                                className="size-3 animate-spin"
-                                aria-hidden="true"
-                              />
-                            ) : copiedId === credential.id ? (
-                              <CheckIcon
-                                className="size-3 text-emerald-600 dark:text-emerald-400"
-                                aria-hidden="true"
-                              />
-                            ) : (
-                              <CopyIcon className="size-3" aria-hidden="true" />
-                            )}
                             {copiedId === credential.id
                               ? t("credentials.list.copiedButton")
                               : t("credentials.list.copyButton")}
-                          </Button>
+                          </AnimatedIconButton>
                         )}
-                        <Button
+                        <AnimatedIconButton
                           type="button"
                           variant="outline"
                           size="xs"
@@ -292,11 +274,13 @@ export function CredentialList({
                             label: credential.label,
                           })}
                           onClick={() => onEdit(credential)}
+                          renderIcon={(iconProps) => (
+                            <PencilIcon size={12} className="size-3" {...iconProps} />
+                          )}
                         >
-                          <PencilIcon className="size-3" aria-hidden="true" />
                           {t("credentials.list.updateButton")}
-                        </Button>
-                        <Button
+                        </AnimatedIconButton>
+                        <AnimatedIconButton
                           type="button"
                           variant="ghost"
                           size="xs"
@@ -305,10 +289,12 @@ export function CredentialList({
                           })}
                           onClick={() => onDelete(credential)}
                           className="text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
+                          renderIcon={(iconProps) => (
+                            <Trash2Icon size={12} className="size-3" {...iconProps} />
+                          )}
                         >
-                          <Trash2Icon className="size-3" aria-hidden="true" />
                           {t("common.delete")}
-                        </Button>
+                        </AnimatedIconButton>
                       </div>
                     </div>
                   </CardHeader>

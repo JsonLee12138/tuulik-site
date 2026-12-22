@@ -2,88 +2,87 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 import {
-  DEMO_TOUR_DONT_REMIND_STORAGE_KEY,
-  DEMO_TOUR_DONT_REMIND_VALUE,
-  isTourDontRemind,
-  markTourDontRemind,
-  shouldAutoStartTour,
-} from "../demo/src/components/demo/demo-tour-storage.ts";
+  consumeOnboardingTourReplay,
+  getOnboardingTourStatus,
+  hasPendingOnboardingTourReplay,
+  requestOnboardingTourReplay,
+  setOnboardingTourStatus,
+} from "../demo/src/lib/onboarding-tour.ts";
 
-function createMemoryStorage(initial = {}) {
+function installMockWindow(initial = {}) {
   const map = new Map(Object.entries(initial));
+  const events = [];
+  const originalWindow = globalThis.window;
+
+  globalThis.window = {
+    localStorage: {
+      getItem(key) {
+        return map.has(key) ? map.get(key) : null;
+      },
+      setItem(key, value) {
+        map.set(key, String(value));
+      },
+    },
+    dispatchEvent(event) {
+      events.push(event);
+      return true;
+    },
+  };
+
   return {
-    getItem(key) {
-      return map.has(key) ? map.get(key) : null;
-    },
-    setItem(key, value) {
-      map.set(key, String(value));
-    },
-    snapshot() {
-      return Object.fromEntries(map.entries());
+    map,
+    events,
+    restore() {
+      globalThis.window = originalWindow;
     },
   };
 }
 
-test("shouldAutoStartTour defaults to true when storage has no preference", () => {
-  const storage = createMemoryStorage();
-  assert.equal(isTourDontRemind(storage), false);
-  assert.equal(shouldAutoStartTour(storage), true);
-  assert.deepEqual(storage.snapshot(), {});
-});
+test("onboarding tour v2 defaults to unseen and persists completed/skipped statuses", () => {
+  const env = installMockWindow();
+  try {
+    assert.equal(getOnboardingTourStatus(), "unseen");
+    setOnboardingTourStatus("completed");
+    assert.equal(getOnboardingTourStatus(), "completed");
+    assert.equal(env.map.get("tuulik.onboardingTour.v2"), "completed");
 
-test("markTourDontRemind persists preference and suppresses future auto-start", () => {
-  const storage = createMemoryStorage();
-  markTourDontRemind(storage);
-
-  assert.equal(storage.getItem(DEMO_TOUR_DONT_REMIND_STORAGE_KEY), DEMO_TOUR_DONT_REMIND_VALUE);
-  assert.equal(isTourDontRemind(storage), true);
-  assert.equal(shouldAutoStartTour(storage), false);
-});
-
-test("other stored values do not suppress auto-start", () => {
-  for (const value of ["0", "skip", "closed", "done", ""]) {
-    const storage = createMemoryStorage({
-      [DEMO_TOUR_DONT_REMIND_STORAGE_KEY]: value,
-    });
-    assert.equal(isTourDontRemind(storage), false);
-    assert.equal(shouldAutoStartTour(storage), true);
+    setOnboardingTourStatus("skipped");
+    assert.equal(getOnboardingTourStatus(), "skipped");
+    assert.equal(env.map.get("tuulik.onboardingTour.v2"), "skipped");
+  } finally {
+    env.restore();
   }
 });
 
-test("storage errors fall back safely without throwing", () => {
-  const failingStorage = {
-    getItem() {
-      throw new Error("SecurityError");
-    },
-    setItem() {
-      throw new Error("QuotaExceededError");
-    },
-  };
+test("requestOnboardingTourReplay queues and consumes replay once", () => {
+  const env = installMockWindow();
+  try {
+    assert.equal(hasPendingOnboardingTourReplay(), false);
+    assert.equal(consumeOnboardingTourReplay(), false);
 
-  assert.equal(isTourDontRemind(failingStorage), false);
-  assert.equal(shouldAutoStartTour(failingStorage), true);
-  assert.doesNotThrow(() => markTourDontRemind(failingStorage));
-  assert.equal(shouldAutoStartTour(null), true);
+    requestOnboardingTourReplay();
+    assert.equal(hasPendingOnboardingTourReplay(), true);
+    assert.equal(consumeOnboardingTourReplay(), true);
+    assert.equal(hasPendingOnboardingTourReplay(), false);
+    assert.equal(consumeOnboardingTourReplay(), false);
+  } finally {
+    env.restore();
+  }
 });
 
-test("DemoTourBridge wires skip and dont-remind buttons and only caches dont-remind", () => {
+test("DemoTourBridge delegates tour start to built-in OnboardingTourController v2", () => {
   const bridgeSrc = readFileSync(
     new URL("../demo/src/components/demo/demo-tour-bridge.tsx", import.meta.url),
     "utf8",
   );
+  const routerSrc = readFileSync(new URL("../demo/src/demo-router.tsx", import.meta.url), "utf8");
 
-  assert.match(bridgeSrc, /shouldAutoStartTour/);
-  assert.match(bridgeSrc, /tuulik-driver-skip-btn/);
-  assert.match(bridgeSrc, /tuulik-driver-dont-remind-btn/);
-
-  const markCalls = bridgeSrc.match(/markTourDontRemind\(/g) ?? [];
-  assert.equal(markCalls.length, 1, "only the dont-remind button should persist preference");
-
-  const onDestroyedMatch = bridgeSrc.match(/onDestroyed:\s*\(\)\s*=>\s*\{[\s\S]*?\}/);
-  assert.ok(onDestroyedMatch, "onDestroyed hook should exist");
-  assert.doesNotMatch(
-    onDestroyedMatch[0],
-    /markTourDontRemind|localStorage/,
-    "closing/finishing/skipping tour must not cache to localStorage",
-  );
+  assert.match(bridgeSrc, /requestOnboardingTourReplay/);
+  assert.match(bridgeSrc, /tuulik-demo:set-theme/);
+  assert.match(bridgeSrc, /tuulik-demo:set-lang/);
+  assert.match(bridgeSrc, /tuulik-demo:start-tour/);
+  assert.doesNotMatch(bridgeSrc, /TOUR_COPY|STEP_DEFS|driver\(/);
+  assert.match(routerSrc, /OnboardingTourController/);
+  assert.match(routerSrc, /GlobalExternalLinkDialogHost/);
+  assert.match(routerSrc, /GlobalAppUpdateDialogHost/);
 });

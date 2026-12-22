@@ -130,8 +130,8 @@ export const zh: SiteCopy = {
         },
         {
           key: "assistant",
-          title: "让 AI 助手帮你，但由你做主",
-          body: "可以让你的 AI 助手安全地帮你查找、总结和整理邮件；删除、发送等操作必须经过你确认。",
+          title: "内置 AI 小助手与 A2UI 卡片，但由你做主",
+          body: "右下角悬浮小助手自动感知当前邮件或整串会话，支持总结、翻译、起草回复与生成分类规则；归档、删除等写操作必须经过你的确认卡片授权。",
         },
       ],
       showcase: {
@@ -223,11 +223,11 @@ export const zh: SiteCopy = {
           ],
         },
         assistant: {
-          prompt: "帮我总结本周未读的报销与发票邮件",
-          readResultTitle: "已整理本周 3 封未读发票（共 ¥2,840）",
-          readResultBadge: "只读 · 自动完成",
+          prompt: "总结当前会话中的报销与发票邮件，并翻译英文附件说明",
+          readResultTitle: "已整理 3 封未读发票（共 ¥2,840）并生成中文译文",
+          readResultBadge: "A2UI 摘要 · 只读完成",
           pendingTitle: "归档这 14 封促销邮件",
-          pendingBadge: "需要你确认",
+          pendingBadge: "确认卡片 · 待授权",
           confirmBtn: "确认执行",
           rejectBtn: "取消",
           approvedMsg: "已执行 · 14 封促销邮件已归档。",

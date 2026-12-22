@@ -68,12 +68,61 @@
     }
   },
   "general": {
+    "updates": {
+      "title": "Software Updates",
+      "description": "Check for and install new Tuulik desktop releases with signed verification.",
+      "loadingLabel": "Loading update preferences",
+      "currentVersion": "Current version v{{version}}",
+      "upToDateBadge": "Up to date",
+      "availableBadge": "Update v{{version}} available",
+      "downloadingBadge": "Downloading {{percent}}%",
+      "readyBadge": "Ready to install",
+      "checkButton": "Check for Updates",
+      "checkingButton": "Checking...",
+      "viewUpdateButton": "View Update v{{version}}",
+      "autoCheckTitle": "Check for updates automatically",
+      "autoCheckDesc": "Quietly check for updates after launch and show a subtle status pill when available.",
+      "includeBetaTitle": "Include Beta prerelease updates",
+      "includeBetaDesc": "Try preview builds early; newer stable releases will automatically supersede beta builds.",
+      "lastChecked": "Last checked: {{time}}",
+      "neverChecked": "Not checked yet",
+      "skippedNote": "Skipped v{{version}}",
+      "clearSkipped": "Restore",
+      "saveErrorTitle": "Failed to save update preferences",
+      "saveErrorFallback": "Unable to update software update preferences. Please try again.",
+      "toastAutoCheckEnabled": "Automatic update checks enabled",
+      "toastAutoCheckDisabled": "Automatic update checks disabled",
+      "toastBetaEnabled": "Beta prerelease channel enabled",
+      "toastBetaDisabled": "Switched back to stable channel",
+      "toastUpToDateTitle": "You are up to date",
+      "toastUpToDateDesc": "Tuulik v{{version}} is the latest version on this channel.",
+      "installKinds": {
+        "mac_app_bundle": "macOS App Bundle",
+        "windows_inno": "Windows Installer",
+        "windows_msi": "Windows MSI",
+        "windows_portable": "Windows Portable",
+        "linux_appimage": "Linux AppImage",
+        "linux_tarball": "Linux Tarball",
+        "linux_system_package": "System Package",
+        "cli_standalone": "Standalone CLI",
+        "development": "Development Build"
+      }
+    },
+    "sections": {
+      "appearance": "Appearance & Interaction",
+      "appearanceDesc": "Customize theme, language, pull-to-refresh chime, and guided tour.",
+      "privacy": "Reading & Privacy",
+      "privacyDesc": "Control remote image loading and external link handling.",
+      "system": "System & Maintenance",
+      "systemDesc": "Configure launch at login, terminal CLI registration, and local render cache.",
+      "technicalDetails": "Technical details",
+      "hideTechnicalDetails": "Hide technical details"
+    },
     "autostart": {
       "title": "Launch at Login & Background Sync",
       "unsupported": "Unsupported on this platform",
       "enabled": "Enabled",
       "disabled": "Disabled",
-      "description": "Automatically keep multi-account sync running in the background after login, even when the window is closed.",
       "loadingLabel": "Loading autostart status",
       "loadErrorTitle": "Unable to read autostart status",
       "loadErrorFallback": "Unable to query system login item status. Please try again shortly.",
@@ -100,7 +149,6 @@
     },
     "cliInstall": {
       "title": "Command-Line Tool",
-      "description": "Register the Tuulik CLI in your system PATH so you can invoke headless assistant tools directly from the terminal.",
       "installed": "Installed",
       "notInstalled": "Not installed",
       "unsupported": "Unavailable",
@@ -133,8 +181,6 @@
       "toastUninstalledDesc": "Removed {{command}} registration from your system PATH."
     },
     "interaction": {
-      "title": "Interaction & Audio Feedback",
-      "description": "Configure wind-chime sound feedback when pulling to refresh the message list.",
       "breezeSoundTitle": "Pull-to-refresh wind-chime sound",
       "breezeSoundDescription": "Play a soft wind-chime tone when triggering sync via pull-to-refresh."
     },
@@ -157,13 +203,57 @@
       }
     },
     "remoteImages": {
-      "title": "Remote Images in Reader",
       "enabledBadge": "Load by default",
       "disabledBadge": "Blocked by default",
-      "description": "Control whether external tracking/content images load automatically when opening messages.",
       "toggleTitle": "Load remote images by default",
       "toggleDescription": "When disabled, messages with external images show a privacy banner with one-click per-message allow.",
       "switchAria": "Load remote images by default toggle"
+    },
+    "externalLinks": {
+      "title": "External Link Behavior",
+      "description": "Choose what happens when you click a third-party link or mailto address inside a message.",
+      "badges": {
+        "ask": "Ask every time",
+        "open": "Always open in browser",
+        "copy": "Always copy link"
+      },
+      "options": {
+        "ask": {
+          "label": "Ask every time (Default)",
+          "description": "Show a confirmation dialog with the full destination URL so you can cancel, copy, or open it."
+        },
+        "open": {
+          "label": "Always open in browser",
+          "description": "Skip confirmation and immediately launch your system default browser or mail client."
+        },
+        "copy": {
+          "label": "Always copy link",
+          "description": "Skip confirmation and copy the link address directly to your clipboard."
+        }
+      }
+    },
+    "messageCache": {
+      "actionTitle": "Clear message render cache",
+      "actionDescription": "Preserves all accounts, credentials, AI categories, rules, drafts, and audit logs.",
+      "triggerButton": "Clear Cache & Resync",
+      "confirmTitle": "Clear message render cache?",
+      "confirmDescription": "This resets folder sync checkpoints and immediately re-fetches message bodies from your mail servers.",
+      "confirmPreservedNote": "Your accounts, encrypted credentials, AI triage classifications, rules, drafts, and audit logs stay intact. Re-syncing large mailboxes may take a few moments.",
+      "cancelButton": "Cancel",
+      "confirmButton": "Clear & Resync",
+      "toastSuccessTitle": "Cache cleared and resync started",
+      "toastSuccessDesc": "Reset {{count}} sync checkpoint(s) and refreshed message rendering.",
+      "toastErrorTitle": "Failed to clear message cache",
+      "toastErrorFallback": "Unable to reset message cache or trigger resync. Please try again."
+    },
+    "onboarding": {
+      "title": "Onboarding & Guided Tour",
+      "actionDescription": "Return to the main workbench and step through the basics, with the option to skip at any step.",
+      "startButton": "Start Guided Tour",
+      "replayButton": "Replay Guided Tour",
+      "statusUnseen": "Not started",
+      "statusCompleted": "Completed",
+      "statusSkipped": "Skipped"
     }
   },
   "credentials": {
@@ -249,7 +339,7 @@
     "toastSavedTitle": "AI engine config saved",
     "toastSavedDescription": "AI engine parameters and global preferences have been saved.",
     "globalCardTitle": "Global Preference Prompt & Safety Guards",
-    "globalCardDescription": "Preferences entered here directly guide email categorization and urgency decisions.",
+    "globalCardDescription": "Bidirectionally synced with Analytics & Distillation; takes higher priority than Tuulik's default content-first rules during AI triage.",
     "globalPromptLabel": "Global categorization & notification preferences",
     "globalPromptCountAria": "Global preference prompt character count",
     "globalPromptPlaceholder": "e.g. Route bank statements to Finance; keep core PR reviews on Digest; silence promotional newsletters.",
@@ -280,6 +370,10 @@
         "layaLocal": "Laya Built-in ONNX",
         "jevApi": "Jev API",
         "disabled": "Disabled"
+      },
+      "providerHints": {
+        "layaLocal": "Local ONNX model, mail stays on device",
+        "jevApi": "Fast remote structured decision API"
       },
       "layaRuntime": {
         "title": "One-Click Laya Setup",
@@ -333,6 +427,8 @@
       "providerAria": "System 2 generative provider",
       "cliPresetLabel": "CLI preset",
       "cliPresetAria": "AI CLI preset",
+      "redetectCliAria": "Re-detect local CLI tools",
+      "notDetected": "not detected",
       "credentialAria": "System 2 credential",
       "credentialEmpty": "None (Ollama / local keyless)",
       "inlineApiKeyAria": "Enter System 2 API key inline",
@@ -341,7 +437,8 @@
       "cliCommandPlaceholder": "e.g. agy / codex / /usr/local/bin/my-ai-cli",
       "cliExtraArgsLabel": "Extra CLI arguments (passed directly without shell interpolation)",
       "cliExtraArgAria": "Add CLI extra argument",
-      "cliExtraArgPlaceholder": "e.g. --model or --json, press Enter to add",
+      "cliExtraArgPlaceholder": "e.g. --json or --reasoning-effort, press Enter to add",
+      "cliExtraArgModelForbidden": "Select the model in the Model field above; --model / -m is not allowed in extra arguments.",
       "addArgButton": "Add arg",
       "removeArgAria": "Remove argument {{arg}}",
       "noExtraArgs": "No extra arguments configured.",
@@ -349,13 +446,95 @@
       "endpointAria": "System 2 API endpoint",
       "modelLabel": "Model identifier",
       "modelAria": "System 2 model identifier",
+      "cliModelPlaceholder": "Leave blank for CLI default, or choose / enter model",
       "probeButtonAria": "Test System 2 connection & latency",
       "providers": {
         "openai": "OpenAI",
         "anthropic": "Anthropic",
         "openaiCompatible": "OpenAI Compatible",
         "ollama": "Ollama Local",
+        "localLlm": "Built-in Local Model",
         "aiCli": "Local AI CLI"
+      },
+      "providerHints": {
+        "openai": "Official OpenAI API",
+        "anthropic": "Official Claude API",
+        "openaiCompatible": "Custom OpenAI-compatible gateway",
+        "ollama": "Local Ollama service, keyless",
+        "localLlm": "Built-in Qwen3.5, one-click setup",
+        "aiCli": "Run local desktop AI CLI tools"
+      },
+      "localLlm": {
+        "title": "Built-in Local LLM (Qwen3.5 GGUF + llama-server)",
+        "description": "Zero third-party dependencies with resumable China-friendly downloads, lazy wake-up, and 5-minute idle memory unload.",
+        "statusRunning": "Running",
+        "statusSleeping": "Idle Unloaded · 0 MB",
+        "statusNotInstalled": "Not downloaded",
+        "mustDownloadNotice": "Download at least one tier first, then click Save AI Config below to activate this preset. Saving and probing remain disabled until a tier is downloaded.",
+        "pendingSaveNotice": "This local model tier is selected. Click Save AI Config below to activate it.",
+        "mirrorLabel": "Download source",
+        "mirrors": {
+          "modelScope": "ModelScope (CN Direct · Recommended)",
+          "hfMirror": "HF-Mirror (CN Mirror)",
+          "huggingFace": "HuggingFace Official"
+        },
+        "recommendedBadge": "Recommended",
+        "activeBadge": "Active",
+        "pendingSaveBadge": "Selected (Unsaved)",
+        "installedBadge": "Downloaded",
+        "notInstalledBadge": "Not downloaded",
+        "downloadModel": "Download",
+        "switchTier": "Select Tier",
+        "downloadingButton": "Downloading...",
+        "cancelDownload": "Cancel",
+        "deleteTier": "Delete",
+        "diskUsage": "Disk {{size}}",
+        "progressLabel": "Fetching {{stage}} ({{percent}}%)",
+        "stages": {
+          "preparing": "Preparing download",
+          "runtime": "llama-server runtime",
+          "model": "Qwen3.5 model weights",
+          "starting": "Verifying inference server",
+          "ready": "Ready",
+          "cancelled": "Cancelled",
+          "error": "Download failed"
+        },
+        "errorAlertTitle": "Local LLM setup interrupted",
+        "errorHint": "Resumable downloads are enabled — switch mirror (e.g. ModelScope or HF-Mirror) and retry to resume.",
+        "unsupported": "Automatic local LLM download is unsupported in the current transport",
+        "toastReadyTitle": "Local Model Downloaded",
+        "toastReadyDesc": "Verified and selected in the form. Click Save AI Config below to activate it.",
+        "toastErrorTitle": "Local LLM Setup Failed",
+        "toastCancelling": "Cancelling download (partial file kept for resume)…",
+        "toastCancelNone": "No active local LLM download task to cancel",
+        "toastCancelled": "Local LLM download paused",
+        "toastDeleted": "Removed local LLM files",
+        "tiers": {
+          "lite": {
+            "name": "Legacy Hardware",
+            "modelLabel": "Qwen3.5-0.8B · Q8_0",
+            "sizeLabel": "774 MB",
+            "ramLabel": "4–8 GB RAM",
+            "pros": "Smallest footprint and fastest download; runs smoothly on 4–8 GB CPU-only laptops with Q8_0 JSON stability.",
+            "cons": "Weaker on intricate multi-rule reasoning and deep long-thread summaries."
+          },
+          "balanced": {
+            "name": "Default (8 GB)",
+            "modelLabel": "Qwen3.5-2B · Q4_K_M",
+            "sizeLabel": "1.22 GB",
+            "ramLabel": "8 GB+ RAM",
+            "pros": "Runs smoothly on 8 GB laptops; strong bilingual comprehension, correction memory generalization, and summaries.",
+            "cons": "Slightly less nuanced than 4B on complex multi-thread synthesis."
+          },
+          "pro": {
+            "name": "Powerhouse (16 GB)",
+            "modelLabel": "Qwen3.5-4B · Q4_K_M",
+            "sizeLabel": "2.55 GB",
+            "ramLabel": "16 GB+ RAM",
+            "pros": "Best local accuracy for complex custom categories, subtle tone, and rule distillation near cloud mini models.",
+            "cons": "Larger download; ~2–4s/email on CPU-only laptops and tight on 8 GB RAM machines."
+          }
+        }
       },
       "cliPresets": {
         "custom": "Custom command"
@@ -371,7 +550,22 @@
       "okLabel": "Connected",
       "unavailableLabel": "Unavailable",
       "discoveredModels": "Available models detected (click to select):",
-      "discoveredCliTargets": "Available CLI targets detected:"
+      "discoveredCliTargets": "Available CLI targets detected:",
+      "authAuthenticatedBadge": "Signed in",
+      "authUnauthenticatedBadge": "Sign-in required",
+      "authMethodLabel": "Select authentication method",
+      "startLoginButton": "Sign in now",
+      "loggingInButton": "Signing in...",
+      "terminalLoginHint": "Or run this sign-in command in a terminal:",
+      "openTerminalLoginButton": "Open terminal login",
+      "copyLoginCommandButton": "Copy command",
+      "recheckButton": "Re-check",
+      "loginUnsupported": "Local CLI login is not supported in this runtime",
+      "loginSuccessTitle": "Sign-in succeeded",
+      "loginLaunchedTitle": "Terminal login opened",
+      "loginErrorTitle": "Sign-in failed",
+      "commandCopiedTitle": "Login command copied",
+      "commandCopyFailedTitle": "Failed to copy login command"
     },
     "inlineApiKey": {
       "label": "Enter or rotate API key inline (auto-saved encrypted on Save)",
@@ -380,8 +574,10 @@
     },
     "models": {
       "refreshTooltip": "Fetch available models using current API key and endpoint",
+      "cliRefreshTooltip": "Discover available models for the selected CLI tool",
       "loadingLabel": "Fetching available models...",
       "emptyHint": "No remote model catalog yet — enter a custom model ID directly.",
+      "cliEmptyHint": "No discovered CLI models yet — leave blank for CLI default or enter one manually.",
       "countHint": "Loaded {{count}} models; choose one or type a custom ID."
     }
   },
@@ -403,11 +599,28 @@
     "enableSwitchAria": "Enable ACP agent forwarding",
     "presetLabel": "Agent preset",
     "presetAria": "Select ACP agent preset",
+    "redetectAgentsAria": "Re-detect local ACP agents",
+    "needsAdapterBadge": "Adapter needed",
+    "notDetectedBadge": "Not detected",
+    "modelLabel": "Model (optional)",
+    "modelAria": "ACP model identifier",
+    "modelPlaceholder": "Leave blank for agent default, or choose a model",
+    "adapterHintTitle": "Base CLI detected — ACP adapter required",
+    "copyHintButton": "Copy command",
+    "hintCopied": "Adapter command copied",
+    "hintCopyFailed": "Failed to copy adapter command",
+    "advancedLaunchToggle": "Advanced launch settings (command / args / working directory)",
+    "sendTestEventButton": "Send Test Event",
+    "sendingTestEvent": "Sending...",
+    "permissionPolicyLabel": "Tool permission policy",
+    "permissionPolicyAria": "Select ACP tool permission policy",
+    "permissionPolicyDesc": "Control what tools the ACP agent may invoke when handling forwarded email events.",
+    "permissions": {
+      "denyAll": "Notifications only (deny all tools)",
+      "allowReadOnly": "Allow read-only tools",
+      "allowAll": "Allow all tool calls"
+    },
     "presets": {
-      "agy": "AGY (agy acp)",
-      "codex": "Codex (codex-acp)",
-      "claude": "Claude Code (claude-code-acp)",
-      "grok": "Grok (grok --acp)",
       "custom": "Custom command"
     },
     "commandLabel": "Executable command",
@@ -431,6 +644,9 @@
     "loggingIn": "Signing in...",
     "loginSuccessTitle": "ACP sign-in succeeded",
     "loginErrorTitle": "ACP sign-in failed",
+    "terminalLoginHint": "Or open a terminal to run the login command directly:",
+    "openTerminalLoginButton": "Open terminal login",
+    "recheckButton": "Re-check",
     "eventsTitle": "Event Scope & Privacy Guardrails",
     "eventsDescription": "Control which notifications and message updates are pushed to ACP (historical backfill never forwards).",
     "forwardNotificationsLabel": "Forward analyzed Wind Chime notifications",
@@ -686,6 +902,22 @@
     "profileUpdatedAt": "Updated {{time}}",
     "profileSourceRun": "Source batch: ",
     "profileManualInit": "Manual initialization",
+    "profilePriorityNote": "Takes higher priority than system default content-first rules. Future monthly distillation evolves incrementally from this baseline.",
+    "profileManualBadge": "Manual",
+    "profileDistilledBadge": "AI Distilled",
+    "profileEditButton": "Edit Profile",
+    "profileCreateManualButton": "Write Preference Profile",
+    "profileSaveButton": "Save Profile",
+    "profileSavingButton": "Saving...",
+    "profileCancelButton": "Cancel",
+    "profileEditorLabel": "Edit monthly user preference profile",
+    "profileEditorPlaceholder": "Describe your classification & alert preferences with Markdown bullets (e.g. distinguish invoices vs promos from the same sender).",
+    "profileOverTokenWarning": "Estimated {{tokens}} tokens (recommended <= {{limit}}). Content beyond the budget is truncated in L2 prompts.",
+    "profileOverCharError": "Profile exceeds the {{limit}}-character limit. Please shorten before saving.",
+    "profileSaveSuccessTitle": "Preference profile saved",
+    "profileSaveSuccessDescription": "Saved manual profile v{{version}} and synced with AI preferences; monthly distillation will refine incrementally from it.",
+    "profileClearedSuccessDescription": "Cleared preference profile; classification will follow system default content-first rules.",
+    "profileSaveErrorTitle": "Failed to save preference profile",
     "runsSectionAria": "Distillation runs review and rollback",
     "runsTitle": "Distillation Execution History",
     "runningButton": "Running...",
@@ -711,7 +943,13 @@
     "headerTitle": "Tuulik Settings · {{label}}",
     "sidebarAriaLabel": "Settings navigation",
     "menuAriaLabel": "Settings menu",
-    "eyebrow": "Preferences & Control Plane"
+    "eyebrow": "Preferences & Control Plane",
+    "updateAvailableDotAria": "Update available"
+  },
+  "navGroups": {
+    "workspace": "Workspace",
+    "intelligence": "Intelligence",
+    "triage": "Triage & Governance"
   },
   "tabs": {
     "general": {
@@ -784,7 +1022,7 @@
     "distillationRunsLoadFailed": "Failed to load rule distillation runs. Please try again later.",
     "distillationTriggerFailed": "Failed to trigger rule distillation. Please try again later.",
     "distillationRollbackFailed": "Failed to roll back distillation batch. Please try again later.",
-    "approvalPolicySaveFailed": "Failed to save review schedule policy. Please try again later.",
+    "userProfileUpdateFailed": "Failed to save user preference profile. Please try again later.",
     "auditUndoFailed": "Failed to undo recorded action. Please try again later.",
     "cliInstallFailed": "Failed to install command-line tool. Check permissions and try again.",
     "cliUninstallFailed": "Failed to uninstall command-line tool. Check permissions and try again."
@@ -800,6 +1038,10 @@
     "cliWarning": {
       "title": "{{command}} CLI is not currently in PATH",
       "description": "External AI tools invoke `{{command}} mcp` to talk to Tuulik. Install the CLI into PATH first so integrated agents can launch it automatically."
+    },
+    "empty": {
+      "title": "No supported AI clients detected on this machine",
+      "description": "Only installed AI clients are shown here. Click Refresh after installing a supported client."
     },
     "groups": {
       "plugin": {

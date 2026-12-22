@@ -1,24 +1,13 @@
-import {
-  useCallback,
-  useEffect,
-  useId,
-  useMemo,
-  useRef,
-  useState,
-  type FormEvent,
-} from "react";
-import {
-  GlobeIcon,
-  KeyRoundIcon,
-  Loader2Icon,
-  PlugZapIcon,
-} from "lucide-react";
+import { useCallback, useEffect, useId, useMemo, useRef, useState, type FormEvent } from "react";
+import { GlobeIcon, KeyRoundIcon, PlugZapIcon } from "@animateicons/react/lucide";
+import { Loader2Icon } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { DialogBody, DialogFooter } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { toast } from "@/components/ui/toast";
+import { useAnimatedIcon } from "@/hooks/use-animated-icon";
 import { useDebouncedValue } from "@/hooks/use-debounced-value";
 import { subscribeOAuthUrlReady } from "@/hooks/use-daemon-events";
 import { cn } from "@/lib/utils";
@@ -70,7 +59,9 @@ interface AccountFormState {
 }
 
 type AccountFieldName = keyof AccountFormState;
+
 type AccountFormErrors = Partial<Record<AccountFieldName, string>>;
+
 type SanitizedOAuthState = Omit<StartOAuthLoginResult, "tokenPayloadJson">;
 
 const INITIAL_ACCOUNT_FORM: AccountFormState = {
@@ -84,37 +75,81 @@ const INITIAL_ACCOUNT_FORM: AccountFormState = {
   secret: "",
 };
 
-const ALL_AUTH_MODES: ReadonlyArray<AccountAuthMode> = [
-  "oauth2Pkce",
-  "appPassword",
-  "basicTls",
-];
+const ALL_AUTH_MODES: ReadonlyArray<AccountAuthMode> = ["oauth2Pkce", "appPassword", "basicTls"];
 
 function parseOptionalPort(raw: string): number | undefined {
   const trimmed = raw.trim();
+
   if (!trimmed) {
     return undefined;
   }
+
   const parsed = Number(trimmed);
+
   if (!Number.isInteger(parsed) || parsed < 1 || parsed > 65535) {
     return Number.NaN;
   }
+
   return parsed;
 }
 
-export function AddAccountForm({
-  onClose,
-  onAccountCreated,
-}: AddAccountFormProps) {
+function AuthModeToggleButton({
+  mode,
+  isSelected,
+  disabled,
+  label,
+  onClick,
+}: {
+  mode: AccountAuthMode;
+  isSelected: boolean;
+  disabled: boolean;
+  label: string;
+  onClick: () => void;
+}) {
+  const anim = useAnimatedIcon({
+    initial: false,
+    hover: true,
+    enabled: !disabled,
+  });
+
+  return (
+    <button
+      type="button"
+      aria-pressed={isSelected}
+      disabled={disabled}
+      onClick={onClick}
+      className={cn(
+        "inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1.5 text-xs transition-colors focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none disabled:opacity-50",
+        isSelected
+          ? "border-foreground bg-muted font-medium text-foreground"
+          : "border-border bg-background text-muted-foreground hover:bg-muted/40 hover:text-foreground",
+      )}
+      {...anim.triggerProps}
+    >
+      {mode === "oauth2Pkce" ? (
+        <GlobeIcon size={14} className="size-3.5 shrink-0" {...anim.iconProps} />
+      ) : (
+        <KeyRoundIcon size={14} className="size-3.5 shrink-0" {...anim.iconProps} />
+      )}
+      <span>{label}</span>
+    </button>
+  );
+}
+
+export function AddAccountForm({ onClose, onAccountCreated }: AddAccountFormProps) {
   const { t } = useTranslation("dialogs");
   const baseId = useId();
   const transport = useTuulikTransport();
   const { createAccount, isPending: isCreating } = useCreateAccount();
-  const { testConnection, isPending: isTestingConnection } =
-    useTestAccountConnection();
-  const { startOAuthLogin, isPending: isAuthorizingOAuth } =
-    useStartOAuthLogin();
+  const { testConnection, isPending: isTestingConnection } = useTestAccountConnection();
+  const { startOAuthLogin, isPending: isAuthorizingOAuth } = useStartOAuthLogin();
   const cancelOAuthMutation = useCancelOAuthLogin();
+
+  const testConnIcon = useAnimatedIcon({
+    initial: true,
+    hover: true,
+    enabled: !(isTestingConnection || isCreating || isAuthorizingOAuth),
+  });
 
   const [formState, setFormState] = useState<AccountFormState>(INITIAL_ACCOUNT_FORM);
   const [selectedPresetId, setSelectedPresetId] = useState<string | null>(null);
@@ -122,8 +157,11 @@ export function AddAccountForm({
   const [advancedOpen, setAdvancedOpen] = useState(false);
   const [fieldErrors, setFieldErrors] = useState<AccountFormErrors>({});
   const [submitError, setSubmitError] = useState<string | null>(null);
-  const [connectionResult, setConnectionResult] =
-    useState<TestAccountConnectionResult | null>(null);
+
+  const [connectionResult, setConnectionResult] = useState<TestAccountConnectionResult | null>(
+    null,
+  );
+
   const [connectionError, setConnectionError] = useState<string | null>(null);
 
   // Sanitized OAuth2 status (tokenPayloadJson stripped before React state or Query cache).
@@ -166,12 +204,14 @@ export function AddAccountForm({
     const unsubscribe = subscribeOAuthUrlReady((evt) => {
       if (evt.sessionId && evt.sessionId === activeOAuthSessionIdRef.current) {
         setActiveAuthUrl(evt.authUrl);
+
         if (pendingAutoCopyAuthUrlRef.current) {
           pendingAutoCopyAuthUrlRef.current = false;
           void copyTextToClipboard(evt.authUrl);
         }
       }
     });
+
     return () => {
       unsubscribe();
     };
@@ -182,9 +222,11 @@ export function AddAccountForm({
       pendingAutoCopyAuthUrlRef.current = false;
       const sid = activeOAuthSessionIdRef.current;
       activeOAuthSessionIdRef.current = null;
+
       if (sid && transport.cancelOAuthLogin) {
         void transport.cancelOAuthLogin({ sessionId: sid }).catch(() => {});
       }
+
       oauthTokenPayloadRef.current = null;
     };
   }, [transport]);
@@ -195,21 +237,16 @@ export function AddAccountForm({
   const detectionQuery = useDetectMailProvider(debouncedEmail, true);
 
   const emailDetectable = isDetectableEmail(normalizedEmail);
+
   const isDetectionCurrent =
-    emailDetectable &&
-    normalizedDebouncedEmail === normalizedEmail &&
-    !detectionQuery.isFetching;
+    emailDetectable && normalizedDebouncedEmail === normalizedEmail && !detectionQuery.isFetching;
+
   const currentDetection = isDetectionCurrent ? (detectionQuery.data ?? null) : null;
 
-  const selectedPreset = useMemo(
-    () => getProviderPresetById(selectedPresetId),
-    [selectedPresetId],
-  );
+  const selectedPreset = useMemo(() => getProviderPresetById(selectedPresetId), [selectedPresetId]);
+
   const matchingSelectedPreset = useMemo(
-    () =>
-      doesPresetMatchEmail(selectedPreset, normalizedEmail)
-        ? selectedPreset
-        : null,
+    () => (doesPresetMatchEmail(selectedPreset, normalizedEmail) ? selectedPreset : null),
     [normalizedEmail, selectedPreset],
   );
 
@@ -218,19 +255,24 @@ export function AddAccountForm({
     if (!currentDetection || presetPriority) {
       return;
     }
+
     const signature = `${normalizedEmail}|${currentDetection.providerId}|${currentDetection.imapHost}|${currentDetection.smtpHost}`;
+
     if (lastAppliedSignatureRef.current === signature) {
       return;
     }
+
     lastAppliedSignatureRef.current = signature;
 
     setSelectedPresetId((prev) => {
       if (!prev) {
         return null;
       }
+
       if (currentDetection.providerId.startsWith("netease_") && prev === "netease_163") {
         return prev;
       }
+
       return currentDetection.providerId === prev ? prev : null;
     });
 
@@ -239,8 +281,9 @@ export function AddAccountForm({
         currentDetection.supportedAuthModes.length > 0
           ? currentDetection.supportedAuthModes
           : ALL_AUTH_MODES;
-      const keepAuthMode =
-        userSelectedAuthModeRef.current && supported.includes(prev.authMode);
+
+      const keepAuthMode = userSelectedAuthModeRef.current && supported.includes(prev.authMode);
+
       const nextAuthMode = keepAuthMode
         ? prev.authMode
         : supported.includes(currentDetection.recommendedAuth)
@@ -257,15 +300,11 @@ export function AddAccountForm({
           ? prev.displayName
           : currentDetection.displayName,
         authMode: nextAuthMode,
-        imapHost: userCustomizedServersRef.current
-          ? prev.imapHost
-          : currentDetection.imapHost,
+        imapHost: userCustomizedServersRef.current ? prev.imapHost : currentDetection.imapHost,
         imapPort: userCustomizedServersRef.current
           ? prev.imapPort
           : String(currentDetection.imapPort),
-        smtpHost: userCustomizedServersRef.current
-          ? prev.smtpHost
-          : currentDetection.smtpHost,
+        smtpHost: userCustomizedServersRef.current ? prev.smtpHost : currentDetection.smtpHost,
         smtpPort: userCustomizedServersRef.current
           ? prev.smtpPort
           : String(currentDetection.smtpPort),
@@ -274,27 +313,24 @@ export function AddAccountForm({
   }, [currentDetection, normalizedEmail, presetPriority]);
 
   const effectiveDetection = presetPriority ? null : currentDetection;
-  const activePresetFallback = presetPriority
-    ? selectedPreset
-    : matchingSelectedPreset;
+  const activePresetFallback = presetPriority ? selectedPreset : matchingSelectedPreset;
 
   const activePresetCopy = activePresetFallback
     ? getLocalizedProviderPresetCopy(activePresetFallback.providerId)
     : null;
-  const effectiveProviderId =
-    effectiveDetection?.providerId ?? activePresetFallback?.providerId;
-  const effectiveSetupHint =
-    effectiveDetection?.setupHint ?? activePresetCopy?.setupHint;
+
+  const effectiveProviderId = effectiveDetection?.providerId ?? activePresetFallback?.providerId;
+  const effectiveSetupHint = effectiveDetection?.setupHint ?? activePresetCopy?.setupHint;
+
   const supportedAuthModes: ReadonlyArray<AccountAuthMode> = useMemo(() => {
     if (effectiveDetection && effectiveDetection.supportedAuthModes.length > 0) {
       return effectiveDetection.supportedAuthModes;
     }
-    if (
-      activePresetFallback &&
-      activePresetFallback.supportedAuthModes.length > 0
-    ) {
+
+    if (activePresetFallback && activePresetFallback.supportedAuthModes.length > 0) {
       return activePresetFallback.supportedAuthModes;
     }
+
     return ALL_AUTH_MODES;
   }, [activePresetFallback, effectiveDetection]);
 
@@ -304,6 +340,7 @@ export function AddAccountForm({
       activePresetFallback?.recommendedAuth ??
       supportedAuthModes[0] ??
       "appPassword";
+
     return supportedAuthModes.includes(candidate)
       ? candidate
       : (supportedAuthModes[0] ?? "appPassword");
@@ -326,10 +363,12 @@ export function AddAccountForm({
   const handleToggleCustomCredentials = useCallback(() => {
     setShowCustomCredentials((prev) => {
       const next = !prev;
+
       if (!next) {
         setClientSecretOverride("");
         setOauthError(null);
       }
+
       return next;
     });
   }, []);
@@ -339,9 +378,7 @@ export function AddAccountForm({
   }, [clearEphemeralOAuth]);
 
   // Derive active authMode strictly inside `supportedAuthModes` with zero cascading effects.
-  const effectiveAuthMode: AccountAuthMode = supportedAuthModes.includes(
-    formState.authMode,
-  )
+  const effectiveAuthMode: AccountAuthMode = supportedAuthModes.includes(formState.authMode)
     ? formState.authMode
     : recommendedAuthForScope;
 
@@ -352,9 +389,7 @@ export function AddAccountForm({
           effectiveDetection?.authHelpUrl ??
           activePresetFallback?.authHelpUrl ??
           null)
-      : (effectiveDetection?.authHelpUrl ??
-          activePresetFallback?.authHelpUrl ??
-          null),
+      : (effectiveDetection?.authHelpUrl ?? activePresetFallback?.authHelpUrl ?? null),
   );
 
   const handleSelectPreset = (preset: ProviderPreset) => {
@@ -370,9 +405,7 @@ export function AddAccountForm({
     const presetCopy = getLocalizedProviderPresetCopy(preset.providerId);
     setFormState((prev) => ({
       ...prev,
-      displayName: userCustomizedDisplayNameRef.current
-        ? prev.displayName
-        : presetCopy.title,
+      displayName: userCustomizedDisplayNameRef.current ? prev.displayName : presetCopy.title,
       authMode: preset.recommendedAuth,
       imapHost: preset.imapHost,
       imapPort: String(preset.imapPort),
@@ -386,11 +419,14 @@ export function AddAccountForm({
     if (!supportedAuthModes.includes(nextMode)) {
       return;
     }
+
     userSelectedAuthModeRef.current = true;
     clearConnectionFeedback();
+
     if (nextMode !== "oauth2Pkce") {
       clearEphemeralOAuth();
     }
+
     setFormState((prev) => ({
       ...prev,
       authMode: nextMode,
@@ -400,25 +436,27 @@ export function AddAccountForm({
       if (!prev.secret) {
         return prev;
       }
+
       const next = { ...prev };
       delete next.secret;
+
       return next;
     });
+
     if (submitError) {
       setSubmitError(null);
     }
   };
 
-  const updateField = <K extends AccountFieldName>(
-    field: K,
-    value: AccountFormState[K],
-  ) => {
+  const updateField = <K extends AccountFieldName>(field: K, value: AccountFormState[K]) => {
     if (field === "displayName") {
       userCustomizedDisplayNameRef.current = true;
     }
+
     if (field === "authMode") {
       userSelectedAuthModeRef.current = true;
     }
+
     if (
       field === "imapHost" ||
       field === "imapPort" ||
@@ -427,11 +465,13 @@ export function AddAccountForm({
     ) {
       userCustomizedServersRef.current = true;
     }
+
     if (field === "email") {
       setPresetPriority(false);
       lastAppliedSignatureRef.current = null;
       clearEphemeralOAuth();
     }
+
     if (field !== "displayName") {
       clearConnectionFeedback();
     }
@@ -441,34 +481,34 @@ export function AddAccountForm({
       if (!prev[field]) {
         return prev;
       }
+
       const next = { ...prev };
       delete next[field];
+
       return next;
     });
+
     if (submitError) {
       setSubmitError(null);
     }
   };
 
-  const secretCopy = getSecretFieldCopy(
-    effectiveProviderId,
-    effectiveAuthMode,
-    effectiveSetupHint,
-  );
+  const secretCopy = getSecretFieldCopy(effectiveProviderId, effectiveAuthMode, effectiveSetupHint);
 
   const resolveEffectiveSecret = (): string =>
-    effectiveAuthMode === "oauth2Pkce"
-      ? (oauthTokenPayloadRef.current ?? "")
-      : formState.secret;
+    effectiveAuthMode === "oauth2Pkce" ? (oauthTokenPayloadRef.current ?? "") : formState.secret;
 
   const validateForAction = (requireDisplayName: boolean): AccountFormErrors => {
     const errors: AccountFormErrors = {};
+
     if (!isDetectableEmail(formState.email)) {
       errors.email = t("addAccount.emailInvalid");
     }
+
     if (requireDisplayName && formState.displayName.trim().length === 0) {
       errors.displayName = t("addAccount.displayNameRequired");
     }
+
     if (effectiveAuthMode === "oauth2Pkce") {
       if (resolveEffectiveSecret().trim().length === 0) {
         errors.secret = t("addAccount.secretRequiredOauth");
@@ -478,13 +518,17 @@ export function AddAccountForm({
     }
 
     const imapPort = parseOptionalPort(formState.imapPort);
+
     if (imapPort !== undefined && Number.isNaN(imapPort)) {
       errors.imapPort = t("addAccount.imapPortInvalid");
     }
+
     const smtpPort = parseOptionalPort(formState.smtpPort);
+
     if (smtpPort !== undefined && Number.isNaN(smtpPort)) {
       errors.smtpPort = t("addAccount.smtpPortInvalid");
     }
+
     return errors;
   };
 
@@ -498,15 +542,18 @@ export function AddAccountForm({
         description: msg,
       });
       emailInputRef.current?.focus();
+
       return;
     }
 
     let helpUrl = effectiveHelpUrl;
+
     if (!helpUrl) {
       try {
         const detected = await transport.detectMailProvider({
           email: formState.email.trim(),
         });
+
         helpUrl = getSafeHelpUrl(
           effectiveAuthMode === "oauth2Pkce"
             ? (detected.oauthHelpUrl ?? detected.authHelpUrl ?? null)
@@ -523,6 +570,7 @@ export function AddAccountForm({
         title: t("addAccount.authGuideUnavailableTitle"),
         description: t("addAccount.authGuideUnavailableDescription"),
       });
+
       return;
     }
 
@@ -545,17 +593,16 @@ export function AddAccountForm({
     }
   }, [effectiveAuthMode, effectiveHelpUrl, formState.email, t, transport]);
 
-  const handleStartOAuth = async (options?: {
-    openBrowser?: boolean;
-    autoCopyUrl?: boolean;
-  }) => {
+  const handleStartOAuth = async (options?: { openBrowser?: boolean; autoCopyUrl?: boolean }) => {
     if (isAuthorizingOAuth || isCreating) {
       return;
     }
+
     const targetProviderId = effectiveProviderId ?? "gmail";
     const trimmedClientId = clientIdOverride.trim();
     const enteredClientSecret = clientSecretOverride;
     const trimmedClientSecret = enteredClientSecret.trim();
+
     const isCustomCredentialMode =
       showCustomCredentials ||
       oauthState?.status === "clientIdRequired" ||
@@ -565,11 +612,14 @@ export function AddAccountForm({
       if (trimmedClientId.length === 0) {
         setOauthError(t("addAccount.oauthClientIdRequired"));
         oauthClientIdInputRef.current?.focus();
+
         return;
       }
+
       if (targetProviderId === "gmail" && trimmedClientSecret.length === 0) {
         setOauthError(t("addAccount.oauthClientSecretRequired"));
         oauthClientSecretInputRef.current?.focus();
+
         return;
       }
     }
@@ -578,14 +628,21 @@ export function AddAccountForm({
     setSubmitError(null);
     clearConnectionFeedback();
 
-    const tokenBox: { value: string | null } = { value: null };
+    interface TokenBox {
+      value: string | null;
+    }
+
+    const tokenBox: TokenBox = { value: null };
+
     const sessionId =
-      typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
+      typeof crypto !== "undefined" && "randomUUID" in crypto
         ? crypto.randomUUID()
         : `oauth-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+
     activeOAuthSessionIdRef.current = sessionId;
     pendingAutoCopyAuthUrlRef.current = Boolean(options?.autoCopyUrl);
     setActiveAuthUrl(null);
+
     try {
       const sanitizedResult = await startOAuthLogin(
         {
@@ -607,30 +664,37 @@ export function AddAccountForm({
 
       if (sanitizedResult.status === "authorized") {
         const tokenValue = tokenBox.value?.trim() ?? "";
+
         if (tokenValue.length === 0) {
           oauthTokenPayloadRef.current = null;
           setOauthState(null);
           setOauthError(t("addAccount.oauthMissingToken"));
+
           return;
         }
 
         oauthTokenPayloadRef.current = tokenValue;
+
         const safeUiState: SanitizedOAuthState = {
           status: sanitizedResult.status,
           email: sanitizedResult.email,
           accessTokenExpiresAt: sanitizedResult.accessTokenExpiresAt,
           message: sanitizedResult.message,
         };
+
         setOauthState(safeUiState);
         setFieldErrors((prev) => {
           if (!prev.secret && !prev.email) {
             return prev;
           }
+
           const next = { ...prev };
           delete next.secret;
           delete next.email;
+
           return next;
         });
+
         if (sanitizedResult.email) {
           const authorizedEmail = sanitizedResult.email;
           setFormState((prev) => ({
@@ -638,21 +702,23 @@ export function AddAccountForm({
             email: prev.email.trim() ? prev.email : authorizedEmail,
             displayName: prev.displayName.trim()
               ? prev.displayName
-              : (currentDetection?.displayName ??
-                (selectedPreset
-                  ? getLocalizedProviderPresetCopy(selectedPreset.providerId).title
-                  : undefined) ??
-                targetProviderId),
+              : ((presetPriority
+                  ? selectedPreset
+                    ? getLocalizedProviderPresetCopy(selectedPreset.providerId).title
+                    : undefined
+                  : (currentDetection?.displayName ??
+                    (selectedPreset
+                      ? getLocalizedProviderPresetCopy(selectedPreset.providerId).title
+                      : undefined))) ?? targetProviderId),
           }));
         }
       } else {
         oauthTokenPayloadRef.current = null;
-        if (
-          sanitizedResult.status === "clientIdRequired" ||
-          trimmedClientId.length > 0
-        ) {
+
+        if (sanitizedResult.status === "clientIdRequired" || trimmedClientId.length > 0) {
           setShowCustomCredentials(true);
         }
+
         setOauthState({
           status: sanitizedResult.status,
           email: sanitizedResult.email,
@@ -663,16 +729,14 @@ export function AddAccountForm({
     } catch (error) {
       setClientSecretOverride("");
       oauthTokenPayloadRef.current = null;
+
       if (trimmedClientId.length > 0) {
         setShowCustomCredentials(true);
       }
+
       setOauthState(null);
       setOauthError(
-        sanitizeCredentialError(
-          error,
-          enteredClientSecret,
-          t("addAccount.oauthFailed"),
-        ),
+        sanitizeCredentialError(error, enteredClientSecret, t("addAccount.oauthFailed")),
       );
     } finally {
       pendingAutoCopyAuthUrlRef.current = false;
@@ -685,8 +749,10 @@ export function AddAccountForm({
   const handleCopyAuthUrl = async () => {
     if (activeAuthUrl) {
       await copyTextToClipboard(activeAuthUrl);
+
       return;
     }
+
     if (!isAuthorizingOAuth) {
       await handleStartOAuth({ openBrowser: false, autoCopyUrl: true });
     }
@@ -696,6 +762,7 @@ export function AddAccountForm({
     if (!activeAuthUrl) {
       return;
     }
+
     try {
       if (transport.openExternalUrl) {
         await transport.openExternalUrl(activeAuthUrl);
@@ -709,9 +776,11 @@ export function AddAccountForm({
 
   const handleCancelOAuth = useCallback(() => {
     const sid = activeOAuthSessionIdRef.current;
+
     if (!sid) {
       return;
     }
+
     cancelOAuthMutation.mutate({ sessionId: sid });
   }, [cancelOAuthMutation]);
 
@@ -721,25 +790,16 @@ export function AddAccountForm({
       presetPriority ||
       isDetectionCurrent ||
       Boolean(matchingSelectedPreset);
-    const imapPort = useAdvancedValues
-      ? parseOptionalPort(formState.imapPort)
-      : undefined;
-    const smtpPort = useAdvancedValues
-      ? parseOptionalPort(formState.smtpPort)
-      : undefined;
+
+    const imapPort = useAdvancedValues ? parseOptionalPort(formState.imapPort) : undefined;
+    const smtpPort = useAdvancedValues ? parseOptionalPort(formState.smtpPort) : undefined;
 
     return {
       providerId: effectiveProviderId,
-      imapHost: useAdvancedValues
-        ? formState.imapHost.trim() || undefined
-        : undefined,
-      imapPort:
-        imapPort !== undefined && !Number.isNaN(imapPort) ? imapPort : undefined,
-      smtpHost: useAdvancedValues
-        ? formState.smtpHost.trim() || undefined
-        : undefined,
-      smtpPort:
-        smtpPort !== undefined && !Number.isNaN(smtpPort) ? smtpPort : undefined,
+      imapHost: useAdvancedValues ? formState.imapHost.trim() || undefined : undefined,
+      imapPort: imapPort !== undefined && !Number.isNaN(imapPort) ? imapPort : undefined,
+      smtpHost: useAdvancedValues ? formState.smtpHost.trim() || undefined : undefined,
+      smtpPort: smtpPort !== undefined && !Number.isNaN(smtpPort) ? smtpPort : undefined,
     };
   };
 
@@ -747,12 +807,16 @@ export function AddAccountForm({
     if (isTestingConnection || isCreating) {
       return;
     }
+
     const errors = validateForAction(false);
+
     if (Object.keys(errors).length > 0) {
       setFieldErrors(errors);
+
       if (errors.imapPort || errors.smtpPort) {
         setAdvancedOpen(true);
       }
+
       return;
     }
 
@@ -768,30 +832,31 @@ export function AddAccountForm({
         authMode: effectiveAuthMode,
         secret: activeSecret,
       });
+
       setConnectionResult(result);
     } catch (error) {
       setConnectionError(
-        sanitizeCredentialError(
-          error,
-          activeSecret,
-          t("addAccount.testConnectionFailed"),
-        ),
+        sanitizeCredentialError(error, activeSecret, t("addAccount.testConnectionFailed")),
       );
     }
   };
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+
     if (submittingRef.current || isCreating) {
       return;
     }
 
     const errors = validateForAction(true);
+
     if (Object.keys(errors).length > 0) {
       setFieldErrors(errors);
+
       if (errors.imapPort || errors.smtpPort) {
         setAdvancedOpen(true);
       }
+
       return;
     }
 
@@ -824,11 +889,7 @@ export function AddAccountForm({
       });
     } catch (error) {
       setSubmitError(
-        sanitizeCredentialError(
-          error,
-          submittedSecret,
-          t("addAccount.submitErrorFallback"),
-        ),
+        sanitizeCredentialError(error, submittedSecret, t("addAccount.submitErrorFallback")),
       );
     } finally {
       submittingRef.current = false;
@@ -855,178 +916,154 @@ export function AddAccountForm({
       className="flex min-h-0 flex-1 flex-col overflow-hidden"
     >
       <DialogBody className="space-y-4">
-      {submitError && (
-        <Alert variant="destructive">
-          <AlertTitle>{t("addAccount.submitErrorTitle")}</AlertTitle>
-          <AlertDescription>{submitError}</AlertDescription>
-        </Alert>
-      )}
-
-      <ProviderPresetGrid
-        selectedPresetId={selectedPresetId}
-        detectedProviderId={currentDetection?.providerId}
-        presetPriority={presetPriority}
-        disabled={isCreating}
-        onSelectPreset={handleSelectPreset}
-      />
-
-      {/* Email Address */}
-      <div className="space-y-1.5">
-        <label
-          htmlFor={fieldIds.email}
-          className="block text-xs font-medium text-foreground"
-        >
-          {t("addAccount.emailLabel")}
-        </label>
-        <Input
-          ref={emailInputRef}
-          id={fieldIds.email}
-          name="accountEmail"
-          type="email"
-          value={formState.email}
-          onChange={(event) => updateField("email", event.target.value)}
-          placeholder={
-            selectedPreset?.defaultEmailPlaceholder ??
-            t("addAccount.emailPlaceholder")
-          }
-          disabled={isCreating}
-          autoComplete="off"
-          spellCheck={false}
-          aria-invalid={Boolean(fieldErrors.email)}
-          aria-describedby={fieldErrors.email ? `${fieldIds.email}-err` : undefined}
-        />
-        {fieldErrors.email && (
-          <p id={`${fieldIds.email}-err`} role="alert" className="text-xs text-destructive">
-            {fieldErrors.email}
-          </p>
+        {submitError && (
+          <Alert variant="destructive">
+            <AlertTitle>{t("addAccount.submitErrorTitle")}</AlertTitle>
+            <AlertDescription>{submitError}</AlertDescription>
+          </Alert>
         )}
-      </div>
 
-      {/* Dynamic Supported Auth Mode Selector (WCAG 2.1 AA toggle group) */}
-      <fieldset className="space-y-1.5">
-        <legend className="text-xs font-medium text-foreground">
-          {t("addAccount.authModeLegend")}
-        </legend>
-        <div className="flex flex-wrap gap-1.5">
-          {supportedAuthModes.map((mode) => {
-            const isSelected = effectiveAuthMode === mode;
-            const Icon = mode === "oauth2Pkce" ? GlobeIcon : KeyRoundIcon;
-            return (
-              <button
-                key={mode}
-                type="button"
-                aria-pressed={isSelected}
-                disabled={isCreating}
-                onClick={() => handleSelectAuthMode(mode)}
-                className={cn(
-                  "inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1.5 text-xs transition-colors focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none disabled:opacity-50",
-                  isSelected
-                    ? "border-foreground bg-muted font-medium text-foreground"
-                    : "border-border bg-background text-muted-foreground hover:bg-muted/40 hover:text-foreground",
-                )}
-              >
-                <Icon className="size-3.5 shrink-0" aria-hidden="true" />
-                <span>{getAuthModeChoiceLabel(mode)}</span>
-              </button>
-            );
-          })}
+        <ProviderPresetGrid
+          selectedPresetId={selectedPresetId}
+          detectedProviderId={currentDetection?.providerId}
+          presetPriority={presetPriority}
+          disabled={isCreating}
+          onSelectPreset={handleSelectPreset}
+        />
+
+        {/* Email Address */}
+        <div className="space-y-1.5">
+          <label htmlFor={fieldIds.email} className="block text-xs font-medium text-foreground">
+            {t("addAccount.emailLabel")}
+          </label>
+          <Input
+            ref={emailInputRef}
+            id={fieldIds.email}
+            name="accountEmail"
+            type="email"
+            value={formState.email}
+            onChange={(event) => updateField("email", event.target.value)}
+            placeholder={
+              selectedPreset?.defaultEmailPlaceholder ?? t("addAccount.emailPlaceholder")
+            }
+            disabled={isCreating}
+            autoComplete="off"
+            spellCheck={false}
+            aria-invalid={Boolean(fieldErrors.email)}
+            aria-describedby={fieldErrors.email ? `${fieldIds.email}-err` : undefined}
+          />
+          {fieldErrors.email && (
+            <p id={`${fieldIds.email}-err`} role="alert" className="text-xs text-destructive">
+              {fieldErrors.email}
+            </p>
+          )}
         </div>
-      </fieldset>
 
-      {/* Display Name */}
-      <div className="space-y-1.5">
-        <label
-          htmlFor={fieldIds.displayName}
-          className="block text-xs font-medium text-foreground"
-        >
-          {t("addAccount.displayNameLabel")}
-        </label>
-        <Input
-          id={fieldIds.displayName}
-          name="accountDisplayName"
-          value={formState.displayName}
-          onChange={(event) => updateField("displayName", event.target.value)}
-          placeholder={t("addAccount.displayNamePlaceholder")}
-          disabled={isCreating}
-          autoComplete="off"
-          aria-invalid={Boolean(fieldErrors.displayName)}
-          aria-describedby={
-            fieldErrors.displayName ? `${fieldIds.displayName}-err` : undefined
-          }
-        />
-        {fieldErrors.displayName && (
-          <p
-            id={`${fieldIds.displayName}-err`}
-            role="alert"
-            className="text-xs text-destructive"
+        {/* Dynamic Supported Auth Mode Selector (WCAG 2.1 AA toggle group) */}
+        <fieldset className="space-y-1.5">
+          <legend className="text-xs font-medium text-foreground">
+            {t("addAccount.authModeLegend")}
+          </legend>
+          <div className="flex flex-wrap gap-1.5">
+            {supportedAuthModes.map((mode) => (
+              <AuthModeToggleButton
+                key={mode}
+                mode={mode}
+                isSelected={effectiveAuthMode === mode}
+                disabled={isCreating}
+                label={getAuthModeChoiceLabel(mode)}
+                onClick={() => handleSelectAuthMode(mode)}
+              />
+            ))}
+          </div>
+        </fieldset>
+
+        {/* Display Name */}
+        <div className="space-y-1.5">
+          <label
+            htmlFor={fieldIds.displayName}
+            className="block text-xs font-medium text-foreground"
           >
-            {fieldErrors.displayName}
-          </p>
+            {t("addAccount.displayNameLabel")}
+          </label>
+          <Input
+            id={fieldIds.displayName}
+            name="accountDisplayName"
+            value={formState.displayName}
+            onChange={(event) => updateField("displayName", event.target.value)}
+            placeholder={t("addAccount.displayNamePlaceholder")}
+            disabled={isCreating}
+            autoComplete="off"
+            aria-invalid={Boolean(fieldErrors.displayName)}
+            aria-describedby={fieldErrors.displayName ? `${fieldIds.displayName}-err` : undefined}
+          />
+          {fieldErrors.displayName && (
+            <p id={`${fieldIds.displayName}-err`} role="alert" className="text-xs text-destructive">
+              {fieldErrors.displayName}
+            </p>
+          )}
+        </div>
+
+        {/* Auth Flow Branch: OAuth2 PKCE vs Password / App Password / Auth Code */}
+        {effectiveAuthMode === "oauth2Pkce" ? (
+          <OAuthLoginSection
+            fieldIds={fieldIds}
+            providerId={effectiveProviderId ?? "gmail"}
+            emailFallback={formState.email}
+            oauthState={oauthState}
+            oauthError={oauthError}
+            showCustomCredentials={showCustomCredentials}
+            clientIdOverride={clientIdOverride}
+            clientSecretOverride={clientSecretOverride}
+            clientIdInputRef={oauthClientIdInputRef}
+            clientSecretInputRef={oauthClientSecretInputRef}
+            secretError={fieldErrors.secret}
+            isAuthorizing={isAuthorizingOAuth}
+            isSubmitting={isCreating}
+            onClientIdChange={setClientIdOverride}
+            onClientSecretChange={setClientSecretOverride}
+            onToggleCustomCredentials={handleToggleCustomCredentials}
+            onResetCustomCredentials={handleResetCustomCredentials}
+            onStartOAuth={() => void handleStartOAuth()}
+            activeAuthUrl={activeAuthUrl}
+            onCopyAuthUrl={() => void handleCopyAuthUrl()}
+            onReopenAuthUrl={() => void handleReopenAuthUrl()}
+            onCancelOAuth={handleCancelOAuth}
+          />
+        ) : (
+          <PasswordCredentialSection
+            secretInputId={fieldIds.secret}
+            secret={formState.secret}
+            secretCopy={secretCopy}
+            showHelpGuide={!isDetectableEmail(formState.email) || Boolean(effectiveHelpUrl)}
+            secretError={fieldErrors.secret}
+            disabled={isCreating}
+            onChangeSecret={(value) => updateField("secret", value)}
+            onOpenAuthGuide={() => void handleOpenAuthGuide()}
+          />
         )}
-      </div>
 
-      {/* Auth Flow Branch: OAuth2 PKCE vs Password / App Password / Auth Code */}
-      {effectiveAuthMode === "oauth2Pkce" ? (
-        <OAuthLoginSection
+        <ConnectionTestBanner
+          connectionResult={connectionResult}
+          connectionError={connectionError}
+        />
+
+        <AdvancedServerFields
+          open={advancedOpen}
+          onToggleOpen={() => setAdvancedOpen((prev) => !prev)}
           fieldIds={fieldIds}
-          providerId={effectiveProviderId ?? "gmail"}
-          emailFallback={formState.email}
-          oauthState={oauthState}
-          oauthError={oauthError}
-          showCustomCredentials={showCustomCredentials}
-          clientIdOverride={clientIdOverride}
-          clientSecretOverride={clientSecretOverride}
-          clientIdInputRef={oauthClientIdInputRef}
-          clientSecretInputRef={oauthClientSecretInputRef}
-          secretError={fieldErrors.secret}
-          isAuthorizing={isAuthorizingOAuth}
-          isSubmitting={isCreating}
-          onClientIdChange={setClientIdOverride}
-          onClientSecretChange={setClientSecretOverride}
-          onToggleCustomCredentials={handleToggleCustomCredentials}
-          onResetCustomCredentials={handleResetCustomCredentials}
-          onStartOAuth={() => void handleStartOAuth()}
-          activeAuthUrl={activeAuthUrl}
-          onCopyAuthUrl={() => void handleCopyAuthUrl()}
-          onReopenAuthUrl={() => void handleReopenAuthUrl()}
-          onCancelOAuth={handleCancelOAuth}
-        />
-      ) : (
-        <PasswordCredentialSection
-          secretInputId={fieldIds.secret}
-          secret={formState.secret}
-          secretCopy={secretCopy}
-          showHelpGuide={
-            !isDetectableEmail(formState.email) || Boolean(effectiveHelpUrl)
-          }
-          secretError={fieldErrors.secret}
+          authMode={effectiveAuthMode}
+          supportedAuthModes={supportedAuthModes}
+          imapHost={formState.imapHost}
+          imapPort={formState.imapPort}
+          smtpHost={formState.smtpHost}
+          smtpPort={formState.smtpPort}
+          imapPortError={fieldErrors.imapPort}
+          smtpPortError={fieldErrors.smtpPort}
           disabled={isCreating}
-          onChangeSecret={(value) => updateField("secret", value)}
-          onOpenAuthGuide={() => void handleOpenAuthGuide()}
+          onSelectAuthMode={handleSelectAuthMode}
+          onChangeField={(field, value) => updateField(field, value)}
         />
-      )}
-
-      <ConnectionTestBanner
-        connectionResult={connectionResult}
-        connectionError={connectionError}
-      />
-
-      <AdvancedServerFields
-        open={advancedOpen}
-        onToggleOpen={() => setAdvancedOpen((prev) => !prev)}
-        fieldIds={fieldIds}
-        authMode={effectiveAuthMode}
-        supportedAuthModes={supportedAuthModes}
-        imapHost={formState.imapHost}
-        imapPort={formState.imapPort}
-        smtpHost={formState.smtpHost}
-        smtpPort={formState.smtpPort}
-        imapPortError={fieldErrors.imapPort}
-        smtpPortError={fieldErrors.smtpPort}
-        disabled={isCreating}
-        onSelectAuthMode={handleSelectAuthMode}
-        onChangeField={(field, value) => updateField(field, value)}
-      />
       </DialogBody>
 
       <DialogFooter className="flex-wrap gap-2 sm:justify-between">
@@ -1037,6 +1074,7 @@ export function AddAccountForm({
           disabled={isTestingConnection || isCreating || isAuthorizingOAuth}
           onClick={() => void handleTestConnection()}
           className="gap-1.5"
+          {...testConnIcon.triggerProps}
         >
           {isTestingConnection ? (
             <>
@@ -1045,27 +1083,17 @@ export function AddAccountForm({
             </>
           ) : (
             <>
-              <PlugZapIcon className="size-3.5" aria-hidden="true" />
+              <PlugZapIcon size={14} className="size-3.5" {...testConnIcon.iconProps} />
               {t("addAccount.testConnection")}
             </>
           )}
         </Button>
 
         <div className="flex items-center gap-2">
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            disabled={isCreating}
-            onClick={onClose}
-          >
+          <Button type="button" variant="outline" size="sm" disabled={isCreating} onClick={onClose}>
             {t("common.cancel")}
           </Button>
-          <Button
-            type="submit"
-            size="sm"
-            disabled={isCreating || isAuthorizingOAuth}
-          >
+          <Button type="submit" size="sm" disabled={isCreating || isAuthorizingOAuth}>
             {isCreating ? (
               <>
                 <Loader2Icon className="size-3.5 animate-spin" aria-hidden="true" />

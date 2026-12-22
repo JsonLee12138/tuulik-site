@@ -1,7 +1,7 @@
 ---
 import releasesData from '../data/releases.json';
 import { getCopy, type Locale } from '../i18n';
-import type { ChangelogEntry } from '../lib/releases-client';
+import type { ChangelogEntry, ReleasesPayload } from '../lib/releases-client';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Header from './Header.astro';
 import Footer from './Footer.astro';
@@ -9,11 +9,13 @@ import ChangelogList from './ChangelogList';
 
 interface Props {
   locale: Locale;
+  releases?: ReleasesPayload;
 }
 
-const { locale } = Astro.props;
+const { locale, releases } = Astro.props;
 const copy = getCopy(locale);
-const initialEntries = (releasesData.changelog ?? []) as unknown as ChangelogEntry[];
+const effectiveReleases = releases ?? (releasesData as unknown as ReleasesPayload);
+const initialEntries = (effectiveReleases.changelog ?? []) as unknown as ChangelogEntry[];
 ---
 
 <BaseLayout
@@ -21,8 +23,9 @@ const initialEntries = (releasesData.changelog ?? []) as unknown as ChangelogEnt
   title={copy.meta.changelogTitle}
   description={copy.meta.changelogDescription}
   subpath="changelog"
+  releases={effectiveReleases}
 >
-  <Header locale={locale} subpath="changelog" />
+  <Header locale={locale} subpath="changelog" releases={effectiveReleases} />
 
   <main class="min-h-[75vh] bg-canvas">
     <div class="mx-auto max-w-[1040px] px-4 py-12 sm:px-6 sm:py-16 flex flex-col gap-10">

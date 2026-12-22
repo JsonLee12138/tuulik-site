@@ -1,28 +1,21 @@
 import { useMemo, useState } from "react";
+import { KeyRoundIcon, PencilIcon, Trash2Icon } from "@animateicons/react/lucide";
 import {
   AlertTriangleIcon,
-  KeyRoundIcon,
   Loader2Icon,
   MailIcon,
   MailPlusIcon,
-  PencilIcon,
-  PlusIcon,
   RefreshCwIcon,
   ShieldCheckIcon,
-  Trash2Icon,
 } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import { AnimatedIconButton } from "@/components/settings/animated-icon-button";
+import { PlusIcon as AnimatedPlusIcon } from "@/lib/animated-icons";
 import { requestReauthorizeAccount } from "@/hooks/use-daemon-events";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   Empty,
   EmptyContent,
@@ -60,15 +53,27 @@ function resolveAuthMethodBadge(
     imapTls: string;
   },
 ): string {
+  if (account.authMode === "oauth2Pkce") {
+    return labels.oauth;
+  }
+
+  if (account.authMode === "appPassword" || account.authMode === "basicTls") {
+    return labels.appPasswordOrCode;
+  }
+
   const emailLower = account.email.trim().toLowerCase();
-  const matchedCredential = credentials.find(
+  const idMatch = credentials.find((cred) => cred.id === account.id);
+
+  const emailMatches = credentials.filter(
     (cred) => cred.accountOrProvider.trim().toLowerCase() === emailLower,
   );
+
+  const matchedCredential = idMatch ?? (emailMatches.length === 1 ? emailMatches[0] : undefined);
+
   if (matchedCredential) {
-    return matchedCredential.kind === "mailOauthToken"
-      ? labels.oauth
-      : labels.appPasswordOrCode;
+    return matchedCredential.kind === "mailOauthToken" ? labels.oauth : labels.appPasswordOrCode;
   }
+
   switch (account.providerId) {
     case "gmail":
     case "outlook":
@@ -96,24 +101,24 @@ export function AccountsSettingsPanel() {
   const [syncingAccountId, setSyncingAccountId] = useState<string | null>(null);
 
   const accounts = useMemo(() => accountsQuery.data ?? [], [accountsQuery.data]);
-  const credentials = useMemo(
-    () => credentialsQuery.data ?? [],
-    [credentialsQuery.data],
-  );
+  const credentials = useMemo(() => credentialsQuery.data ?? [], [credentialsQuery.data]);
   const anyAccountSyncing = accounts.some((item) => item.syncStatus === "syncing");
+
   const isAllSyncing =
     (syncMutation.isPending && syncingAccountId === "__all__") || anyAccountSyncing;
 
   const handleSync = async (account?: AccountSummary) => {
     const targetId = account?.id;
+
     if (syncMutation.isPending) {
       return;
     }
+
     setSyncingAccountId(targetId ?? "__all__");
+
     try {
-      const result = await syncMutation.mutateAsync(
-        targetId ? { accountId: targetId } : {},
-      );
+      const result = await syncMutation.mutateAsync(targetId ? { accountId: targetId } : {});
+
       if (result.errors.length > 0) {
         const firstErr = formatUserFacingSyncError(result.errors[0]?.message);
         toast.add({
@@ -128,10 +133,7 @@ export function AccountsSettingsPanel() {
       toast.add({
         type: "error",
         title: t("sync:toast.syncRequestFailedTitle"),
-        description: formatUserFacingSyncError(
-          error,
-          t("sync:toast.syncRequestFailedDescription"),
-        ),
+        description: formatUserFacingSyncError(error, t("sync:toast.syncRequestFailedDescription")),
       });
     } finally {
       setSyncingAccountId(null);
@@ -164,24 +166,23 @@ export function AccountsSettingsPanel() {
                   className="h-8 gap-1.5 text-xs"
                 >
                   <RefreshCwIcon
-                    className={cn(
-                      "size-3.5",
-                      isAllSyncing && "animate-spin",
-                    )}
+                    className={cn("size-3.5", isAllSyncing && "animate-spin")}
                     aria-hidden="true"
                   />
                   <span>{t("settings:accounts.syncAll")}</span>
                 </Button>
               )}
-              <Button
+              <AnimatedIconButton
                 type="button"
                 size="sm"
                 onClick={() => setAddAccountOpen(true)}
                 className="h-8 gap-1.5 text-xs"
+                renderIcon={(iconProps) => (
+                  <AnimatedPlusIcon size={14} className="size-3.5" {...iconProps} />
+                )}
               >
-                <PlusIcon className="size-3.5" aria-hidden="true" />
                 <span>{t("settings:accounts.addNew")}</span>
-              </Button>
+              </AnimatedIconButton>
             </div>
           </div>
           <CardDescription className="text-xs">
@@ -229,32 +230,30 @@ export function AccountsSettingsPanel() {
                 <EmptyMedia variant="icon">
                   <MailPlusIcon className="size-5" aria-hidden="true" />
                 </EmptyMedia>
-                <EmptyTitle className="text-sm">
-                  {t("settings:accounts.emptyTitle")}
-                </EmptyTitle>
+                <EmptyTitle className="text-sm">{t("settings:accounts.emptyTitle")}</EmptyTitle>
                 <EmptyDescription className="text-xs">
                   {t("settings:accounts.emptyDescription")}
                 </EmptyDescription>
               </EmptyHeader>
               <EmptyContent>
-                <Button
+                <AnimatedIconButton
                   type="button"
                   size="sm"
                   onClick={() => setAddAccountOpen(true)}
                   className="gap-1.5"
+                  renderIcon={(iconProps) => (
+                    <AnimatedPlusIcon size={14} className="size-3.5" {...iconProps} />
+                  )}
                 >
-                  <PlusIcon className="size-3.5" aria-hidden="true" />
                   {t("settings:accounts.addFirst")}
-                </Button>
+                </AnimatedIconButton>
               </EmptyContent>
             </Empty>
           ) : (
-            <ul
-              aria-label={t("settings:accounts.listAriaLabel")}
-              className="space-y-2.5"
-            >
+            <ul aria-label={t("settings:accounts.listAriaLabel")} className="space-y-2.5">
               {accounts.map((account) => {
                 const syncMeta = getLocalizedSyncStatusMeta(account.syncStatus);
+
                 const authLabel = resolveAuthMethodBadge(account, credentials, {
                   oauth: t("settings:accounts.authBadge.oauth"),
                   appPasswordOrCode: t("settings:accounts.authBadge.appPasswordOrCode"),
@@ -262,6 +261,7 @@ export function AccountsSettingsPanel() {
                   appAuthCode: t("settings:accounts.authBadge.appAuthCode"),
                   imapTls: t("settings:accounts.authBadge.imapTls"),
                 });
+
                 const isSyncingThis =
                   account.syncStatus === "syncing" ||
                   (syncMutation.isPending &&
@@ -280,7 +280,10 @@ export function AccountsSettingsPanel() {
                         <Badge variant="secondary" className="h-4.5 rounded-sm px-1.5 text-[10px]">
                           {getProviderLabel(account.providerId)}
                         </Badge>
-                        <Badge variant="outline" className="h-4.5 gap-1 rounded-sm px-1.5 text-[10px]">
+                        <Badge
+                          variant="outline"
+                          className="h-4.5 gap-1 rounded-sm px-1.5 text-[10px]"
+                        >
                           <ShieldCheckIcon className="size-2.5" aria-hidden="true" />
                           {authLabel}
                         </Badge>
@@ -317,27 +320,24 @@ export function AccountsSettingsPanel() {
 
                     <div className="flex shrink-0 items-center gap-1.5">
                       {account.syncStatus === "authExpired" && (
-                        <Button
+                        <AnimatedIconButton
                           type="button"
                           variant="default"
                           size="xs"
-                          onClick={() =>
-                            requestReauthorizeAccount(
-                              account.id,
-                              account.lastError,
-                            )
-                          }
+                          onClick={() => requestReauthorizeAccount(account.id, account.lastError)}
                           aria-label={t("settings:accounts.reauthorizeAria", {
                             email: account.email,
                           })}
                           className="h-7 gap-1 px-2.5 text-[11px]"
+                          renderIcon={(iconProps) => (
+                            <KeyRoundIcon size={12} className="size-3" {...iconProps} />
+                          )}
                         >
-                          <KeyRoundIcon className="size-3" aria-hidden="true" />
                           <span>{t("settings:accounts.reauthorize")}</span>
-                        </Button>
+                        </AnimatedIconButton>
                       )}
 
-                      <Button
+                      <AnimatedIconButton
                         type="button"
                         variant="outline"
                         size="xs"
@@ -346,10 +346,12 @@ export function AccountsSettingsPanel() {
                           email: account.email,
                         })}
                         className="h-7 gap-1 px-2.5 text-[11px]"
+                        renderIcon={(iconProps) => (
+                          <PencilIcon size={12} className="size-3" {...iconProps} />
+                        )}
                       >
-                        <PencilIcon className="size-3" aria-hidden="true" />
                         <span>{t("settings:accounts.editAccount")}</span>
-                      </Button>
+                      </AnimatedIconButton>
 
                       <Button
                         type="button"
@@ -370,7 +372,7 @@ export function AccountsSettingsPanel() {
                         <span>{t("settings:accounts.syncNow")}</span>
                       </Button>
 
-                      <Button
+                      <AnimatedIconButton
                         type="button"
                         variant="ghost"
                         size="xs"
@@ -379,10 +381,12 @@ export function AccountsSettingsPanel() {
                           email: account.email,
                         })}
                         className="h-7 gap-1 px-2 text-[11px] text-destructive hover:bg-destructive/10 hover:text-destructive"
+                        renderIcon={(iconProps) => (
+                          <Trash2Icon size={12} className="size-3" {...iconProps} />
+                        )}
                       >
-                        <Trash2Icon className="size-3" aria-hidden="true" />
                         <span>{t("settings:accounts.deleteAccount")}</span>
-                      </Button>
+                      </AnimatedIconButton>
                     </div>
                   </li>
                 );
@@ -392,10 +396,7 @@ export function AccountsSettingsPanel() {
         </CardContent>
       </Card>
 
-      <AddAccountDialog
-        open={addAccountOpen}
-        onOpenChange={setAddAccountOpen}
-      />
+      <AddAccountDialog open={addAccountOpen} onOpenChange={setAddAccountOpen} />
 
       <EditAccountDialog
         account={editTarget}
@@ -407,10 +408,7 @@ export function AccountsSettingsPanel() {
         }}
       />
 
-      <DeleteAccountDialog
-        target={deleteTarget}
-        onClose={() => setDeleteTarget(null)}
-      />
+      <DeleteAccountDialog target={deleteTarget} onClose={() => setDeleteTarget(null)} />
     </div>
   );
 }

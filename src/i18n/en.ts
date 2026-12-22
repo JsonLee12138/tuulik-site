@@ -132,8 +132,8 @@ export const en: SiteCopy = {
         },
         {
           key: "assistant",
-          title: "Let your AI assistant help — you stay in charge",
-          body: "Let your AI assistant search, summarize and organize your mail safely. Deleting or sending always needs your approval.",
+          title: "Built-in AI assistant with A2UI cards — you stay in charge",
+          body: "The floating dock reads your active email or full reply thread to summarize, translate, draft replies, and propose rules. Any archive or delete waits for your approval card.",
         },
       ],
       showcase: {
@@ -226,11 +226,11 @@ export const en: SiteCopy = {
           ],
         },
         assistant: {
-          prompt: "Summarize unread invoices from this week",
-          readResultTitle: "Summarized 3 unread invoices ($418 total)",
-          readResultBadge: "Read-only · Completed",
+          prompt: "Summarize this week's unread invoices and translate the attached notes",
+          readResultTitle: "Summarized 3 unread invoices ($418 total) with inline translation",
+          readResultBadge: "A2UI summary · Read-only",
           pendingTitle: "Archive 14 promotional messages",
-          pendingBadge: "Needs your approval",
+          pendingBadge: "Action card · Needs approval",
           confirmBtn: "Confirm",
           rejectBtn: "Decline",
           approvedMsg: "Confirmed — 14 promotional messages archived.",

@@ -11,18 +11,10 @@ import {
 } from "@lexical/list";
 import { useLexicalComposerContext } from "@lexical/react/LexicalComposerContext";
 import { INSERT_HORIZONTAL_RULE_COMMAND } from "@lexical/react/LexicalHorizontalRuleNode";
-import {
-  $createHeadingNode,
-  $createQuoteNode,
-  $isHeadingNode,
-} from "@lexical/rich-text";
+import { $createHeadingNode, $createQuoteNode, $isHeadingNode } from "@lexical/rich-text";
 import { $setBlocksType } from "@lexical/selection";
 import { INSERT_TABLE_COMMAND } from "@lexical/table";
-import {
-  $findMatchingParent,
-  $getNearestNodeOfType,
-  mergeRegister,
-} from "@lexical/utils";
+import { $findMatchingParent, $getNearestNodeOfType, mergeRegister } from "@lexical/utils";
 import {
   $createParagraphNode,
   $getRoot,
@@ -74,7 +66,11 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Separator } from "@/components/ui/separator";
-import { OPEN_LINK_EDITOR_COMMAND, type EmailBlockType } from "./editor-theme";
+import {
+  OPEN_LINK_EDITOR_COMMAND,
+  type EmailBlockType,
+  type LexicalEditorMode,
+} from "./editor-theme";
 import { ToolbarIconButton } from "./toolbar-tooltip";
 
 interface ToolbarState {
@@ -118,8 +114,10 @@ function getTopLevelBlock(anchorNode: LexicalNode): LexicalNode {
       ? anchorNode
       : $findMatchingParent(anchorNode, (node) => {
           const parent = node.getParent();
+
           return parent !== null && $isRootOrShadowRoot(parent);
         });
+
   return found ?? anchorNode.getTopLevelElementOrThrow();
 }
 
@@ -129,15 +127,15 @@ function resolveBlockType(anchorNode: LexicalNode): EmailBlockType {
   if ($isListNode(element)) {
     const parentList = $getNearestNodeOfType<ListNode>(anchorNode, ListNode);
     const listType = (parentList ?? element).getListType();
-    return listType === "bullet" ||
-      listType === "number" ||
-      listType === "check"
+
+    return listType === "bullet" || listType === "number" || listType === "check"
       ? listType
       : "paragraph";
   }
 
   if ($isHeadingNode(element)) {
     const tag = element.getTag();
+
     if (tag === "h1" || tag === "h2" || tag === "h3") {
       return tag;
     }
@@ -152,10 +150,12 @@ function resolveBlockType(anchorNode: LexicalNode): EmailBlockType {
 
 function getOrSelectEnd(): RangeSelection | null {
   let selection = $getSelection();
+
   if (!$isRangeSelection(selection)) {
     $getRoot().selectEnd();
     selection = $getSelection();
   }
+
   return $isRangeSelection(selection) ? selection : null;
 }
 
@@ -171,21 +171,34 @@ const BLOCK_TYPE_OPTIONS: ReadonlyArray<EmailBlockType> = [
   "code",
 ];
 
+const PROMPT_BLOCK_TYPE_OPTIONS: ReadonlyArray<EmailBlockType> = [
+  "paragraph",
+  "h1",
+  "h2",
+  "h3",
+  "bullet",
+  "number",
+  "quote",
+  "code",
+];
+
 export interface EditorToolbarProps {
   disabled?: boolean;
+  mode?: LexicalEditorMode;
 }
 
 export const EditorToolbar = memo(function EditorToolbar({
   disabled,
+  mode = "email",
 }: EditorToolbarProps) {
+  const isPromptMode = mode === "prompt";
+  const blockTypeOptions = isPromptMode ? PROMPT_BLOCK_TYPE_OPTIONS : BLOCK_TYPE_OPTIONS;
   const { t } = useTranslation("composer");
   const [editor] = useLexicalComposerContext();
 
   const [canUndo, setCanUndo] = useState(false);
   const [canRedo, setCanRedo] = useState(false);
-  const [toolbarState, setToolbarState] = useState<ToolbarState>(
-    INITIAL_TOOLBAR_STATE,
-  );
+  const [toolbarState, setToolbarState] = useState<ToolbarState>(INITIAL_TOOLBAR_STATE);
   const focusRafRef = useRef<number | null>(null);
   const focusTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -194,6 +207,7 @@ export const EditorToolbar = memo(function EditorToolbar({
       if (focusRafRef.current !== null) {
         cancelAnimationFrame(focusRafRef.current);
       }
+
       if (focusTimerRef.current !== null) {
         clearTimeout(focusTimerRef.current);
       }
@@ -203,16 +217,20 @@ export const EditorToolbar = memo(function EditorToolbar({
   const scheduleEditorFocus = useCallback(() => {
     const focusRoot = () => {
       const rootElem = editor.getRootElement();
+
       if (rootElem && document.activeElement !== rootElem) {
         rootElem.focus({ preventScroll: true });
       }
     };
+
     if (focusRafRef.current !== null) {
       cancelAnimationFrame(focusRafRef.current);
     }
+
     if (focusTimerRef.current !== null) {
       clearTimeout(focusTimerRef.current);
     }
+
     focusRafRef.current = requestAnimationFrame(() => {
       focusRafRef.current = null;
       focusRoot();
@@ -248,17 +266,21 @@ export const EditorToolbar = memo(function EditorToolbar({
 
   const syncToolbarState = useCallback(() => {
     const selection = $getSelection();
+
     if (!$isRangeSelection(selection)) {
       return;
     }
 
     const anchorNode = selection.anchor.getNode();
     const element = getTopLevelBlock(anchorNode);
+
     const blockParent = $findMatchingParent(
       anchorNode,
       (node) => $isElementNode(node) && !node.isInline(),
     );
+
     const formatHolder = blockParent ?? element;
+
     const elementFormat: ElementFormatType = $isElementNode(formatHolder)
       ? formatHolder.getFormatType() || "left"
       : "left";
@@ -268,18 +290,16 @@ export const EditorToolbar = memo(function EditorToolbar({
       elementFormat,
       isBold: selection.hasFormat("bold"),
       isItalic: selection.hasFormat("italic"),
-      isUnderline: selection.hasFormat("underline"),
+      isUnderline: isPromptMode ? false : selection.hasFormat("underline"),
       isStrikethrough: selection.hasFormat("strikethrough"),
       isCode: selection.hasFormat("code"),
-      isLink: Boolean(
-        $findMatchingParent(anchorNode, (parent) => $isLinkNode(parent)),
-      ),
+      isLink: isPromptMode
+        ? false
+        : Boolean($findMatchingParent(anchorNode, (parent) => $isLinkNode(parent))),
     };
 
-    setToolbarState((prev) =>
-      isSameToolbarState(prev, nextState) ? prev : nextState,
-    );
-  }, []);
+    setToolbarState((prev) => (isSameToolbarState(prev, nextState) ? prev : nextState));
+  }, [isPromptMode]);
 
   useEffect(() => {
     return mergeRegister(
@@ -292,6 +312,7 @@ export const EditorToolbar = memo(function EditorToolbar({
         SELECTION_CHANGE_COMMAND,
         () => {
           syncToolbarState();
+
           return false;
         },
         COMMAND_PRIORITY_LOW,
@@ -300,6 +321,7 @@ export const EditorToolbar = memo(function EditorToolbar({
         CAN_UNDO_COMMAND,
         (payload) => {
           setCanUndo((prev) => (prev === payload ? prev : payload));
+
           return false;
         },
         COMMAND_PRIORITY_LOW,
@@ -308,6 +330,7 @@ export const EditorToolbar = memo(function EditorToolbar({
         CAN_REDO_COMMAND,
         (payload) => {
           setCanRedo((prev) => (prev === payload ? prev : payload));
+
           return false;
         },
         COMMAND_PRIORITY_LOW,
@@ -318,32 +341,39 @@ export const EditorToolbar = memo(function EditorToolbar({
   const ensureEditorSelectionAndRun = useCallback(
     (fn: () => void) => {
       const rootElem = editor.getRootElement();
+
       const hasSelection = editor.getEditorState().read(() => {
         return $isRangeSelection($getSelection());
       });
+
       if (!hasSelection) {
         editor.focus(() => {
           fn();
         });
+
         return;
       }
+
       if (rootElem && document.activeElement !== rootElem) {
         const nativeSel = window.getSelection();
+
         const selectionInsideRoot =
-          nativeSel !== null &&
-          nativeSel.rangeCount > 0 &&
-          rootElem.contains(nativeSel.anchorNode);
+          nativeSel !== null && nativeSel.rangeCount > 0 && rootElem.contains(nativeSel.anchorNode);
+
         if (!selectionInsideRoot) {
           rootElem.focus({ preventScroll: true });
           editor.focus(() => {
             fn();
           });
+
           return;
         }
+
         if (document.activeElement !== document.body) {
           rootElem.focus({ preventScroll: true });
         }
       }
+
       fn();
     },
     [editor],
@@ -359,22 +389,18 @@ export const EditorToolbar = memo(function EditorToolbar({
   );
 
   const applyBlockType = useCallback(
-    (
-      target: EmailBlockType,
-      options?: { toggleIfActive?: boolean; refocusEditor?: boolean },
-    ) => {
+    (target: EmailBlockType, options?: { toggleIfActive?: boolean; refocusEditor?: boolean }) => {
       const toggleIfActive = options?.toggleIfActive ?? true;
       const refocusEditor = options?.refocusEditor ?? false;
 
       ensureEditorSelectionAndRun(() => {
-        const liveBlockType: EmailBlockType = editor
-          .getEditorState()
-          .read(() => {
-            const selection = $getSelection();
-            return $isRangeSelection(selection)
-              ? resolveBlockType(selection.anchor.getNode())
-              : "paragraph";
-          });
+        const liveBlockType: EmailBlockType = editor.getEditorState().read(() => {
+          const selection = $getSelection();
+
+          return $isRangeSelection(selection)
+            ? resolveBlockType(selection.anchor.getNode())
+            : "paragraph";
+        });
 
         const shouldToggleListOff =
           toggleIfActive &&
@@ -383,13 +409,12 @@ export const EditorToolbar = memo(function EditorToolbar({
 
         if (shouldToggleListOff) {
           editor.dispatchCommand(REMOVE_LIST_COMMAND, undefined);
+
           return;
         }
 
         const resolvedTarget =
-          toggleIfActive &&
-          liveBlockType === target &&
-          (target === "quote" || target === "code")
+          toggleIfActive && liveBlockType === target && (target === "quote" || target === "code")
             ? "paragraph"
             : target;
 
@@ -403,9 +428,11 @@ export const EditorToolbar = memo(function EditorToolbar({
           editor.update(
             () => {
               const selection = getOrSelectEnd();
+
               if (!selection) {
                 return;
               }
+
               if (resolvedTarget === "paragraph") {
                 $setBlocksType(selection, () => $createParagraphNode());
               } else if (
@@ -413,9 +440,7 @@ export const EditorToolbar = memo(function EditorToolbar({
                 resolvedTarget === "h2" ||
                 resolvedTarget === "h3"
               ) {
-                $setBlocksType(selection, () =>
-                  $createHeadingNode(resolvedTarget),
-                );
+                $setBlocksType(selection, () => $createHeadingNode(resolvedTarget));
               } else if (resolvedTarget === "quote") {
                 $setBlocksType(selection, () => $createQuoteNode());
               } else if (resolvedTarget === "code") {
@@ -438,38 +463,46 @@ export const EditorToolbar = memo(function EditorToolbar({
     ensureEditorSelectionAndRun(() => {
       const inList = editor.getEditorState().read(() => {
         const selection = $getSelection();
+
         if (!$isRangeSelection(selection)) {
           return false;
         }
+
         const currentType = resolveBlockType(selection.anchor.getNode());
-        return (
-          currentType === "bullet" ||
-          currentType === "number" ||
-          currentType === "check"
-        );
+
+        return currentType === "bullet" || currentType === "number" || currentType === "check";
       });
+
       if (inList) {
         editor.dispatchCommand(REMOVE_LIST_COMMAND, undefined);
       }
+
       editor.update(
         () => {
           const selection = getOrSelectEnd();
+
           if (!selection) {
             return;
           }
+
           selection.setFormat(0);
+
           for (const node of selection.getNodes()) {
             if ($isTextNode(node) && node.getFormat() !== 0) {
               node.setFormat(0);
             }
           }
+
           $setBlocksType(selection, () => $createParagraphNode());
         },
         { discrete: true },
       );
-      editor.dispatchCommand(FORMAT_ELEMENT_COMMAND, "");
+
+      if (!isPromptMode) {
+        editor.dispatchCommand(FORMAT_ELEMENT_COMMAND, "");
+      }
     });
-  }, [editor, ensureEditorSelectionAndRun]);
+  }, [editor, ensureEditorSelectionAndRun, isPromptMode]);
 
   const {
     blockType,
@@ -509,8 +542,10 @@ export const EditorToolbar = memo(function EditorToolbar({
         value={blockType}
         disabled={disabled}
         onValueChange={(value) => {
-          if (value) {
-            applyBlockType(value as EmailBlockType, {
+          const matchedBlockType = BLOCK_TYPE_OPTIONS.find((option) => option === value);
+
+          if (matchedBlockType) {
+            applyBlockType(matchedBlockType, {
               toggleIfActive: false,
               refocusEditor: true,
             });
@@ -525,7 +560,7 @@ export const EditorToolbar = memo(function EditorToolbar({
           <SelectValue>{getBlockTypeLabel(blockType)}</SelectValue>
         </SelectTrigger>
         <SelectContent>
-          {BLOCK_TYPE_OPTIONS.map((kind) => (
+          {blockTypeOptions.map((kind) => (
             <SelectItem key={kind} value={kind}>
               {getBlockTypeLabel(kind)}
             </SelectItem>
@@ -551,21 +586,21 @@ export const EditorToolbar = memo(function EditorToolbar({
       >
         <ItalicIcon className="size-3.5" aria-hidden="true" />
       </ToolbarIconButton>
-      <ToolbarIconButton
-        active={isUnderline}
-        disabled={disabled}
-        label={t("modal.toolbar.underline")}
-        onClick={() => dispatchWithSelection(FORMAT_TEXT_COMMAND, "underline")}
-      >
-        <UnderlineIcon className="size-3.5" aria-hidden="true" />
-      </ToolbarIconButton>
+      {!isPromptMode && (
+        <ToolbarIconButton
+          active={isUnderline}
+          disabled={disabled}
+          label={t("modal.toolbar.underline")}
+          onClick={() => dispatchWithSelection(FORMAT_TEXT_COMMAND, "underline")}
+        >
+          <UnderlineIcon className="size-3.5" aria-hidden="true" />
+        </ToolbarIconButton>
+      )}
       <ToolbarIconButton
         active={isStrikethrough}
         disabled={disabled}
         label={t("modal.toolbar.strikethrough")}
-        onClick={() =>
-          dispatchWithSelection(FORMAT_TEXT_COMMAND, "strikethrough")
-        }
+        onClick={() => dispatchWithSelection(FORMAT_TEXT_COMMAND, "strikethrough")}
       >
         <StrikethroughIcon className="size-3.5" aria-hidden="true" />
       </ToolbarIconButton>
@@ -577,14 +612,16 @@ export const EditorToolbar = memo(function EditorToolbar({
       >
         <Code2Icon className="size-3.5" aria-hidden="true" />
       </ToolbarIconButton>
-      <ToolbarIconButton
-        active={isLink}
-        disabled={disabled}
-        label={t("modal.toolbar.link")}
-        onClick={() => dispatchWithSelection(OPEN_LINK_EDITOR_COMMAND, undefined)}
-      >
-        <LinkIcon className="size-3.5" aria-hidden="true" />
-      </ToolbarIconButton>
+      {!isPromptMode && (
+        <ToolbarIconButton
+          active={isLink}
+          disabled={disabled}
+          label={t("modal.toolbar.link")}
+          onClick={() => dispatchWithSelection(OPEN_LINK_EDITOR_COMMAND, undefined)}
+        >
+          <LinkIcon className="size-3.5" aria-hidden="true" />
+        </ToolbarIconButton>
+      )}
 
       <Separator orientation="vertical" className="mx-1 h-4" />
 
@@ -604,14 +641,16 @@ export const EditorToolbar = memo(function EditorToolbar({
       >
         <ListOrderedIcon className="size-3.5" aria-hidden="true" />
       </ToolbarIconButton>
-      <ToolbarIconButton
-        active={blockType === "check"}
-        disabled={disabled}
-        label={t("modal.toolbar.checkList")}
-        onClick={() => applyBlockType("check")}
-      >
-        <CheckSquareIcon className="size-3.5" aria-hidden="true" />
-      </ToolbarIconButton>
+      {!isPromptMode && (
+        <ToolbarIconButton
+          active={blockType === "check"}
+          disabled={disabled}
+          label={t("modal.toolbar.checkList")}
+          onClick={() => applyBlockType("check")}
+        >
+          <CheckSquareIcon className="size-3.5" aria-hidden="true" />
+        </ToolbarIconButton>
+      )}
       <ToolbarIconButton
         active={blockType === "quote"}
         disabled={disabled}
@@ -628,54 +667,56 @@ export const EditorToolbar = memo(function EditorToolbar({
       >
         <FileCode2Icon className="size-3.5" aria-hidden="true" />
       </ToolbarIconButton>
-      <ToolbarIconButton
-        disabled={disabled}
-        label={t("modal.toolbar.divider")}
-        onClick={() =>
-          dispatchWithSelection(INSERT_HORIZONTAL_RULE_COMMAND, undefined)
-        }
-      >
-        <MinusIcon className="size-3.5" aria-hidden="true" />
-      </ToolbarIconButton>
-      <ToolbarIconButton
-        disabled={disabled}
-        label={t("modal.toolbar.table")}
-        onClick={() =>
-          dispatchWithSelection(INSERT_TABLE_COMMAND, {
-            columns: "3",
-            rows: "3",
-          })
-        }
-      >
-        <TableIcon className="size-3.5" aria-hidden="true" />
-      </ToolbarIconButton>
+      {!isPromptMode && (
+        <>
+          <ToolbarIconButton
+            disabled={disabled}
+            label={t("modal.toolbar.divider")}
+            onClick={() => dispatchWithSelection(INSERT_HORIZONTAL_RULE_COMMAND, undefined)}
+          >
+            <MinusIcon className="size-3.5" aria-hidden="true" />
+          </ToolbarIconButton>
+          <ToolbarIconButton
+            disabled={disabled}
+            label={t("modal.toolbar.table")}
+            onClick={() =>
+              dispatchWithSelection(INSERT_TABLE_COMMAND, {
+                columns: "3",
+                rows: "3",
+              })
+            }
+          >
+            <TableIcon className="size-3.5" aria-hidden="true" />
+          </ToolbarIconButton>
 
-      <Separator orientation="vertical" className="mx-1 h-4" />
+          <Separator orientation="vertical" className="mx-1 h-4" />
 
-      <ToolbarIconButton
-        active={elementFormat === "left"}
-        disabled={disabled}
-        label={t("modal.toolbar.alignLeft")}
-        onClick={() => dispatchWithSelection(FORMAT_ELEMENT_COMMAND, "left")}
-      >
-        <AlignLeftIcon className="size-3.5" aria-hidden="true" />
-      </ToolbarIconButton>
-      <ToolbarIconButton
-        active={elementFormat === "center"}
-        disabled={disabled}
-        label={t("modal.toolbar.alignCenter")}
-        onClick={() => dispatchWithSelection(FORMAT_ELEMENT_COMMAND, "center")}
-      >
-        <AlignCenterIcon className="size-3.5" aria-hidden="true" />
-      </ToolbarIconButton>
-      <ToolbarIconButton
-        active={elementFormat === "right"}
-        disabled={disabled}
-        label={t("modal.toolbar.alignRight")}
-        onClick={() => dispatchWithSelection(FORMAT_ELEMENT_COMMAND, "right")}
-      >
-        <AlignRightIcon className="size-3.5" aria-hidden="true" />
-      </ToolbarIconButton>
+          <ToolbarIconButton
+            active={elementFormat === "left"}
+            disabled={disabled}
+            label={t("modal.toolbar.alignLeft")}
+            onClick={() => dispatchWithSelection(FORMAT_ELEMENT_COMMAND, "left")}
+          >
+            <AlignLeftIcon className="size-3.5" aria-hidden="true" />
+          </ToolbarIconButton>
+          <ToolbarIconButton
+            active={elementFormat === "center"}
+            disabled={disabled}
+            label={t("modal.toolbar.alignCenter")}
+            onClick={() => dispatchWithSelection(FORMAT_ELEMENT_COMMAND, "center")}
+          >
+            <AlignCenterIcon className="size-3.5" aria-hidden="true" />
+          </ToolbarIconButton>
+          <ToolbarIconButton
+            active={elementFormat === "right"}
+            disabled={disabled}
+            label={t("modal.toolbar.alignRight")}
+            onClick={() => dispatchWithSelection(FORMAT_ELEMENT_COMMAND, "right")}
+          >
+            <AlignRightIcon className="size-3.5" aria-hidden="true" />
+          </ToolbarIconButton>
+        </>
+      )}
 
       <Separator orientation="vertical" className="mx-1 h-4" />
 

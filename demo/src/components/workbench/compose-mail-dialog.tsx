@@ -8,17 +8,16 @@ import {
   type KeyboardEvent,
 } from "react";
 import {
-  AlertTriangleIcon,
   FileTextIcon,
-  Loader2Icon,
   PaperclipIcon,
-  PenSquareIcon,
   SaveIcon,
   SendIcon,
   Trash2Icon,
   XIcon,
-} from "lucide-react";
+} from "@animateicons/react/lucide";
+import { AlertTriangleIcon, Loader2Icon, PenSquareIcon } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import { AnimatedIconButton } from "@/components/settings/animated-icon-button";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -40,44 +39,71 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { toast } from "@/components/ui/toast";
-import { formatBytes, formatRelativeTime } from "@/lib/format";
+import { useAnimatedIcon } from "@/hooks/use-animated-icon";
+import { formatBytes, formatRelativeTime, getProviderLabel } from "@/lib/format";
+import { isString } from "@/lib/utils";
 import {
   useComposeDrafts,
   useDeleteComposeDraft,
   useSaveComposeDraft,
   useSendMail,
 } from "@/services/queries/messages";
-import type {
-  AccountSummary,
-  ComposeAttachment,
-  ComposeDraft,
-} from "@/services/transport";
+import type { AccountSummary, ComposeAttachment, ComposeDraft } from "@/services/transport";
 import {
   LexicalEmailEditor,
   type LexicalEmailContent,
   type LexicalEmailEditorHandle,
 } from "./lexical-email-editor";
 
-export const MAX_COMPOSE_ATTACHMENT_BYTES = 25 * 1024 * 1024;
+const MAX_COMPOSE_ATTACHMENT_BYTES = 25 * 1024 * 1024;
 const EMAIL_PATTERN = /^[^\s<>@,;]+@[^\s<>@,;\s]+\.[^\s<>@,;\s]+$/;
+
+export interface ComposeMailPrefill {
+  to?: string[];
+  subject?: string;
+  bodyText?: string;
+}
 
 export interface ComposeMailDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   accounts: AccountSummary[];
   defaultAccountId?: string | null;
+  initialPrefill?: ComposeMailPrefill | null;
+}
+
+function escapeHtmlText(raw: string): string {
+  return raw
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+function plainTextToParagraphHtml(text: string): string {
+  const normalized = text.replace(/\r\n/g, "\n").trim();
+
+  if (!normalized) {
+    return "";
+  }
+
+  return normalized
+    .split(/\n{2,}/)
+    .map((block) => `<p>${escapeHtmlText(block).replace(/\n/g, "<br/>")}</p>`)
+    .join("");
 }
 
 function readFileAsBase64(file: File): Promise<string> {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
     reader.onload = () => {
-      const raw = typeof reader.result === "string" ? reader.result : "";
+      const raw = isString(reader.result) ? reader.result : "";
       const idx = raw.indexOf(",");
       resolve(idx >= 0 ? raw.slice(idx + 1) : raw);
     };
-    reader.onerror = () =>
-      reject(reader.error ?? new Error("Failed to read file"));
+
+    reader.onerror = () => reject(reader.error ?? new Error("Failed to read file"));
     reader.readAsDataURL(file);
   });
 }
@@ -87,16 +113,49 @@ function mergeRecipientTokens(values: string[], rawText: string): string[] {
     .split(/[\s,;]+/)
     .map((s) => s.trim())
     .filter(Boolean);
+
   if (tokens.length === 0) {
     return values;
   }
+
   const next = [...values];
+
   for (const token of tokens) {
     if (!next.some((item) => item.toLowerCase() === token.toLowerCase())) {
       next.push(token);
     }
   }
+
   return next;
+}
+
+function ChipRemoveButton({
+  disabled,
+  ariaLabel,
+  onClick,
+}: {
+  disabled?: boolean;
+  ariaLabel: string;
+  onClick: () => void;
+}) {
+  const anim = useAnimatedIcon({
+    initial: false,
+    hover: true,
+    enabled: !disabled,
+  });
+
+  return (
+    <button
+      type="button"
+      disabled={disabled}
+      aria-label={ariaLabel}
+      onClick={onClick}
+      className="rounded-sm text-muted-foreground hover:text-foreground"
+      {...anim.triggerProps}
+    >
+      <XIcon size={12} className="size-3" {...anim.iconProps} />
+    </button>
+  );
 }
 
 function RecipientChipField({
@@ -121,9 +180,11 @@ function RecipientChipField({
   const commitDraft = useCallback(
     (rawText: string) => {
       const next = mergeRecipientTokens(values, rawText);
+
       if (next !== values) {
         onChange(next);
       }
+
       if (rawText.trim()) {
         onDraftChange("");
       }
@@ -132,12 +193,7 @@ function RecipientChipField({
   );
 
   const handleKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
-    if (
-      event.key === "Enter" ||
-      event.key === "," ||
-      event.key === ";" ||
-      event.key === "Tab"
-    ) {
+    if (event.key === "Enter" || event.key === "," || event.key === ";" || event.key === "Tab") {
       if (draft.trim()) {
         event.preventDefault();
         commitDraft(draft);
@@ -150,10 +206,7 @@ function RecipientChipField({
   return (
     <div className="space-y-1">
       <div className="flex flex-wrap items-center gap-1.5 rounded-lg border border-input bg-background px-2.5 py-1.5 focus-within:border-ring focus-within:ring-2 focus-within:ring-ring/30">
-        <label
-          htmlFor={id}
-          className="shrink-0 text-xs font-medium text-muted-foreground"
-        >
+        <label htmlFor={id} className="shrink-0 text-xs font-medium text-muted-foreground">
           {label}
         </label>
         {values.map((addr) => (
@@ -163,15 +216,11 @@ function RecipientChipField({
             className="h-6 gap-1 rounded-md px-2 text-xs font-normal"
           >
             <span>{addr}</span>
-            <button
-              type="button"
+            <ChipRemoveButton
               disabled={disabled}
-              aria-label={`Remove ${addr}`}
+              ariaLabel={`Remove ${addr}`}
               onClick={() => onChange(values.filter((item) => item !== addr))}
-              className="rounded-sm text-muted-foreground hover:text-foreground"
-            >
-              <XIcon className="size-3" aria-hidden="true" />
-            </button>
+            />
           </Badge>
         ))}
         <input
@@ -194,6 +243,7 @@ export function ComposeMailDialog({
   onOpenChange,
   accounts,
   defaultAccountId,
+  initialPrefill = null,
 }: ComposeMailDialogProps) {
   const { t } = useTranslation("composer");
   const draftsQuery = useComposeDrafts(open);
@@ -224,20 +274,80 @@ export function ComposeMailDialog({
   const [formError, setFormError] = useState<string | null>(null);
   const [dirty, setDirty] = useState(false);
   const [lastSavedHint, setLastSavedHint] = useState(false);
+  const appliedPrefillRef = useRef<ComposeMailPrefill | null>(null);
+
+  useEffect(() => {
+    if (!open) {
+      appliedPrefillRef.current = null;
+
+      return;
+    }
+
+    if (!initialPrefill || appliedPrefillRef.current === initialPrefill) {
+      return;
+    }
+
+    appliedPrefillRef.current = initialPrefill;
+    const nextTo = (initialPrefill.to ?? []).map((item) => item.trim()).filter(Boolean);
+    const nextSubject = initialPrefill.subject ?? "";
+    const nextBodyText = initialPrefill.bodyText ?? "";
+    const nextHtml = plainTextToParagraphHtml(nextBodyText);
+
+    setDraftId(null);
+    setToList(nextTo);
+    setSubject(nextSubject);
+    setInitialHtml(nextHtml);
+    bodySnapshotRef.current = { html: nextHtml, text: nextBodyText };
+    setHasBodyText(nextBodyText.trim().length > 0);
+    setEditorSessionKey((k) => k + 1);
+    setDirty(nextTo.length > 0 || nextSubject.trim().length > 0 || nextBodyText.trim().length > 0);
+    setFormError(null);
+  }, [initialPrefill, open]);
 
   const preferredAccountId = useMemo(() => {
     if (defaultAccountId && accounts.some((a) => a.id === defaultAccountId)) {
       return defaultAccountId;
     }
+
     return accounts[0]?.id ?? "";
   }, [accounts, defaultAccountId]);
 
   const effectiveAccountId =
-    accountId && accounts.some((a) => a.id === accountId)
-      ? accountId
-      : preferredAccountId;
-  const selectedAccount =
-    accounts.find((acc) => acc.id === effectiveAccountId) ?? null;
+    accountId && accounts.some((a) => a.id === accountId) ? accountId : preferredAccountId;
+
+  const selectedAccount = accounts.find((acc) => acc.id === effectiveAccountId) ?? null;
+
+  const duplicateEmails = useMemo(() => {
+    const counts = new Map<string, number>();
+
+    for (const acc of accounts) {
+      const key = acc.email.trim().toLowerCase();
+      counts.set(key, (counts.get(key) ?? 0) + 1);
+    }
+
+    const duplicates = new Set<string>();
+
+    for (const [emailKey, count] of counts) {
+      if (count > 1) {
+        duplicates.add(emailKey);
+      }
+    }
+
+    return duplicates;
+  }, [accounts]);
+
+  const formatSenderOptionLabel = useCallback(
+    (acc: AccountSummary) => {
+      const base = `${acc.displayName} <${acc.email}>`;
+
+      if (duplicateEmails.has(acc.email.trim().toLowerCase())) {
+        return `${base} · ${getProviderLabel(acc.providerId)}`;
+      }
+
+      return base;
+    },
+    [duplicateEmails],
+  );
 
   const resetComposeForm = useCallback(() => {
     setDraftId(null);
@@ -266,6 +376,7 @@ export function ComposeMailDialog({
     if (!nextOpen) {
       resetComposeForm();
     }
+
     onOpenChange(nextOpen);
   };
 
@@ -297,11 +408,13 @@ export function ComposeMailDialog({
     if (!effectiveAccountId || !hasContent) {
       return;
     }
+
     const finalTo = mergeRecipientTokens(toList, toDraft);
     const finalCc = mergeRecipientTokens(ccList, ccDraft);
     const finalBcc = mergeRecipientTokens(bccList, bccDraft);
     const latestBody = editorRef.current?.getContent() ?? bodySnapshotRef.current;
     bodySnapshotRef.current = latestBody;
+
     try {
       const saved = await saveDraftMutation.mutateAsync({
         id: draftId,
@@ -314,6 +427,7 @@ export function ComposeMailDialog({
         bodyText: latestBody.text,
         attachments,
       });
+
       setDraftId(saved.id);
       setToList(finalTo);
       setCcList(finalCc);
@@ -355,14 +469,17 @@ export function ComposeMailDialog({
       if (!fileList || fileList.length === 0) {
         return;
       }
+
       setFormError(null);
       let runningTotal = attachments.reduce((sum, a) => sum + a.sizeBytes, 0);
       const added: ComposeAttachment[] = [];
+
       for (const file of Array.from(fileList)) {
         if (runningTotal + file.size > MAX_COMPOSE_ATTACHMENT_BYTES) {
           setFormError(t("modal.attachmentLimitError"));
           break;
         }
+
         try {
           const dataBase64 = await readFileAsBase64(file);
           runningTotal += file.size;
@@ -377,6 +494,7 @@ export function ComposeMailDialog({
           setFormError(t("modal.attachmentReadError"));
         }
       }
+
       if (added.length > 0) {
         setAttachments((prev) => [...prev, ...added]);
         setDirty(true);
@@ -409,6 +527,7 @@ export function ComposeMailDialog({
 
   const handleDeleteDraft = async (targetId: string) => {
     await deleteDraftMutation.mutateAsync({ draftId: targetId });
+
     if (draftId === targetId) {
       setDraftId(null);
     }
@@ -418,35 +537,43 @@ export function ComposeMailDialog({
     if (sendMailMutation.isPending) {
       return;
     }
+
     setFormError(null);
+
     if (!effectiveAccountId) {
       toast.add({
         type: "error",
         title: t("modal.noAccount"),
       });
+
       return;
     }
+
     const finalTo = mergeRecipientTokens(toList, toDraft);
     const finalCc = mergeRecipientTokens(ccList, ccDraft);
     const finalBcc = mergeRecipientTokens(bccList, bccDraft);
     const allRecipients = [...finalTo, ...finalCc, ...finalBcc];
+
     if (allRecipients.length === 0) {
       toast.add({
         type: "error",
         title: t("modal.missingRecipientError"),
       });
+
       return;
     }
-    const invalidRecipient = allRecipients.find(
-      (addr) => !EMAIL_PATTERN.test(addr),
-    );
+
+    const invalidRecipient = allRecipients.find((addr) => !EMAIL_PATTERN.test(addr));
+
     if (invalidRecipient) {
       toast.add({
         type: "error",
         title: t("modal.invalidEmailError", { email: invalidRecipient }),
       });
+
       return;
     }
+
     setToList(finalTo);
     setCcList(finalCc);
     setBccList(finalBcc);
@@ -456,13 +583,16 @@ export function ComposeMailDialog({
 
     const latestBody = editorRef.current?.getContent() ?? bodySnapshotRef.current;
     bodySnapshotRef.current = latestBody;
+
     if (!latestBody.text.trim() && attachments.length === 0) {
       toast.add({
         type: "error",
         title: t("modal.emptyBodyError"),
       });
+
       return;
     }
+
     try {
       await sendMailMutation.mutateAsync({
         accountId: effectiveAccountId,
@@ -518,6 +648,7 @@ export function ComposeMailDialog({
 
   const handleEditorDirtyChange = useCallback((hasText: boolean) => {
     setHasBodyText(hasText);
+
     if (hasText) {
       setDirty(true);
     }
@@ -528,17 +659,35 @@ export function ComposeMailDialog({
   }, []);
 
   const drafts = draftsQuery.data ?? [];
-  const totalAttachmentsBytes = attachments.reduce(
-    (sum, item) => sum + item.sizeBytes,
-    0,
-  );
+  const totalAttachmentsBytes = attachments.reduce((sum, item) => sum + item.sizeBytes, 0);
+
+  const saveDraftDisabled =
+    !effectiveAccountId || !hasContent || saveDraftMutation.isPending || sendMailMutation.isPending;
+
+  const sendDisabled = sendMailMutation.isPending || accounts.length === 0;
+  const draftsIcon = useAnimatedIcon({ initial: true, hover: true });
+
+  const attachIcon = useAnimatedIcon({
+    initial: true,
+    hover: true,
+    enabled: !sendMailMutation.isPending,
+  });
+
+  const saveDraftIcon = useAnimatedIcon({
+    initial: true,
+    hover: true,
+    enabled: !saveDraftDisabled,
+  });
+
+  const sendIcon = useAnimatedIcon({
+    initial: true,
+    hover: true,
+    enabled: !sendDisabled,
+  });
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogContent
-        className="sm:max-w-3xl"
-        overlayClassName="bg-black/25 backdrop-blur-none"
-      >
+      <DialogContent className="sm:max-w-3xl" overlayClassName="bg-black/25 backdrop-blur-none">
         <DialogHeader>
           <div className="flex flex-wrap items-center justify-between gap-2">
             <DialogTitle className="flex items-center gap-2 text-base font-semibold">
@@ -551,14 +700,13 @@ export function ComposeMailDialog({
               size="xs"
               onClick={() => setShowDraftsPanel((prev) => !prev)}
               className="h-7 gap-1 px-2 text-[11px]"
+              {...draftsIcon.triggerProps}
             >
-              <FileTextIcon className="size-3" aria-hidden="true" />
+              <FileTextIcon size={12} className="size-3" {...draftsIcon.iconProps} />
               <span>{t("modal.draftsToggle", { count: drafts.length })}</span>
             </Button>
           </div>
-          <DialogDescription className="text-xs">
-            {t("modal.description")}
-          </DialogDescription>
+          <DialogDescription className="text-xs">{t("modal.description")}</DialogDescription>
         </DialogHeader>
 
         <DialogBody
@@ -585,9 +733,7 @@ export function ComposeMailDialog({
                     className="flex items-center justify-between gap-2 rounded-md border border-border/70 bg-background px-2.5 py-1.5"
                   >
                     <div className="min-w-0 flex-1">
-                      <p className="truncate font-medium">
-                        {draft.subject.trim() || "(无主题)"}
-                      </p>
+                      <p className="truncate font-medium">{draft.subject.trim() || "(无主题)"}</p>
                       <p className="truncate text-[11px] text-muted-foreground">
                         {draft.to.join(", ") || "—"} · {formatRelativeTime(draft.updatedAt)}
                       </p>
@@ -601,15 +747,21 @@ export function ComposeMailDialog({
                       >
                         {t("modal.restoreDraft")}
                       </Button>
-                      <Button
+                      <AnimatedIconButton
                         type="button"
                         variant="ghost"
                         size="icon-xs"
+                        animateInitial={false}
                         aria-label={t("modal.deleteDraft")}
                         onClick={() => void handleDeleteDraft(draft.id)}
-                      >
-                        <Trash2Icon className="size-3.5 text-destructive" aria-hidden="true" />
-                      </Button>
+                        renderIcon={(iconProps) => (
+                          <Trash2Icon
+                            size={14}
+                            className="size-3.5 text-destructive"
+                            {...iconProps}
+                          />
+                        )}
+                      />
                     </div>
                   </div>
                 ))
@@ -620,9 +772,7 @@ export function ComposeMailDialog({
           {accounts.length === 0 ? (
             <Alert variant="destructive">
               <AlertTriangleIcon className="size-4" aria-hidden="true" />
-              <AlertDescription className="text-xs">
-                {t("modal.noAccount")}
-              </AlertDescription>
+              <AlertDescription className="text-xs">{t("modal.noAccount")}</AlertDescription>
             </Alert>
           ) : (
             <div className="flex items-center gap-2">
@@ -641,35 +791,25 @@ export function ComposeMailDialog({
                 <SelectTrigger aria-label={t("modal.fromLabel")} className="flex-1">
                   <SelectValue>
                     {selectedAccount
-                      ? `${selectedAccount.displayName} <${selectedAccount.email}>`
+                      ? formatSenderOptionLabel(selectedAccount)
                       : effectiveAccountId}
                   </SelectValue>
                 </SelectTrigger>
                 <SelectContent>
                   {accounts.map((acc) => (
                     <SelectItem key={acc.id} value={acc.id}>
-                      {acc.displayName} &lt;{acc.email}&gt;
+                      {formatSenderOptionLabel(acc)}
                     </SelectItem>
                   ))}
                 </SelectContent>
               </Select>
               {!showCc && (
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="xs"
-                  onClick={() => setShowCc(true)}
-                >
+                <Button type="button" variant="ghost" size="xs" onClick={() => setShowCc(true)}>
                   {t("modal.ccToggle")}
                 </Button>
               )}
               {!showBcc && (
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="xs"
-                  onClick={() => setShowBcc(true)}
-                >
+                <Button type="button" variant="ghost" size="xs" onClick={() => setShowBcc(true)}>
                   {t("modal.bccToggle")}
                 </Button>
               )}
@@ -763,9 +903,7 @@ export function ComposeMailDialog({
 
           <div
             className={`space-y-2 rounded-lg border border-dashed p-2.5 text-xs ${
-              isDraggingFiles
-                ? "border-primary bg-primary/5"
-                : "border-border bg-muted/20"
+              isDraggingFiles ? "border-primary bg-primary/5" : "border-border bg-muted/20"
             }`}
           >
             <div className="flex flex-wrap items-center justify-between gap-2">
@@ -787,13 +925,12 @@ export function ComposeMailDialog({
                   disabled={sendMailMutation.isPending}
                   onClick={() => fileInputRef.current?.click()}
                   className="h-7 gap-1 px-2 text-xs"
+                  {...attachIcon.triggerProps}
                 >
-                  <PaperclipIcon className="size-3.5" aria-hidden="true" />
+                  <PaperclipIcon size={14} className="size-3.5" {...attachIcon.iconProps} />
                   <span>{t("modal.attachButton")}</span>
                 </Button>
-                <span className="text-[11px] text-muted-foreground">
-                  {t("modal.dropHint")}
-                </span>
+                <span className="text-[11px] text-muted-foreground">{t("modal.dropHint")}</span>
               </div>
               {attachments.length > 0 && (
                 <span className="text-[11px] tabular-nums text-muted-foreground">
@@ -810,27 +947,18 @@ export function ComposeMailDialog({
                     variant="secondary"
                     className="h-6 gap-1.5 rounded-md px-2 text-[11px]"
                   >
-                    <span className="max-w-44 truncate font-medium">
-                      {att.filename}
-                    </span>
-                    <span className="text-muted-foreground">
-                      {formatBytes(att.sizeBytes)}
-                    </span>
-                    <button
-                      type="button"
-                      aria-label={t("modal.removeAttachment", {
+                    <span className="max-w-44 truncate font-medium">{att.filename}</span>
+                    <span className="text-muted-foreground">{formatBytes(att.sizeBytes)}</span>
+                    <ChipRemoveButton
+                      disabled={sendMailMutation.isPending}
+                      ariaLabel={t("modal.removeAttachment", {
                         name: att.filename,
                       })}
                       onClick={() => {
-                        setAttachments((prev) =>
-                          prev.filter((item) => item.id !== att.id),
-                        );
+                        setAttachments((prev) => prev.filter((item) => item.id !== att.id));
                         setDirty(true);
                       }}
-                      className="text-muted-foreground hover:text-foreground"
-                    >
-                      <XIcon className="size-3" aria-hidden="true" />
-                    </button>
+                    />
                   </Badge>
                 ))}
               </div>
@@ -851,25 +979,20 @@ export function ComposeMailDialog({
               type="button"
               variant="outline"
               size="sm"
-              disabled={
-                !effectiveAccountId || !hasContent || saveDraftMutation.isPending || sendMailMutation.isPending
-              }
+              disabled={saveDraftDisabled}
               onClick={() => void persistDraft()}
               className="gap-1.5"
+              {...saveDraftIcon.triggerProps}
             >
               {saveDraftMutation.isPending ? (
                 <Loader2Icon className="size-3.5 animate-spin" aria-hidden="true" />
               ) : (
-                <SaveIcon className="size-3.5" aria-hidden="true" />
+                <SaveIcon size={14} className="size-3.5" {...saveDraftIcon.iconProps} />
               )}
-              {saveDraftMutation.isPending
-                ? t("modal.savingDraft")
-                : t("modal.saveDraft")}
+              {saveDraftMutation.isPending ? t("modal.savingDraft") : t("modal.saveDraft")}
             </Button>
             {lastSavedHint && !dirty && (
-              <span className="text-[11px] text-muted-foreground">
-                {t("modal.draftSaved")}
-              </span>
+              <span className="text-[11px] text-muted-foreground">{t("modal.draftSaved")}</span>
             )}
           </div>
 
@@ -886,18 +1009,17 @@ export function ComposeMailDialog({
             <Button
               type="button"
               size="sm"
-              disabled={sendMailMutation.isPending || accounts.length === 0}
+              disabled={sendDisabled}
               onClick={() => void handleSend()}
               className="gap-1.5"
+              {...sendIcon.triggerProps}
             >
               {sendMailMutation.isPending ? (
                 <Loader2Icon className="size-3.5 animate-spin" aria-hidden="true" />
               ) : (
-                <SendIcon className="size-3.5" aria-hidden="true" />
+                <SendIcon size={14} className="size-3.5" {...sendIcon.iconProps} />
               )}
-              {sendMailMutation.isPending
-                ? t("modal.sendingButton")
-                : t("modal.sendButton")}
+              {sendMailMutation.isPending ? t("modal.sendingButton") : t("modal.sendButton")}
             </Button>
           </div>
         </DialogFooter>

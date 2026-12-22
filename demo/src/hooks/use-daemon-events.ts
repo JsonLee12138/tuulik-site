@@ -1,9 +1,9 @@
 import { useEffect, useRef } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { useRouter } from "@tanstack/react-router";
 import { listen, type UnlistenFn } from "@tauri-apps/api/event";
+import { useOptionalRouter } from "@/hooks/use-optional-router";
 import { toast } from "@/components/ui/toast";
-import { formatDaemonNotificationDescription } from "@/lib/format";
+import { formatDaemonNotificationDescription, getProviderLabel } from "@/lib/format";
 import { getQuickReplyToastContent } from "@/lib/quick-reply-copy";
 import { i18n } from "@/lib/i18n";
 import { tuulikQueryKeys } from "@/services/queries/workbench";
@@ -16,8 +16,44 @@ import {
 } from "@/services/transport";
 import { useTuulikTransport } from "@/services/transport/context";
 
-export const DAEMON_EVENT_NAME = "tuulik://daemon-event";
-export const DAEMON_EVENT_THROTTLE_MS = 250;
+const DAEMON_EVENT_NAME = "tuulik://daemon-event";
+const ASSISTANT_STREAM_EVENT_NAME = "tuulik://assistant-stream";
+const DAEMON_EVENT_THROTTLE_MS = 250;
+
+export type AssistantStreamListener = (
+  payload: import("@/services/transport").AssistantStreamEventPayload,
+) => void;
+
+const assistantStreamListeners = new Set<AssistantStreamListener>();
+let assistantUnlistenPromise: Promise<UnlistenFn> | null = null;
+
+export function emitAssistantStreamEvent(
+  payload: import("@/services/transport").AssistantStreamEventPayload,
+): void {
+  for (const cb of Array.from(assistantStreamListeners)) {
+    cb(payload);
+  }
+}
+
+/**
+ * Subscribe to real-time Orca assistant stream events (`tuulik://assistant-stream`).
+ */
+export function subscribeAssistantStream(listener: AssistantStreamListener): () => void {
+  assistantStreamListeners.add(listener);
+
+  if (isTauriRuntime() && assistantUnlistenPromise === null) {
+    assistantUnlistenPromise = listen<import("@/services/transport").AssistantStreamEventPayload>(
+      ASSISTANT_STREAM_EVENT_NAME,
+      (event) => {
+        emitAssistantStreamEvent(event.payload);
+      },
+    );
+  }
+
+  return () => {
+    assistantStreamListeners.delete(listener);
+  };
+}
 
 export type DaemonEventListener = (
   eventName: string,
@@ -31,9 +67,7 @@ export interface FolderSyncEventNotification {
   error: string | null;
 }
 
-export type FolderSyncSettledListener = (
-  event: FolderSyncEventNotification,
-) => void;
+export type FolderSyncSettledListener = (event: FolderSyncEventNotification) => void;
 
 const folderSyncListeners = new Set<FolderSyncSettledListener>();
 
@@ -42,10 +76,9 @@ const folderSyncListeners = new Set<FolderSyncSettledListener>();
  * active query invalidations finish, or `failed`) bridged from the singleton
  * daemon listener without opening duplicate Tauri event channels.
  */
-export function subscribeFolderSyncSettled(
-  listener: FolderSyncSettledListener,
-): () => void {
+export function subscribeFolderSyncSettled(listener: FolderSyncSettledListener): () => void {
   folderSyncListeners.add(listener);
+
   return () => {
     folderSyncListeners.delete(listener);
   };
@@ -57,9 +90,7 @@ function notifyFolderSyncListeners(event: FolderSyncEventNotification): void {
   }
 }
 
-export type ApprovalReviewRequestedListener = (
-  wake: ApprovalReviewWakePayload,
-) => void;
+export type ApprovalReviewRequestedListener = (wake: ApprovalReviewWakePayload) => void;
 
 const approvalReviewListeners = new Set<ApprovalReviewRequestedListener>();
 let pendingApprovalReviewWake: ApprovalReviewWakePayload | null = null;
@@ -73,6 +104,7 @@ export function subscribeApprovalReviewRequested(
   listener: ApprovalReviewRequestedListener,
 ): () => void {
   approvalReviewListeners.add(listener);
+
   return () => {
     approvalReviewListeners.delete(listener);
   };
@@ -84,6 +116,7 @@ export function subscribeApprovalReviewRequested(
  */
 export function subscribeOpenApprovalDialog(listener: () => void): () => void {
   openApprovalDialogListeners.add(listener);
+
   return () => {
     openApprovalDialogListeners.delete(listener);
   };
@@ -105,6 +138,7 @@ export function requestOpenApprovalDialog(): void {
 export function consumePendingApprovalReviewWake(): ApprovalReviewWakePayload | null {
   const wake = pendingApprovalReviewWake;
   pendingApprovalReviewWake = null;
+
   return wake;
 }
 
@@ -114,7 +148,7 @@ function notifyApprovalReviewListeners(wake: ApprovalReviewWakePayload): void {
   }
 }
 
-export interface OAuthUrlReadyEvent {
+interface OAuthUrlReadyEvent {
   sessionId: string;
   providerId: string;
   authUrl: string;
@@ -124,10 +158,9 @@ export type OAuthUrlReadyListener = (event: OAuthUrlReadyEvent) => void;
 
 const oauthUrlReadyListeners = new Set<OAuthUrlReadyListener>();
 
-export function subscribeOAuthUrlReady(
-  listener: OAuthUrlReadyListener,
-): () => void {
+export function subscribeOAuthUrlReady(listener: OAuthUrlReadyListener): () => void {
   oauthUrlReadyListeners.add(listener);
+
   return () => {
     oauthUrlReadyListeners.delete(listener);
   };
@@ -144,9 +177,7 @@ export interface ReauthorizeAccountRequestPayload {
   reason?: string | null;
 }
 
-export type ReauthorizeAccountListener = (
-  req: ReauthorizeAccountRequestPayload,
-) => void;
+export type ReauthorizeAccountListener = (req: ReauthorizeAccountRequestPayload) => void;
 
 const reauthorizeListeners = new Set<ReauthorizeAccountListener>();
 let pendingReauthorizeRequest: ReauthorizeAccountRequestPayload | null = null;
@@ -155,6 +186,7 @@ export function subscribeReauthorizeAccountRequested(
   listener: ReauthorizeAccountListener,
 ): () => void {
   reauthorizeListeners.add(listener);
+
   return () => {
     reauthorizeListeners.delete(listener);
   };
@@ -163,6 +195,7 @@ export function subscribeReauthorizeAccountRequested(
 export function consumePendingReauthorizeRequest(): ReauthorizeAccountRequestPayload | null {
   const next = pendingReauthorizeRequest;
   pendingReauthorizeRequest = null;
+
   return next;
 }
 
@@ -177,9 +210,7 @@ export interface BatchTriageProgressEvent {
   error: string | null;
 }
 
-export type BatchTriageProgressListener = (
-  event: BatchTriageProgressEvent,
-) => void;
+export type BatchTriageProgressListener = (event: BatchTriageProgressEvent) => void;
 
 const batchTriageListeners = new Set<BatchTriageProgressListener>();
 let activeBatchTriageSnapshot: BatchTriageProgressEvent | null = null;
@@ -189,9 +220,7 @@ export function getBatchTriageProgressSnapshot(): BatchTriageProgressEvent | nul
   return activeBatchTriageSnapshot ? { ...activeBatchTriageSnapshot } : null;
 }
 
-export function setBatchTriageProgressSnapshot(
-  event: BatchTriageProgressEvent | null,
-): void {
+export function setBatchTriageProgressSnapshot(event: BatchTriageProgressEvent | null): void {
   if (!event || event.done) {
     activeBatchTriageSnapshot = null;
   } else {
@@ -203,16 +232,21 @@ export function claimBatchTriageTerminalToast(jobId: string): boolean {
   if (!jobId) {
     return true;
   }
+
   if (handledBatchTriageTerminalJobs.has(jobId)) {
     return false;
   }
+
   handledBatchTriageTerminalJobs.add(jobId);
+
   if (handledBatchTriageTerminalJobs.size > 32) {
     const first = handledBatchTriageTerminalJobs.values().next().value;
+
     if (first) {
       handledBatchTriageTerminalJobs.delete(first);
     }
   }
+
   return true;
 }
 
@@ -221,10 +255,9 @@ export function resetBatchTriageStoreForTests(): void {
   handledBatchTriageTerminalJobs.clear();
 }
 
-export function subscribeBatchTriageProgress(
-  listener: BatchTriageProgressListener,
-): () => void {
+export function subscribeBatchTriageProgress(listener: BatchTriageProgressListener): () => void {
   batchTriageListeners.add(listener);
+
   return () => {
     batchTriageListeners.delete(listener);
   };
@@ -232,6 +265,7 @@ export function subscribeBatchTriageProgress(
 
 function notifyBatchTriageListeners(event: BatchTriageProgressEvent): void {
   setBatchTriageProgressSnapshot(event);
+
   for (const listener of Array.from(batchTriageListeners)) {
     listener(event);
   }
@@ -246,16 +280,13 @@ export interface LayaDownloadProgressEvent {
   error: string | null;
 }
 
-export type LayaDownloadProgressListener = (
-  event: LayaDownloadProgressEvent,
-) => void;
+export type LayaDownloadProgressListener = (event: LayaDownloadProgressEvent) => void;
 
 const layaDownloadListeners = new Set<LayaDownloadProgressListener>();
 
-export function subscribeLayaDownloadProgress(
-  listener: LayaDownloadProgressListener,
-): () => void {
+export function subscribeLayaDownloadProgress(listener: LayaDownloadProgressListener): () => void {
   layaDownloadListeners.add(listener);
+
   return () => {
     layaDownloadListeners.delete(listener);
   };
@@ -267,11 +298,39 @@ function notifyLayaDownloadListeners(event: LayaDownloadProgressEvent): void {
   }
 }
 
-export function requestReauthorizeAccount(
-  accountId: string,
-  reason?: string | null,
-): void {
+export interface LocalLlmDownloadProgressEvent {
+  tier: string;
+  stage: string;
+  downloadedBytes: number;
+  totalBytes: number | null;
+  percent: number;
+  done: boolean;
+  error: string | null;
+}
+
+export type LocalLlmDownloadProgressListener = (event: LocalLlmDownloadProgressEvent) => void;
+
+const localLlmDownloadListeners = new Set<LocalLlmDownloadProgressListener>();
+
+export function subscribeLocalLlmDownloadProgress(
+  listener: LocalLlmDownloadProgressListener,
+): () => void {
+  localLlmDownloadListeners.add(listener);
+
+  return () => {
+    localLlmDownloadListeners.delete(listener);
+  };
+}
+
+function notifyLocalLlmDownloadListeners(event: LocalLlmDownloadProgressEvent): void {
+  for (const listener of Array.from(localLlmDownloadListeners)) {
+    listener(event);
+  }
+}
+
+export function requestReauthorizeAccount(accountId: string, reason?: string | null): void {
   const payload: ReauthorizeAccountRequestPayload = { accountId, reason };
+
   if (reauthorizeListeners.size > 0) {
     for (const listener of Array.from(reauthorizeListeners)) {
       listener(payload);
@@ -315,18 +374,17 @@ export interface UseDaemonEventsOptions {
 export function useDaemonEvents(options: UseDaemonEventsOptions = {}): void {
   const transport = useTuulikTransport();
   const queryClient = useQueryClient();
-  const maybeRouter = useRouter({ warn: false }) as
-    | ReturnType<typeof useRouter>
-    | undefined;
+  const maybeRouter = useOptionalRouter();
   const routerRef = useRef(maybeRouter);
 
   useEffect(() => {
     routerRef.current = maybeRouter;
   }, [maybeRouter]);
-  const hasMockSubscriber = typeof transport.subscribeDaemonEvents === "function";
+  const hasMockSubscriber = transport.subscribeDaemonEvents !== undefined;
+
   const enabled =
-    options.enabled ??
-    (transport.mode === "tauri" || isTauriRuntime() || hasMockSubscriber);
+    options.enabled ?? (transport.mode === "tauri" || isTauriRuntime() || hasMockSubscriber);
+
   const throttleMs = options.throttleMs ?? DAEMON_EVENT_THROTTLE_MS;
   const customListenFn = options.listenFn;
 
@@ -340,6 +398,7 @@ export function useDaemonEvents(options: UseDaemonEventsOptions = {}): void {
 
     let disposed = false;
     let unlisten: UnlistenFn | null = null;
+
     if (transport.getBatchTriageStatus) {
       void transport
         .getBatchTriageStatus()
@@ -347,6 +406,7 @@ export function useDaemonEvents(options: UseDaemonEventsOptions = {}): void {
           if (disposed) {
             return;
           }
+
           if (status.running && status.jobId) {
             notifyBatchTriageListeners({
               jobId: status.jobId,
@@ -364,6 +424,7 @@ export function useDaemonEvents(options: UseDaemonEventsOptions = {}): void {
         })
         .catch(() => {});
     }
+
     const listenFn: DaemonEventListener =
       customListenFn ??
       (transport.mode === "tauri" || isTauriRuntime()
@@ -372,6 +433,7 @@ export function useDaemonEvents(options: UseDaemonEventsOptions = {}): void {
             if (!transport.subscribeDaemonEvents) {
               return () => {};
             }
+
             return await transport.subscribeDaemonEvents(handler);
           });
 
@@ -382,20 +444,20 @@ export function useDaemonEvents(options: UseDaemonEventsOptions = {}): void {
 
       if (pending.all) {
         void queryClient.invalidateQueries({ queryKey: tuulikQueryKeys.all });
+
         return;
       }
 
       const tasks: Promise<void>[] = [];
+
       if (pending.accounts) {
-        tasks.push(
-          queryClient.invalidateQueries({ queryKey: tuulikQueryKeys.accounts() }),
-        );
+        tasks.push(queryClient.invalidateQueries({ queryKey: tuulikQueryKeys.accounts() }));
       }
+
       if (pending.categories) {
-        tasks.push(
-          queryClient.invalidateQueries({ queryKey: tuulikQueryKeys.categories() }),
-        );
+        tasks.push(queryClient.invalidateQueries({ queryKey: tuulikQueryKeys.categories() }));
       }
+
       if (pending.folderCounts) {
         tasks.push(
           queryClient.invalidateQueries({
@@ -403,6 +465,7 @@ export function useDaemonEvents(options: UseDaemonEventsOptions = {}): void {
           }),
         );
       }
+
       if (pending.folderSyncStates) {
         tasks.push(
           queryClient.invalidateQueries({
@@ -410,6 +473,7 @@ export function useDaemonEvents(options: UseDaemonEventsOptions = {}): void {
           }),
         );
       }
+
       if (pending.daemonStatus) {
         tasks.push(
           queryClient.invalidateQueries({
@@ -417,11 +481,11 @@ export function useDaemonEvents(options: UseDaemonEventsOptions = {}): void {
           }),
         );
       }
+
       if (pending.messages) {
-        tasks.push(
-          queryClient.invalidateQueries({ queryKey: tuulikQueryKeys.messages() }),
-        );
+        tasks.push(queryClient.invalidateQueries({ queryKey: tuulikQueryKeys.messages() }));
       }
+
       if (tasks.length > 0) {
         void Promise.all(tasks);
       }
@@ -431,6 +495,7 @@ export function useDaemonEvents(options: UseDaemonEventsOptions = {}): void {
       if (timerRef.current !== null) {
         return;
       }
+
       timerRef.current = setTimeout(flushInvalidations, throttleMs);
     };
 
@@ -442,61 +507,80 @@ export function useDaemonEvents(options: UseDaemonEventsOptions = {}): void {
           pendingRef.current.folderCounts = true;
           pendingRef.current.daemonStatus = true;
           pendingRef.current.messages = true;
+
           if (payload.folder.trim().toUpperCase() !== "INBOX") {
             pendingRef.current.folderSyncStates = true;
           }
+
           break;
         case "accountStateChanged":
-          queryClient.setQueryData<AccountSummary[]>(
-            tuulikQueryKeys.accounts(),
-            (previous) => {
-              if (!previous) {
-                return previous;
+          queryClient.setQueryData<AccountSummary[]>(tuulikQueryKeys.accounts(), (previous) => {
+            if (!previous) {
+              return previous;
+            }
+
+            let changed = false;
+
+            const next = previous.map((account) => {
+              if (account.id !== payload.accountId) {
+                return account;
               }
-              let changed = false;
-              const next = previous.map((account) => {
-                if (account.id !== payload.accountId) {
-                  return account;
-                }
-                changed = true;
-                return {
-                  ...account,
-                  syncStatus: payload.syncStatus,
-                  lastSyncAt: payload.lastSyncAt ?? account.lastSyncAt,
-                  lastError: payload.lastError,
-                };
-              });
-              return changed ? next : previous;
-            },
-          );
+
+              changed = true;
+
+              return {
+                ...account,
+                syncStatus: payload.syncStatus,
+                lastSyncAt: payload.lastSyncAt ?? account.lastSyncAt,
+                lastError: payload.lastError,
+              };
+            });
+
+            return changed ? next : previous;
+          });
           pendingRef.current.accounts = true;
           pendingRef.current.daemonStatus = true;
+
           if (payload.syncStatus !== "syncing") {
             pendingRef.current.folderSyncStates = true;
           }
+
           break;
-        case "authExpired":
-          queryClient.setQueryData<AccountSummary[]>(
+        case "authExpired": {
+          const cachedAccounts = queryClient.getQueryData<AccountSummary[]>(
             tuulikQueryKeys.accounts(),
-            (previous) => {
-              if (!previous) {
-                return previous;
-              }
-              let changed = false;
-              const next = previous.map((account) => {
-                if (account.id !== payload.accountId) {
-                  return account;
-                }
-                changed = true;
-                return {
-                  ...account,
-                  syncStatus: "authExpired" as const,
-                  lastError: payload.reason,
-                };
-              });
-              return changed ? next : previous;
-            },
           );
+
+          const matchedAccount = cachedAccounts?.find((acc) => acc.id === payload.accountId);
+          const providerId = payload.providerId ?? matchedAccount?.providerId;
+
+          const emailLabel = providerId
+            ? `${payload.email} (${getProviderLabel(providerId)})`
+            : payload.email;
+
+          queryClient.setQueryData<AccountSummary[]>(tuulikQueryKeys.accounts(), (previous) => {
+            if (!previous) {
+              return previous;
+            }
+
+            let changed = false;
+
+            const next = previous.map((account) => {
+              if (account.id !== payload.accountId) {
+                return account;
+              }
+
+              changed = true;
+
+              return {
+                ...account,
+                syncStatus: "authExpired" as const,
+                lastError: payload.reason,
+              };
+            });
+
+            return changed ? next : previous;
+          });
           pendingRef.current.accounts = true;
           pendingRef.current.daemonStatus = true;
           toast.add({
@@ -504,12 +588,9 @@ export function useDaemonEvents(options: UseDaemonEventsOptions = {}): void {
             type: "error",
             timeout: 12_000,
             title: i18n.t("dialogs:reauthorize.toastTitle", {
-              email: payload.email,
+              email: emailLabel,
             }),
-            description: formatDaemonNotificationDescription(
-              "error",
-              payload.reason,
-            ),
+            description: formatDaemonNotificationDescription("error", payload.reason),
             actionProps: {
               children: i18n.t("dialogs:reauthorize.toastAction"),
               onClick: () => {
@@ -518,6 +599,8 @@ export function useDaemonEvents(options: UseDaemonEventsOptions = {}): void {
             },
           });
           break;
+        }
+
         case "resyncRequired":
           pendingRef.current.all = true;
           break;
@@ -538,13 +621,12 @@ export function useDaemonEvents(options: UseDaemonEventsOptions = {}): void {
           toast.add({
             type: toastType,
             title: payload.title,
-            description: formatDaemonNotificationDescription(
-              toastType,
-              payload.description,
-            ),
+            description: formatDaemonNotificationDescription(toastType, payload.description),
           });
+
           return;
         }
+
         case "approvalReviewRequested": {
           const wake: ApprovalReviewWakePayload = {
             trigger: payload.trigger,
@@ -552,6 +634,7 @@ export function useDaemonEvents(options: UseDaemonEventsOptions = {}): void {
             pendingCount: payload.pendingCount,
             urgent: payload.urgent,
           };
+
           void Promise.all([
             queryClient.invalidateQueries({
               queryKey: tuulikQueryKeys.pendingApprovals(),
@@ -561,19 +644,23 @@ export function useDaemonEvents(options: UseDaemonEventsOptions = {}): void {
             }),
           ]);
           void transport.consumePendingApprovalReview?.().catch(() => {});
+
           if (approvalReviewListeners.size > 0) {
             notifyApprovalReviewListeners(wake);
           } else {
             pendingApprovalReviewWake = wake;
           }
+
           return;
         }
+
         case "oauthUrlReady":
           notifyOAuthUrlReadyListeners({
             sessionId: payload.sessionId,
             providerId: payload.providerId,
             authUrl: payload.authUrl,
           });
+
           return;
         case "batchTriageProgress":
           notifyBatchTriageListeners({
@@ -586,17 +673,21 @@ export function useDaemonEvents(options: UseDaemonEventsOptions = {}): void {
             cancelled: payload.cancelled,
             error: payload.error,
           });
+
           if (payload.done || payload.processed % 5 === 0) {
             pendingRef.current.messages = true;
             pendingRef.current.categories = true;
+
             if (payload.done) {
               pendingRef.current.daemonStatus = true;
               void queryClient.invalidateQueries({
                 queryKey: tuulikQueryKeys.aiRoutingStatus(),
               });
             }
+
             scheduleFlush();
           }
+
           return;
         case "layaDownloadProgress":
           notifyLayaDownloadListeners({
@@ -607,6 +698,7 @@ export function useDaemonEvents(options: UseDaemonEventsOptions = {}): void {
             done: payload.done,
             error: payload.error,
           });
+
           if (payload.done) {
             void Promise.all([
               queryClient.invalidateQueries({
@@ -620,6 +712,33 @@ export function useDaemonEvents(options: UseDaemonEventsOptions = {}): void {
               }),
             ]);
           }
+
+          return;
+        case "localLlmDownloadProgress":
+          notifyLocalLlmDownloadListeners({
+            tier: payload.tier,
+            stage: payload.stage,
+            downloadedBytes: payload.downloadedBytes,
+            totalBytes: payload.totalBytes,
+            percent: payload.percent,
+            done: payload.done,
+            error: payload.error,
+          });
+
+          if (payload.done) {
+            void Promise.all([
+              queryClient.invalidateQueries({
+                queryKey: tuulikQueryKeys.localLlmRuntimeStatus(),
+              }),
+              queryClient.invalidateQueries({
+                queryKey: tuulikQueryKeys.aiConfig(),
+              }),
+              queryClient.invalidateQueries({
+                queryKey: tuulikQueryKeys.aiRoutingStatus(),
+              }),
+            ]);
+          }
+
           return;
         case "folderSyncStateChanged": {
           const eventNotification: FolderSyncEventNotification = {
@@ -628,14 +747,19 @@ export function useDaemonEvents(options: UseDaemonEventsOptions = {}): void {
             phase: payload.phase,
             error: payload.error,
           };
+
           if (payload.phase === "started") {
             notifyFolderSyncListeners(eventNotification);
+
             return;
           }
+
           if (payload.phase === "failed") {
             notifyFolderSyncListeners(eventNotification);
+
             return;
           }
+
           // Bypass the 250ms throttle and wait until all active caches finish
           // refetching so callers never drop loading before fresh rows render.
           void (async () => {
@@ -653,6 +777,10 @@ export function useDaemonEvents(options: UseDaemonEventsOptions = {}): void {
                   queryKey: tuulikQueryKeys.folderCountsAll(),
                   refetchType: "active",
                 }),
+                queryClient.invalidateQueries({
+                  queryKey: ["thread-messages"],
+                  refetchType: "active",
+                }),
               ]);
             } finally {
               if (!disposed) {
@@ -660,9 +788,11 @@ export function useDaemonEvents(options: UseDaemonEventsOptions = {}): void {
               }
             }
           })();
+
           return;
         }
       }
+
       scheduleFlush();
     };
 
@@ -670,6 +800,7 @@ export function useDaemonEvents(options: UseDaemonEventsOptions = {}): void {
       if (disposed || !event?.payload) {
         return;
       }
+
       handlePayload(event.payload);
     })
       .then((fn) => {
@@ -685,11 +816,14 @@ export function useDaemonEvents(options: UseDaemonEventsOptions = {}): void {
 
     return () => {
       disposed = true;
+
       if (timerRef.current !== null) {
         clearTimeout(timerRef.current);
         timerRef.current = null;
       }
+
       pendingRef.current = { ...EMPTY_PENDING };
+
       if (unlisten) {
         unlisten();
       }
@@ -697,9 +831,7 @@ export function useDaemonEvents(options: UseDaemonEventsOptions = {}): void {
   }, [customListenFn, enabled, queryClient, throttleMs, transport]);
 }
 
-function normalizeDaemonToastType(
-  kind: string,
-): "success" | "info" | "warning" | "error" {
+function normalizeDaemonToastType(kind: string): "success" | "info" | "warning" | "error" {
   switch (kind) {
     case "success":
     case "info":

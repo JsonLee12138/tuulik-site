@@ -176,7 +176,6 @@
       "expiresSuffix": " · Token valid until {{time}}",
       "cancelledTitle": "Browser authorization cancelled",
       "failedTitle": "Browser sign-in failed",
-      "fallbackAppPassword": "Use app password instead",
       "customPanelAriaLabel": "Custom OAuth Client ID required",
       "clientIdRequiredTitle": "Custom OAuth2 Client ID Required",
       "customCredentialsTitle": "Custom OAuth2 Credentials",
@@ -241,7 +240,8 @@
       "analytics": "View Analytics Ledger & Distillation",
       "notifications": "Open Breeze Notification Policy",
       "rules": "Manage L0 Rules & AI Memory",
-      "settings": "Open Settings & Credentials"
+      "settings": "Open Settings & Credentials",
+      "onboardingTour": "Replay Onboarding Tour"
     }
   },
   "confirmCleanup": {
@@ -459,5 +459,63 @@
     "cleanupExecuteFailed": "Failed to execute bulk cleanup. Please try again later.",
     "approvalsBatchFailed": "Failed to submit batch approval decisions. Please try again later.",
     "unsubscribeFailed": "Failed to execute unsubscribe request. Please try again later."
+  },
+  "externalLink": {
+    "title": "Open External Link?",
+    "description": "Verify the destination URL before choosing how to handle this link.",
+    "targetLabel": "Destination URL",
+    "rememberChoice": "Remember my choice (can be changed in General Settings)",
+    "cancelButton": "Cancel",
+    "copyButton": "Copy link",
+    "openButton": "Open in external browser",
+    "toastCopiedTitle": "Link copied to clipboard",
+    "toastCopyFailedTitle": "Failed to copy link",
+    "toastOpenFailedTitle": "Failed to open external browser"
+  },
+  "appUpdate": {
+    "titleChecking": "Checking for Updates",
+    "titleAvailable": "Update Available",
+    "titleUpToDate": "You're Up to Date",
+    "titleDownloading": "Downloading Update",
+    "titleReady": "Ready to Install",
+    "titleInstalling": "Installing Update",
+    "titleError": "Update Issue",
+    "descriptionAvailable": "A new signed version of Tuulik is ready with new features, fixes, and improvements.",
+    "descriptionUpToDate": "Tuulik v{{version}} is currently the newest version available.",
+    "descriptionManual": "This installation type is upgraded via your package manager or the release page.",
+    "betaBadge": "Beta",
+    "stableBadge": "Stable",
+    "fallbackBadge": "GitHub fallback",
+    "publishedAt": "Published {{date}}",
+    "changelogTitle": "Release Notes",
+    "changelogEmpty": "No release notes were included for this release.",
+    "upgradeCommandLabel": "Upgrade command",
+    "downloadingStatus": "Downloading and verifying update package…",
+    "readyStatus": "Package verified with SHA-256. Restart Tuulik to finish installing.",
+    "installingStatus": "Replacing application files and preparing to relaunch…",
+    "checkingStatus": "Contacting signed update service…",
+    "actions": {
+      "skipVersion": "Skip this version",
+      "later": "Later",
+      "close": "Close",
+      "checkAgain": "Check again",
+      "downloadAndUpdate": "Download & Update",
+      "cancelDownload": "Cancel",
+      "continueInBackground": "Hide",
+      "restartAndInstall": "Restart & Install",
+      "copyCommand": "Copy command",
+      "copiedCommand": "Copied",
+      "openRelease": "Open release",
+      "retry": "Retry"
+    },
+    "toasts": {
+      "commandCopied": "Upgrade command copied to clipboard",
+      "skipped": "Skipped v{{version}}; newer releases will still notify you"
+    },
+    "errors": {
+      "checkFailed": "Failed to check for updates. Please check your connection and try again.",
+      "downloadFailed": "Failed to download or verify the update package.",
+      "applyFailed": "Failed to install the update. You can retry or download from the release page."
+    }
   }
 }

@@ -1,15 +1,10 @@
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import {
-  AlertCircleIcon,
-  AlertTriangleIcon,
-  ChevronDownIcon,
-  Loader2Icon,
-  ReplyIcon,
-  SendIcon,
-} from "lucide-react";
+import { ReplyIcon, SendIcon } from "@animateicons/react/lucide";
+import { AlertCircleIcon, AlertTriangleIcon, ChevronDownIcon, Loader2Icon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { toast } from "@/components/ui/toast";
+import { useAnimatedIcon } from "@/hooks/use-animated-icon";
 import { cn } from "@/lib/utils";
 import {
   MAX_QUICK_REPLY_CHARS,
@@ -40,9 +35,10 @@ interface ComposerNotice {
 }
 
 function generateIdempotencyKey(): string {
-  if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
+  if (typeof crypto !== "undefined" && "randomUUID" in crypto) {
     return `qr-${crypto.randomUUID()}`;
   }
+
   return `qr-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
 }
 
@@ -52,18 +48,20 @@ export function QuickReplyComposer({
   onConsumeQuickReplyIntent,
 }: QuickReplyComposerProps) {
   const { t } = useTranslation("composer");
+  const replyIcon = useAnimatedIcon({ initial: true, hover: true });
+  const sendIcon = useAnimatedIcon({ initial: true, hover: true });
   const transport = useTuulikTransport();
   const sendMutation = useSendQuickReply();
 
   const matchesIntent = quickReplyIntent?.messageId === message.id;
   const recipientEmail = message.fromEmail.trim();
+
   const recipientLabel = message.fromName
     ? `${message.fromName} <${recipientEmail}>`
     : recipientEmail;
-  const isBlockedFolder =
-    message.folderRole === "sent" || message.folderRole === "drafts";
-  const hasRetryDraftIntent =
-    matchesIntent && quickReplyIntent?.mode === "retryFailedReply";
+
+  const isBlockedFolder = message.folderRole === "sent" || message.folderRole === "drafts";
+  const hasRetryDraftIntent = matchesIntent && quickReplyIntent?.mode === "retryFailedReply";
   const canCompose = (!isBlockedFolder && Boolean(recipientEmail)) || hasRetryDraftIntent;
 
   const [expanded, setExpanded] = useState<boolean>(Boolean(matchesIntent));
@@ -75,16 +73,15 @@ export function QuickReplyComposer({
   const idempotencyKeyRef = useRef<string | null>(null);
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
 
-  const activeIntentNonce =
-    matchesIntent && quickReplyIntent ? quickReplyIntent.nonce : null;
+  const activeIntentNonce = matchesIntent && quickReplyIntent ? quickReplyIntent.nonce : null;
 
   const needsRetryDraft = Boolean(
     matchesIntent &&
-      quickReplyIntent?.mode === "retryFailedReply" &&
-      quickReplyIntent.failedReplyId,
+    quickReplyIntent?.mode === "retryFailedReply" &&
+    quickReplyIntent.failedReplyId,
   );
-  const loadingDraft =
-    needsRetryDraft && resolvedDraftNonce !== activeIntentNonce;
+
+  const loadingDraft = needsRetryDraft && resolvedDraftNonce !== activeIntentNonce;
 
   useEffect(() => {
     if (!matchesIntent || !quickReplyIntent) {
@@ -92,10 +89,8 @@ export function QuickReplyComposer({
     }
 
     const targetNonce = quickReplyIntent.nonce;
-    if (
-      quickReplyIntent.mode === "retryFailedReply" &&
-      quickReplyIntent.failedReplyId
-    ) {
+
+    if (quickReplyIntent.mode === "retryFailedReply" && quickReplyIntent.failedReplyId) {
       let cancelled = false;
       void transport
         .getOutboundReply({ replyId: quickReplyIntent.failedReplyId })
@@ -103,11 +98,14 @@ export function QuickReplyComposer({
           if (cancelled) {
             return;
           }
+
           setExpanded(true);
           setResolvedDraftNonce(targetNonce);
+
           if (draft) {
             setBodyText(draft.bodyText);
             idempotencyKeyRef.current = null;
+
             if (draft.status === "uncertain") {
               setConfirmationNeeded(true);
               setNotice({
@@ -118,16 +116,15 @@ export function QuickReplyComposer({
               setConfirmationNeeded(false);
               setNotice({
                 tone: "error",
-                text: formatQuickReplyError(
-                  draft.errorMessage,
-                  t("errors.retryDraftFallback"),
-                ),
+                text: formatQuickReplyError(draft.errorMessage, t("errors.retryDraftFallback")),
               });
             }
           }
+
           onConsumeQuickReplyIntent?.(targetNonce);
           window.requestAnimationFrame(() => {
             const el = textareaRef.current;
+
             if (el) {
               el.focus();
               const len = el.value.length;
@@ -135,15 +132,16 @@ export function QuickReplyComposer({
             }
           });
         })
-        .catch((error: unknown) => {
+        .catch((cause: unknown) => {
           if (cancelled) {
             return;
           }
+
           setExpanded(true);
           setResolvedDraftNonce(targetNonce);
           setNotice({
             tone: "error",
-            text: formatQuickReplyError(error, t("errors.loadDraftFallback")),
+            text: formatQuickReplyError(cause, t("errors.loadDraftFallback")),
           });
           onConsumeQuickReplyIntent?.(targetNonce);
         });
@@ -158,6 +156,7 @@ export function QuickReplyComposer({
       textareaRef.current?.focus();
       onConsumeQuickReplyIntent?.(targetNonce);
     });
+
     return () => {
       window.cancelAnimationFrame(frameId);
     };
@@ -175,6 +174,7 @@ export function QuickReplyComposer({
   function handleBodyChange(nextValue: string) {
     setBodyText(nextValue);
     idempotencyKeyRef.current = null;
+
     if (notice) {
       setNotice(null);
     }
@@ -184,16 +184,20 @@ export function QuickReplyComposer({
     if (isSending) {
       return;
     }
+
     if (isEmpty) {
       setNotice({ tone: "error", text: t("errors.empty") });
       textareaRef.current?.focus();
+
       return;
     }
+
     if (isTooLong) {
       setNotice({
         tone: "error",
         text: t("errors.tooLong"),
       });
+
       return;
     }
 
@@ -213,17 +217,21 @@ export function QuickReplyComposer({
         setConfirmationNeeded(false);
         setNotice(null);
         setExpanded(false);
+
         if (activeIntentNonce) {
           onConsumeQuickReplyIntent?.(activeIntentNonce);
         }
+
         toast.add({
           id: `quick-reply-${result.replyId}`,
           ...getQuickReplyToastContent(result),
         });
+
         return;
       }
 
       idempotencyKeyRef.current = null;
+
       if (result.status === "uncertain") {
         setConfirmationNeeded(true);
         setNotice({
@@ -234,12 +242,10 @@ export function QuickReplyComposer({
         setConfirmationNeeded(false);
         setNotice({
           tone: "error",
-          text: formatQuickReplyError(
-            result.errorMessage,
-            t("errors.sendFailedFallback"),
-          ),
+          text: formatQuickReplyError(result.errorMessage, t("errors.sendFailedFallback")),
         });
       }
+
       toast.add({
         id: `quick-reply-${result.replyId}`,
         ...getQuickReplyToastContent(result),
@@ -264,12 +270,11 @@ export function QuickReplyComposer({
               textareaRef.current?.focus();
             });
           }}
+          {...replyIcon.triggerProps}
           className="flex w-full items-center gap-2 rounded-lg border border-border/80 bg-background px-3 py-2 text-left text-xs text-muted-foreground transition-colors hover:border-primary/40 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
-          <ReplyIcon className="size-3.5 shrink-0" />
-          <span className="truncate">
-            {t("collapsedTrigger", { recipient: recipientLabel })}
-          </span>
+          <ReplyIcon size={14} className="size-3.5 shrink-0" {...replyIcon.iconProps} />
+          <span className="truncate">{t("collapsedTrigger", { recipient: recipientLabel })}</span>
         </button>
       </div>
     );
@@ -290,6 +295,7 @@ export function QuickReplyComposer({
             type="button"
             onClick={() => {
               setExpanded(false);
+
               if (activeIntentNonce) {
                 onConsumeQuickReplyIntent?.(activeIntentNonce);
               }
@@ -336,9 +342,7 @@ export function QuickReplyComposer({
           }}
           disabled={isSending || loadingDraft}
           rows={3}
-          placeholder={
-            loadingDraft ? t("loadingDraftPlaceholder") : t("placeholder")
-          }
+          placeholder={loadingDraft ? t("loadingDraftPlaceholder") : t("placeholder")}
           className="min-h-12 w-full flex-1 resize-none overflow-y-auto rounded-lg border border-input bg-transparent px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus-visible:border-ring focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40 disabled:cursor-not-allowed disabled:opacity-60"
         />
 
@@ -357,6 +361,7 @@ export function QuickReplyComposer({
             size="sm"
             onClick={() => void handleSend()}
             disabled={isSending || loadingDraft || isEmpty || isTooLong}
+            {...sendIcon.triggerProps}
             className="gap-1.5"
           >
             {isSending ? (
@@ -366,10 +371,8 @@ export function QuickReplyComposer({
               </>
             ) : (
               <>
-                <SendIcon className="size-3.5" />
-                <span>
-                  {confirmationNeeded ? t("confirmResend") : t("sendReply")}
-                </span>
+                <SendIcon size={14} className="size-3.5" {...sendIcon.iconProps} />
+                <span>{confirmationNeeded ? t("confirmResend") : t("sendReply")}</span>
               </>
             )}
           </Button>

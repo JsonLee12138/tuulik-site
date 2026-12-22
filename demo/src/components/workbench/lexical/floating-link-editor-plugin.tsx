@@ -7,12 +7,7 @@ import {
   type KeyboardEvent as ReactKeyboardEvent,
 } from "react";
 import { createPortal } from "react-dom";
-import {
-  $createLinkNode,
-  $isAutoLinkNode,
-  $isLinkNode,
-  TOGGLE_LINK_COMMAND,
-} from "@lexical/link";
+import { $createLinkNode, $isAutoLinkNode, $isLinkNode, TOGGLE_LINK_COMMAND } from "@lexical/link";
 import { useLexicalComposerContext } from "@lexical/react/LexicalComposerContext";
 import { $findMatchingParent, mergeRegister } from "@lexical/utils";
 import {
@@ -30,24 +25,28 @@ import {
 import {
   CheckIcon,
   ExternalLinkIcon,
-  Link2OffIcon,
   PencilIcon,
+  UnlinkIcon,
   XIcon,
-} from "lucide-react";
+} from "@animateicons/react/lucide";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { useAnimatedIcon } from "@/hooks/use-animated-icon";
 import { OPEN_LINK_EDITOR_COMMAND, sanitizeLinkUrl } from "./editor-theme";
 
 function getSelectedNode(selection: BaseSelection | null) {
   if (!$isRangeSelection(selection)) {
     return null;
   }
+
   const anchorNode = selection.anchor.getNode();
   const focusNode = selection.focus.getNode();
+
   if (anchorNode === focusNode) {
     return anchorNode;
   }
+
   return selection.isBackward() ? focusNode : anchorNode;
 }
 
@@ -73,10 +72,17 @@ export const FloatingLinkEditorPlugin = memo(function FloatingLinkEditorPlugin({
   const [linkUrl, setLinkUrl] = useState("");
   const [draftUrl, setDraftUrl] = useState("https://");
   const [urlError, setUrlError] = useState<string | null>(null);
+
   const [coords, setCoords] = useState<{ top: number; left: number }>({
     top: 0,
     left: 0,
   });
+
+  const applyIcon = useAnimatedIcon({ initial: true, hover: true });
+  const cancelIcon = useAnimatedIcon({ initial: true, hover: true });
+  const openLinkIcon = useAnimatedIcon({ initial: true, hover: true });
+  const editIcon = useAnimatedIcon({ initial: true, hover: true });
+  const removeIcon = useAnimatedIcon({ initial: true, hover: true });
 
   useEffect(() => {
     isEditModeRef.current = isEditMode;
@@ -98,26 +104,33 @@ export const FloatingLinkEditorPlugin = memo(function FloatingLinkEditorPlugin({
     if (positionRafRef.current !== null) {
       cancelAnimationFrame(positionRafRef.current);
     }
+
     positionRafRef.current = requestAnimationFrame(() => {
       positionRafRef.current = null;
       const nativeSelection = window.getSelection();
+
       if (!nativeSelection || nativeSelection.rangeCount === 0) {
         return;
       }
+
       const domRange = nativeSelection.getRangeAt(0);
+
       let rect =
-        typeof domRange.getBoundingClientRect === "function"
+        "getBoundingClientRect" in domRange
           ? domRange.getBoundingClientRect()
           : new DOMRect(0, 0, 0, 0);
+
       if (rect.width === 0 && rect.height === 0) {
         const focusEl =
           nativeSelection.focusNode instanceof HTMLElement
             ? nativeSelection.focusNode
             : nativeSelection.focusNode?.parentElement;
+
         if (focusEl) {
           rect = focusEl.getBoundingClientRect();
         }
       }
+
       const anchorRect = anchor.getBoundingClientRect();
       const rawTop = rect.bottom - anchorRect.top + 8;
       const rawLeft = rect.left - anchorRect.left;
@@ -125,9 +138,7 @@ export const FloatingLinkEditorPlugin = memo(function FloatingLinkEditorPlugin({
       const nextTop = Math.round(Math.max(8, rawTop));
       const nextLeft = Math.round(Math.min(Math.max(8, rawLeft), maxLeft));
       setCoords((prev) =>
-        prev.top === nextTop && prev.left === nextLeft
-          ? prev
-          : { top: nextTop, left: nextLeft },
+        prev.top === nextTop && prev.left === nextLeft ? prev : { top: nextTop, left: nextLeft },
       );
     });
   }, []);
@@ -136,28 +147,35 @@ export const FloatingLinkEditorPlugin = memo(function FloatingLinkEditorPlugin({
     if (!anchorElem) {
       return;
     }
+
     const selection = $getSelection();
+
     if ($isRangeSelection(selection)) {
       const node = getSelectedNode(selection);
-      const linkParent = node
-        ? $findMatchingParent(node, (parent) => $isLinkNode(parent))
-        : null;
+      const linkParent = node ? $findMatchingParent(node, (parent) => $isLinkNode(parent)) : null;
+
       const autoLinkParent = node
         ? $findMatchingParent(node, (parent) => $isAutoLinkNode(parent))
         : null;
+
       const targetNode = linkParent ?? autoLinkParent;
+
       if (targetNode) {
         lastSelectionRef.current = selection.clone();
         const currentUrl = targetNode.getURL();
         setLinkUrl(currentUrl);
+
         if (!isEditModeRef.current) {
           setDraftUrl(currentUrl);
         }
+
         setIsVisible(true);
         positionFloatingElement(anchorElem);
+
         return;
       }
     }
+
     if (!isEditModeRef.current) {
       setIsVisible(false);
     }
@@ -174,6 +192,7 @@ export const FloatingLinkEditorPlugin = memo(function FloatingLinkEditorPlugin({
         SELECTION_CHANGE_COMMAND,
         () => {
           syncLinkSelection();
+
           return false;
         },
         COMMAND_PRIORITY_LOW,
@@ -184,22 +203,28 @@ export const FloatingLinkEditorPlugin = memo(function FloatingLinkEditorPlugin({
           if (!anchorElem) {
             return false;
           }
+
           editor.getEditorState().read(() => {
             const selection = $getSelection();
+
             if ($isRangeSelection(selection)) {
               lastSelectionRef.current = selection.clone();
             }
+
             const node = getSelectedNode(selection);
+
             const linkParent = node
               ? $findMatchingParent(
                   node,
                   (parent) => $isLinkNode(parent) || $isAutoLinkNode(parent),
                 )
               : null;
+
             const currentUrl =
               linkParent && ($isLinkNode(linkParent) || $isAutoLinkNode(linkParent))
                 ? linkParent.getURL()
                 : "";
+
             setLinkUrl(currentUrl);
             setDraftUrl(currentUrl || "https://");
             setUrlError(null);
@@ -207,6 +232,7 @@ export const FloatingLinkEditorPlugin = memo(function FloatingLinkEditorPlugin({
             setIsEditMode(true);
             positionFloatingElement(anchorElem);
           });
+
           return true;
         },
         COMMAND_PRIORITY_HIGH,
@@ -214,15 +240,13 @@ export const FloatingLinkEditorPlugin = memo(function FloatingLinkEditorPlugin({
       editor.registerCommand(
         KEY_DOWN_COMMAND,
         (event) => {
-          if (
-            event &&
-            (event.metaKey || event.ctrlKey) &&
-            event.key.toLowerCase() === "k"
-          ) {
+          if (event && (event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
             event.preventDefault();
             editor.dispatchCommand(OPEN_LINK_EDITOR_COMMAND, undefined);
+
             return true;
           }
+
           return false;
         },
         COMMAND_PRIORITY_LOW,
@@ -239,17 +263,22 @@ export const FloatingLinkEditorPlugin = memo(function FloatingLinkEditorPlugin({
 
   const handleSubmit = useCallback(() => {
     const sanitized = sanitizeLinkUrl(draftUrl);
+
     if (sanitized === null) {
       setUrlError(t("modal.linkEditor.invalidUrl"));
+
       return;
     }
+
     setUrlError(null);
     editor.update(() => {
       let selection = $getSelection();
+
       if (!$isRangeSelection(selection) && lastSelectionRef.current) {
         $setSelection(lastSelectionRef.current.clone());
         selection = $getSelection();
       }
+
       if (!$isRangeSelection(selection)) {
         $getRoot().selectEnd();
         selection = $getSelection();
@@ -257,17 +286,17 @@ export const FloatingLinkEditorPlugin = memo(function FloatingLinkEditorPlugin({
 
       if (sanitized === "") {
         editor.dispatchCommand(TOGGLE_LINK_COMMAND, null);
+
         return;
       }
 
       if ($isRangeSelection(selection) && selection.isCollapsed()) {
         const node = getSelectedNode(selection);
+
         const existingLink = node
-          ? $findMatchingParent(
-              node,
-              (parent) => $isLinkNode(parent) || $isAutoLinkNode(parent),
-            )
+          ? $findMatchingParent(node, (parent) => $isLinkNode(parent) || $isAutoLinkNode(parent))
           : null;
+
         if (existingLink) {
           editor.dispatchCommand(TOGGLE_LINK_COMMAND, sanitized);
         } else {
@@ -281,11 +310,13 @@ export const FloatingLinkEditorPlugin = memo(function FloatingLinkEditorPlugin({
       }
     });
     setIsEditMode(false);
+
     if (sanitized === "") {
       setIsVisible(false);
     } else {
       setLinkUrl(sanitized);
     }
+
     editor.focus();
   }, [draftUrl, editor, t]);
 
@@ -338,8 +369,9 @@ export const FloatingLinkEditorPlugin = memo(function FloatingLinkEditorPlugin({
               size="icon-xs"
               aria-label={t("modal.linkEditor.apply")}
               onClick={handleSubmit}
+              {...applyIcon.triggerProps}
             >
-              <CheckIcon className="size-3.5" aria-hidden="true" />
+              <CheckIcon size={14} className="size-3.5" {...applyIcon.iconProps} />
             </Button>
             <Button
               type="button"
@@ -347,13 +379,12 @@ export const FloatingLinkEditorPlugin = memo(function FloatingLinkEditorPlugin({
               size="icon-xs"
               aria-label={t("modal.linkEditor.cancel")}
               onClick={handleClose}
+              {...cancelIcon.triggerProps}
             >
-              <XIcon className="size-3.5" aria-hidden="true" />
+              <XIcon size={14} className="size-3.5" {...cancelIcon.iconProps} />
             </Button>
           </div>
-          {urlError && (
-            <p className="text-[11px] text-destructive">{urlError}</p>
-          )}
+          {urlError && <p className="text-[11px] text-destructive">{urlError}</p>}
         </div>
       ) : (
         <div className="flex items-center justify-between gap-1.5">
@@ -362,9 +393,10 @@ export const FloatingLinkEditorPlugin = memo(function FloatingLinkEditorPlugin({
             target="_blank"
             rel="noopener noreferrer"
             className="flex min-w-0 flex-1 items-center gap-1 truncate font-mono text-[11px] text-primary hover:underline"
+            {...openLinkIcon.triggerProps}
           >
             <span className="truncate">{linkUrl}</span>
-            <ExternalLinkIcon className="size-3 shrink-0" aria-hidden="true" />
+            <ExternalLinkIcon size={12} className="size-3 shrink-0" {...openLinkIcon.iconProps} />
           </a>
           <div className="flex shrink-0 items-center gap-0.5">
             <Button
@@ -377,8 +409,9 @@ export const FloatingLinkEditorPlugin = memo(function FloatingLinkEditorPlugin({
                 setDraftUrl(linkUrl);
                 setIsEditMode(true);
               }}
+              {...editIcon.triggerProps}
             >
-              <PencilIcon className="size-3" aria-hidden="true" />
+              <PencilIcon size={12} className="size-3" {...editIcon.iconProps} />
             </Button>
             <Button
               type="button"
@@ -391,12 +424,14 @@ export const FloatingLinkEditorPlugin = memo(function FloatingLinkEditorPlugin({
                   if (!$isRangeSelection($getSelection()) && lastSelectionRef.current) {
                     $setSelection(lastSelectionRef.current.clone());
                   }
+
                   editor.dispatchCommand(TOGGLE_LINK_COMMAND, null);
                 });
                 setIsVisible(false);
               }}
+              {...removeIcon.triggerProps}
             >
-              <Link2OffIcon className="size-3 text-destructive" aria-hidden="true" />
+              <UnlinkIcon size={12} className="size-3 text-destructive" {...removeIcon.iconProps} />
             </Button>
           </div>
         </div>

@@ -1,20 +1,12 @@
-import {
-  useCallback,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-  type CSSProperties,
-} from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { useRouter } from "@tanstack/react-router";
 import { XIcon } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import type { SettingsTab } from "@/components/settings/settings-tabs";
 import { DeleteAccountDialog } from "@/components/settings/delete-account-dialog";
 import { EditAccountDialog } from "@/components/settings/edit-account-dialog";
 import { Button } from "@/components/ui/button";
-import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
+import { SidebarInset, SidebarProvider, useSidebar } from "@/components/ui/sidebar";
 import { toast } from "@/components/ui/toast";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { useNotificationNavigation } from "@/contexts/notification-navigation-context";
@@ -26,7 +18,12 @@ import {
 import { useDebouncedValue } from "@/hooks/use-debounced-value";
 import { useBatchTriage } from "@/hooks/use-batch-triage";
 import { useIsMobile } from "@/hooks/use-mobile";
+import { useOptionalRouter } from "@/hooks/use-optional-router";
 import { formatUserFacingSyncError } from "@/lib/format";
+import {
+  ONBOARDING_TOUR_PREPARE_WORKBENCH_EVENT,
+  requestOnboardingTourReplay,
+} from "@/lib/onboarding-tour";
 import { cn } from "@/lib/utils";
 import {
   DEFAULT_MESSAGE_PAGE_SIZE,
@@ -60,17 +57,12 @@ import {
   type TriggerAccountSyncResult,
 } from "@/services/transport";
 import { useTuulikTransport } from "@/services/transport/context";
+import { AssistantDock } from "@/components/assistant/assistant-dock";
 import { AddAccountDialog } from "./add-account-dialog";
-import {
-  CategoryEditorDialog,
-  DeleteCategoryDialog,
-} from "./category-editor-dialog";
-import {
-  ConfirmCleanupDialog,
-  type CleanupPlanRequest,
-} from "./confirm-cleanup-dialog";
+import { CategoryEditorDialog, DeleteCategoryDialog } from "./category-editor-dialog";
+import { ConfirmCleanupDialog, type CleanupPlanRequest } from "./confirm-cleanup-dialog";
 import { CommandPalette } from "./command-palette";
-import { ComposeMailDialog } from "./compose-mail-dialog";
+import { ComposeMailDialog, type ComposeMailPrefill } from "./compose-mail-dialog";
 import { DigestBatchSheet } from "./digest-batch-sheet";
 import { MessageListPane } from "./message-list-pane";
 import { ReadingPane } from "./reading-pane";
@@ -80,19 +72,42 @@ import { StatusBar } from "./status-bar";
 import type { BreezePullRefreshResult } from "./use-breeze-pull-refresh";
 import { useGmailShortcuts } from "./use-gmail-shortcuts";
 import { useWorkbenchMessageActions } from "./use-workbench-message-actions";
-import {
-  useWorkbenchSplitLayout,
-} from "./workbench-split-layout";
+import { useWorkbenchSplitLayout } from "./workbench-split-layout";
 
 export interface TuulikWorkbenchProps {
   onNavigateToSettings?: (tab: SettingsTab) => void;
 }
 
+function WorkbenchTourBridge() {
+  const { open, setOpen, isMobile } = useSidebar();
+  const latestSidebarRef = useRef({ open, isMobile });
+
+  useEffect(() => {
+    latestSidebarRef.current = { open, isMobile };
+  });
+
+  useEffect(() => {
+    const handlePrepareWorkbench = () => {
+      const current = latestSidebarRef.current;
+
+      if (!current.isMobile && !current.open) {
+        setOpen(true);
+      }
+    };
+
+    window.addEventListener(ONBOARDING_TOUR_PREPARE_WORKBENCH_EVENT, handlePrepareWorkbench);
+
+    return () => {
+      window.removeEventListener(ONBOARDING_TOUR_PREPARE_WORKBENCH_EVENT, handlePrepareWorkbench);
+    };
+  }, [setOpen]);
+
+  return null;
+}
+
 const NOTIFICATION_PERMISSION_GUIDE_KEY = "tuulik.notificationPermissionGuideSeen";
 
-function resolveNotificationFolder(
-  role: string | null | undefined,
-): FolderFilterRole {
+function resolveNotificationFolder(role: string | null | undefined): FolderFilterRole {
   switch (role) {
     case "inbox":
     case "starred":
@@ -112,14 +127,19 @@ function extractQuickReplyLaunchIntent(
   if (!event) {
     return null;
   }
+
   const intent = event.target.actionIntent;
+
   if (intent !== "openQuickReply" && intent !== "retryFailedReply") {
     return null;
   }
+
   const messageId = event.target.messageId?.trim();
+
   if (!messageId) {
     return null;
   }
+
   return {
     nonce: `${event.notificationId}:${intent}:${event.target.failedReplyId ?? ""}`,
     messageId,
@@ -128,25 +148,24 @@ function extractQuickReplyLaunchIntent(
   };
 }
 
-function resolveDigestBatchTargetId(
-  target: NotificationTarget,
-): string | null {
+function resolveDigestBatchTargetId(target: NotificationTarget): string | null {
   const batchId = target.digestBatchId?.trim();
+
   if (!batchId) {
     return null;
   }
+
   if (
     target.actionIntent === "openDigestBatch" ||
     (target.kind === "digest" && !target.messageId)
   ) {
     return batchId;
   }
+
   return null;
 }
 
-function resolveSyncFolderRole(
-  role: FolderFilterRole,
-): SyncFolderRole | null {
+function resolveSyncFolderRole(role: FolderFilterRole): SyncFolderRole | null {
   switch (role) {
     case "inbox":
     case "archive":
@@ -158,7 +177,7 @@ function resolveSyncFolderRole(
   }
 }
 
-export const FOLDER_SYNC_SAFETY_TIMEOUT_MS = 25_000;
+const FOLDER_SYNC_SAFETY_TIMEOUT_MS = 25_000;
 
 type FolderSyncScopePhase = "loading" | "failed" | "settled";
 
@@ -173,16 +192,15 @@ interface FolderSyncScopeState {
   failedError?: string;
 }
 
-function isSecondarySyncFolder(
-  folder: FolderFilterRole,
-): folder is "archive" | "spam" | "trash" {
+interface FolderSyncScopeMap {
+  [scopeKey: string]: FolderSyncScopeState;
+}
+
+function isSecondarySyncFolder(folder: FolderFilterRole): folder is "archive" | "spam" | "trash" {
   return folder === "archive" || folder === "spam" || folder === "trash";
 }
 
-function buildFolderScopeKey(
-  accountId: string | null | undefined,
-  folderRole: string,
-): string {
+function buildFolderScopeKey(accountId: string | null | undefined, folderRole: string): string {
   return `${accountId ?? "all"}:${folderRole}`;
 }
 
@@ -191,6 +209,7 @@ function clearScopeTimer(
   scopeKey: string,
 ): void {
   const existing = timers.get(scopeKey);
+
   if (existing !== undefined) {
     clearTimeout(existing);
     timers.delete(scopeKey);
@@ -198,18 +217,20 @@ function clearScopeTimer(
 }
 
 function applyFolderSyncEventToMap(
-  prev: Record<string, FolderSyncScopeState>,
+  prev: FolderSyncScopeMap,
   event: FolderSyncEventNotification,
   timers: Map<string, ReturnType<typeof setTimeout>>,
-): Record<string, FolderSyncScopeState> {
+): FolderSyncScopeMap {
   const candidateKeys = [
     buildFolderScopeKey(event.accountId, event.folderRole),
     buildFolderScopeKey(null, event.folderRole),
   ];
-  let next: Record<string, FolderSyncScopeState> | null = null;
+
+  let next: FolderSyncScopeMap | null = null;
 
   for (const key of candidateKeys) {
     const entry = (next ?? prev)[key];
+
     if (!entry || entry.phase !== "loading") {
       continue;
     }
@@ -221,6 +242,7 @@ function applyFolderSyncEventToMap(
       ) {
         continue;
       }
+
       next ??= { ...prev };
       next[key] = {
         ...entry,
@@ -238,15 +260,16 @@ function applyFolderSyncEventToMap(
     const settledAccountIds = entry.settledAccountIds.includes(event.accountId)
       ? entry.settledAccountIds
       : [...entry.settledAccountIds, event.accountId];
-    const pendingAccountIds = entry.pendingAccountIds.filter(
-      (id) => id !== event.accountId,
-    );
+
+    const pendingAccountIds = entry.pendingAccountIds.filter((id) => id !== event.accountId);
+
     const nextFailedError =
       event.phase === "failed"
         ? (entry.failedError ?? formatUserFacingSyncError(event.error))
         : entry.failedError;
 
     next ??= { ...prev };
+
     if (pendingAccountIds.length === 0) {
       clearScopeTimer(timers, key);
       next[key] = {
@@ -278,34 +301,35 @@ function filterRelevantSyncErrors(
   if (!acceptedAccounts || acceptedAccounts.length === 0) {
     return errors;
   }
+
   const trackedSet = new Set([...trackedAccountIds, ...acceptedAccounts]);
+
   return errors.filter((err) => trackedSet.has(err.accountId));
 }
 
 function reconcileAcceptedAccountsInMap(
-  prev: Record<string, FolderSyncScopeState>,
+  prev: FolderSyncScopeMap,
   scopeKey: string,
   generation: number,
-  result: Pick<
-    TriggerAccountSyncResult,
-    "syncedAccounts" | "acceptedAccounts" | "errors"
-  >,
+  result: Pick<TriggerAccountSyncResult, "syncedAccounts" | "acceptedAccounts" | "errors">,
   timers: Map<string, ReturnType<typeof setTimeout>>,
-): Record<string, FolderSyncScopeState> {
+): FolderSyncScopeMap {
   const entry = prev[scopeKey];
+
   if (!entry || entry.generation !== generation || entry.phase !== "loading") {
     return prev;
   }
+
   const { syncedAccounts, acceptedAccounts, errors } = result;
+
   const relevantErrors = filterRelevantSyncErrors(
     errors,
     entry.pendingAccountIds,
     acceptedAccounts,
   );
+
   const firstErrMsg =
-    relevantErrors.length > 0
-      ? formatUserFacingSyncError(relevantErrors[0]?.message)
-      : undefined;
+    relevantErrors.length > 0 ? formatUserFacingSyncError(relevantErrors[0]?.message) : undefined;
 
   // Synchronous transport completion (e.g. non-evented BrowserMockTransport or legacy
   // mocks returning syncedAccounts > 0 / no acceptedAccounts) must settle immediately
@@ -313,6 +337,7 @@ function reconcileAcceptedAccountsInMap(
   if (!acceptedAccounts || acceptedAccounts.length === 0 || syncedAccounts > 0) {
     clearScopeTimer(timers, scopeKey);
     const mergedError = entry.failedError ?? firstErrMsg;
+
     return {
       ...prev,
       [scopeKey]: {
@@ -328,8 +353,10 @@ function reconcileAcceptedAccountsInMap(
   const settledSet = new Set(entry.settledAccountIds);
   const remaining = acceptedAccounts.filter((id) => !settledSet.has(id));
   const mergedError = entry.failedError ?? firstErrMsg;
+
   if (remaining.length === 0) {
     clearScopeTimer(timers, scopeKey);
+
     return {
       ...prev,
       [scopeKey]: {
@@ -341,6 +368,7 @@ function reconcileAcceptedAccountsInMap(
       },
     };
   }
+
   return {
     ...prev,
     [scopeKey]: {
@@ -352,17 +380,20 @@ function reconcileAcceptedAccountsInMap(
 }
 
 function failScopeInMap(
-  prev: Record<string, FolderSyncScopeState>,
+  prev: FolderSyncScopeMap,
   scopeKey: string,
   generation: number,
   errorMessage: string,
   timers: Map<string, ReturnType<typeof setTimeout>>,
-): Record<string, FolderSyncScopeState> {
+): FolderSyncScopeMap {
   const entry = prev[scopeKey];
+
   if (!entry || entry.generation !== generation) {
     return prev;
   }
+
   clearScopeTimer(timers, scopeKey);
+
   return {
     ...prev,
     [scopeKey]: {
@@ -375,21 +406,14 @@ function failScopeInMap(
   };
 }
 
-export function TuulikWorkbench({
-  onNavigateToSettings,
-}: TuulikWorkbenchProps = {}) {
+export function TuulikWorkbench({ onNavigateToSettings }: TuulikWorkbenchProps = {}) {
   const { t } = useTranslation(["workbench", "sync"]);
   const transport = useTuulikTransport();
   const queryClient = useQueryClient();
   const isMobile = useIsMobile();
-  const { peekPendingNavigation, subscribeNavigation } =
-    useNotificationNavigation();
-  const [initialNav] = useState<NotificationNavigationEvent | null>(() =>
-    peekPendingNavigation(),
-  );
-  const maybeRouter = useRouter({ warn: false }) as
-    | ReturnType<typeof useRouter>
-    | undefined;
+  const { peekPendingNavigation, subscribeNavigation } = useNotificationNavigation();
+  const [initialNav] = useState<NotificationNavigationEvent | null>(() => peekPendingNavigation());
+  const maybeRouter = useOptionalRouter();
 
   const daemonQuery = useDaemonStatus();
   const accountsQuery = useAccounts();
@@ -399,80 +423,74 @@ export function TuulikWorkbench({
   const [selectedFolder, setSelectedFolder] = useState<FolderFilterRole>(() =>
     initialNav ? resolveNotificationFolder(initialNav.target.folderRole) : "inbox",
   );
+
   const [selectedAccountId, setSelectedAccountId] = useState<string | null>(() =>
     initialNav ? (initialNav.target.accountId ?? null) : null,
   );
+
   const [selectedCategoryId, setSelectedCategoryId] = useState<string | null>(() =>
-    initialNav &&
-    initialNav.target.kind === "digest" &&
-    !initialNav.target.messageId
+    initialNav && initialNav.target.kind === "digest" && !initialNav.target.messageId
       ? (initialNav.target.categoryId ?? null)
       : null,
   );
+
   const folderCountsQuery = useFolderCounts();
   const folderSyncStatesQuery = useFolderSyncStates(selectedAccountId ?? undefined);
   const [unreadOnly, setUnreadOnly] = useState(false);
-  const [categoryEditorMode, setCategoryEditorMode] = useState<
-    "create" | "edit" | null
-  >(null);
-  const [categoryEditorTarget, setCategoryEditorTarget] =
-    useState<CategorySummary | null>(null);
-  const [deleteCategoryTarget, setDeleteCategoryTarget] =
-    useState<CategorySummary | null>(null);
+  const [categoryEditorMode, setCategoryEditorMode] = useState<"create" | "edit" | null>(null);
+  const [categoryEditorTarget, setCategoryEditorTarget] = useState<CategorySummary | null>(null);
+  const [deleteCategoryTarget, setDeleteCategoryTarget] = useState<CategorySummary | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
   const [batchMode, setBatchMode] = useState(false);
   const [selectedIds, setSelectedIds] = useState<Set<string>>(() => new Set());
+
   const [selectedMessageId, setSelectedMessageId] = useState<string | null>(() =>
     initialNav ? (initialNav.target.messageId ?? null) : null,
   );
+
   const [deepLinkMessageId, setDeepLinkMessageId] = useState<string | null>(() =>
     initialNav ? (initialNav.target.messageId ?? null) : null,
   );
-  const [quickReplyIntent, setQuickReplyIntent] =
-    useState<QuickReplyLaunchIntent | null>(() =>
-      extractQuickReplyLaunchIntent(initialNav),
-    );
+
+  const [quickReplyIntent, setQuickReplyIntent] = useState<QuickReplyLaunchIntent | null>(() =>
+    extractQuickReplyLaunchIntent(initialNav),
+  );
+
   const [mobilePane, setMobilePane] = useState<"list" | "reader">(() =>
     initialNav?.target.messageId ? "reader" : "list",
   );
-  const [folderLazySyncMap, setFolderLazySyncMap] = useState<
-    Record<string, FolderSyncScopeState>
-  >({});
-  const [fetchingOlderMap, setFetchingOlderMap] = useState<
-    Record<string, FolderSyncScopeState>
-  >({});
+
+  const [folderLazySyncMap, setFolderLazySyncMap] = useState<FolderSyncScopeMap>({});
+
+  const [fetchingOlderMap, setFetchingOlderMap] = useState<FolderSyncScopeMap>({});
+
   const [osNotificationUnsupported, setOsNotificationUnsupported] = useState(false);
-  const [unsupportedBannerDismissed, setUnsupportedBannerDismissed] =
-    useState(false);
+  const [unsupportedBannerDismissed, setUnsupportedBannerDismissed] = useState(false);
   const notifiedMissingDeepLinkRef = useRef<string | null>(null);
   const syncGenerationRef = useRef(0);
-  const lazySyncTimersRef = useRef<Map<string, ReturnType<typeof setTimeout>>>(
-    new Map(),
-  );
-  const fetchOlderTimersRef = useRef<Map<string, ReturnType<typeof setTimeout>>>(
-    new Map(),
-  );
+  const lazySyncTimersRef = useRef<Map<string, ReturnType<typeof setTimeout>>>(new Map());
+  const fetchOlderTimersRef = useRef<Map<string, ReturnType<typeof setTimeout>>>(new Map());
   const autoFetchOlderAttemptedKeysRef = useRef<Set<string>>(new Set());
 
   const [commandOpen, setCommandOpen] = useState(false);
   const [composeOpen, setComposeOpen] = useState(false);
+  const [composePrefill, setComposePrefill] = useState<ComposeMailPrefill | null>(null);
   const [addAccountOpen, setAddAccountOpen] = useState(false);
-  const [editAccountTarget, setEditAccountTarget] = useState<AccountSummary | null>(
-    null,
-  );
-  const [deleteAccountTarget, setDeleteAccountTarget] =
-    useState<AccountSummary | null>(null);
+  const [editAccountTarget, setEditAccountTarget] = useState<AccountSummary | null>(null);
+  const [deleteAccountTarget, setDeleteAccountTarget] = useState<AccountSummary | null>(null);
+
   const [digestBatchId, setDigestBatchId] = useState<string | null>(() =>
     initialNav ? resolveDigestBatchTargetId(initialNav.target) : null,
   );
+
   const [digestBatchOpen, setDigestBatchOpen] = useState<boolean>(() =>
     Boolean(initialNav && resolveDigestBatchTargetId(initialNav.target)),
   );
+
   const [cleanupOpen, setCleanupOpen] = useState(false);
   const [cleanupSessionKey, setCleanupSessionKey] = useState(0);
-  const [cleanupRequest, setCleanupRequest] = useState<CleanupPlanRequest | null>(
-    null,
-  );
+  const [cleanupRequest, setCleanupRequest] = useState<CleanupPlanRequest | null>(null);
+
   const {
     splitContainerRef,
     effectiveListWidthPx,
@@ -489,8 +507,10 @@ export function TuulikWorkbench({
     (tab: SettingsTab) => {
       if (onNavigateToSettings) {
         onNavigateToSettings(tab);
+
         return;
       }
+
       if (maybeRouter?.navigate) {
         void maybeRouter.navigate({
           to: "/settings",
@@ -517,12 +537,37 @@ export function TuulikWorkbench({
   const trimmedDebouncedSearch = debouncedSearchQuery.trim();
   const isSearchActive = trimmedSearch.length > 0;
 
+  const [listViewMode, setListViewMode] = useState<"grouped" | "flat">(() => {
+    try {
+      const saved = localStorage.getItem("tuulik.messageListViewMode");
+
+      return saved === "flat" ? "flat" : "grouped";
+    } catch {
+      return "grouped";
+    }
+  });
+
+  const handleToggleListViewMode = useCallback(() => {
+    setListViewMode((prev) => {
+      const next = prev === "grouped" ? "flat" : "grouped";
+
+      try {
+        localStorage.setItem("tuulik.messageListViewMode", next);
+      } catch {
+        // Ignore storage quota errors in restricted webviews.
+      }
+
+      return next;
+    });
+  }, []);
+
   const messagesQuery = useInfiniteMessages({
     accountId: selectedAccountId ?? undefined,
     categoryId: selectedCategoryId ?? undefined,
     folderRole: selectedFolder,
     unreadOnly: unreadOnly || undefined,
     limit: DEFAULT_MESSAGE_PAGE_SIZE,
+    groupByThread: listViewMode === "grouped",
   });
 
   const inlineSearchQuery = useSearchMessages(
@@ -552,10 +597,7 @@ export function TuulikWorkbench({
   );
 
   const scopedAccounts = useMemo(
-    () =>
-      selectedAccountId
-        ? accounts.filter((item) => item.id === selectedAccountId)
-        : accounts,
+    () => (selectedAccountId ? accounts.filter((item) => item.id === selectedAccountId) : accounts),
     [accounts, selectedAccountId],
   );
 
@@ -566,8 +608,7 @@ export function TuulikWorkbench({
       syncMutation.variables.accountId === selectedAccountId);
 
   const isSyncing =
-    triggerPendingForScope ||
-    scopedAccounts.some((account) => account.syncStatus === "syncing");
+    triggerPendingForScope || scopedAccounts.some((account) => account.syncStatus === "syncing");
 
   const activeSyncFolderRole = resolveSyncFolderRole(selectedFolder);
 
@@ -575,6 +616,7 @@ export function TuulikWorkbench({
     if (!activeSyncFolderRole || !folderSyncStatesQuery.data?.states) {
       return [];
     }
+
     return folderSyncStatesQuery.data.states.filter(
       (state) =>
         state.folderRole === activeSyncFolderRole &&
@@ -599,20 +641,25 @@ export function TuulikWorkbench({
         applyFolderSyncEventToMap(prev, event, fetchOlderTimersRef.current),
       );
     });
+
     return unsubscribe;
   }, []);
 
   useEffect(() => {
     const lazyTimers = lazySyncTimersRef.current;
     const olderTimers = fetchOlderTimersRef.current;
+
     return () => {
       for (const timer of lazyTimers.values()) {
         clearTimeout(timer);
       }
+
       lazyTimers.clear();
+
       for (const timer of olderTimers.values()) {
         clearTimeout(timer);
       }
+
       olderTimers.clear();
     };
   }, []);
@@ -620,6 +667,7 @@ export function TuulikWorkbench({
   const activeLazyScopeKey = activeSyncFolderRole
     ? buildFolderScopeKey(selectedAccountId, activeSyncFolderRole)
     : null;
+
   const activeLazySyncEntry = activeLazyScopeKey
     ? folderLazySyncMap[activeLazyScopeKey]
     : undefined;
@@ -633,18 +681,13 @@ export function TuulikWorkbench({
     if (!isSecondarySyncFolder(selectedFolder) || !folderSyncStatesQuery.isSuccess) {
       return [];
     }
-    const statesByAccount = new Map(
-      scopedFolderStates.map((state) => [state.accountId, state]),
-    );
+
+    const statesByAccount = new Map(scopedFolderStates.map((state) => [state.accountId, state]));
+
     return activeScopedAccounts
       .filter((account) => !statesByAccount.get(account.id)?.initialSyncCompleted)
       .map((account) => account.id);
-  }, [
-    activeScopedAccounts,
-    folderSyncStatesQuery.isSuccess,
-    scopedFolderStates,
-    selectedFolder,
-  ]);
+  }, [activeScopedAccounts, folderSyncStatesQuery.isSuccess, scopedFolderStates, selectedFolder]);
 
   const startLazyPullForScope = useCallback(
     (
@@ -662,13 +705,11 @@ export function TuulikWorkbench({
         lazySyncTimersRef.current.delete(scopeKey);
         setFolderLazySyncMap((prev) => {
           const current = prev[scopeKey];
-          if (
-            !current ||
-            current.generation !== generation ||
-            current.phase !== "loading"
-          ) {
+
+          if (!current || current.generation !== generation || current.phase !== "loading") {
             return prev;
           }
+
           return {
             ...prev,
             [scopeKey]: {
@@ -679,6 +720,7 @@ export function TuulikWorkbench({
           };
         });
       }, FOLDER_SYNC_SAFETY_TIMEOUT_MS);
+
       lazySyncTimersRef.current.set(scopeKey, timer);
 
       setFolderLazySyncMap((prev) => ({
@@ -693,12 +735,17 @@ export function TuulikWorkbench({
         },
       }));
 
+      const syncPayload: TriggerAccountSyncInput = {
+        folderRole,
+        fetchOlder: false,
+      };
+
+      if (targetAccountId) {
+        syncPayload.accountId = targetAccountId;
+      }
+
       void syncMutation
-        .mutateAsync({
-          ...(targetAccountId ? { accountId: targetAccountId } : {}),
-          folderRole,
-          fetchOlder: false,
-        })
+        .mutateAsync(syncPayload)
         .then((result) => {
           setFolderLazySyncMap((prev) =>
             reconcileAcceptedAccountsInMap(
@@ -710,19 +757,10 @@ export function TuulikWorkbench({
             ),
           );
         })
-        .catch((error: unknown) => {
-          const safeErr = formatUserFacingSyncError(
-            error,
-            t("sync:folderSync.failedDescription"),
-          );
+        .catch((cause: unknown) => {
+          const safeErr = formatUserFacingSyncError(cause, t("sync:folderSync.failedDescription"));
           setFolderLazySyncMap((prev) =>
-            failScopeInMap(
-              prev,
-              scopeKey,
-              generation,
-              safeErr,
-              lazySyncTimersRef.current,
-            ),
+            failScopeInMap(prev, scopeKey, generation, safeErr, lazySyncTimersRef.current),
           );
           toast.add({
             id: "sync-status-toast",
@@ -739,6 +777,7 @@ export function TuulikWorkbench({
     if (!isSecondarySyncFolder(selectedFolder)) {
       return;
     }
+
     if (!folderSyncStatesQuery.isSuccess || missingSecondaryAccountIds.length === 0) {
       return;
     }
@@ -746,6 +785,7 @@ export function TuulikWorkbench({
     const scopeKey = buildFolderScopeKey(selectedAccountId, selectedFolder);
     const existing = folderLazySyncMap[scopeKey];
     const signature = missingSecondaryAccountIds.join(",");
+
     if (
       existing &&
       (existing.phase === "loading" ||
@@ -757,15 +797,9 @@ export function TuulikWorkbench({
 
     const targetAccountId =
       selectedAccountId ??
-      (missingSecondaryAccountIds.length === 1
-        ? missingSecondaryAccountIds[0]
-        : undefined);
-    startLazyPullForScope(
-      scopeKey,
-      selectedFolder,
-      targetAccountId,
-      missingSecondaryAccountIds,
-    );
+      (missingSecondaryAccountIds.length === 1 ? missingSecondaryAccountIds[0] : undefined);
+
+    startLazyPullForScope(scopeKey, selectedFolder, targetAccountId, missingSecondaryAccountIds);
   }, [
     folderLazySyncMap,
     folderSyncStatesQuery.isSuccess,
@@ -779,17 +813,21 @@ export function TuulikWorkbench({
     if (!isSecondarySyncFolder(selectedFolder)) {
       return;
     }
+
     const scopeKey = buildFolderScopeKey(selectedAccountId, selectedFolder);
+
     const pendingIds =
       missingSecondaryAccountIds.length > 0
         ? missingSecondaryAccountIds
         : activeScopedAccounts.map((account) => account.id);
+
     if (pendingIds.length === 0) {
       return;
     }
+
     const targetAccountId =
-      selectedAccountId ??
-      (pendingIds.length === 1 ? pendingIds[0] : undefined);
+      selectedAccountId ?? (pendingIds.length === 1 ? pendingIds[0] : undefined);
+
     startLazyPullForScope(scopeKey, selectedFolder, targetAccountId, pendingIds);
   }, [
     activeScopedAccounts,
@@ -803,12 +841,15 @@ export function TuulikWorkbench({
     if (!isSecondarySyncFolder(selectedFolder)) {
       return false;
     }
+
     if (activeLazySyncEntry?.phase === "loading") {
       return true;
     }
+
     if (folderSyncStatesQuery.isLoading && activeScopedAccounts.length > 0) {
       return true;
     }
+
     if (
       !activeLazySyncEntry &&
       folderSyncStatesQuery.isSuccess &&
@@ -816,6 +857,7 @@ export function TuulikWorkbench({
     ) {
       return true;
     }
+
     return false;
   }, [
     activeLazySyncEntry,
@@ -835,6 +877,7 @@ export function TuulikWorkbench({
     const accountLabel = activeAccount
       ? t("trashScope.account", { account: activeAccount.displayName })
       : t("trashScope.all");
+
     openCleanupReview({
       scope: "trash",
       accountId: selectedAccountId ?? null,
@@ -852,6 +895,7 @@ export function TuulikWorkbench({
     const pages = messagesQuery.data?.pages ?? [];
     const seen = new Set<string>();
     const flattened: MessageSummary[] = [];
+
     for (const page of pages) {
       for (const item of page.items) {
         if (!seen.has(item.id)) {
@@ -860,6 +904,7 @@ export function TuulikWorkbench({
         }
       }
     }
+
     return flattened;
   }, [messagesQuery.data]);
 
@@ -872,21 +917,29 @@ export function TuulikWorkbench({
     if (!isSearchActive) {
       return pagedMessages;
     }
+
     if (trimmedSearch !== trimmedDebouncedSearch) {
       const lowered = trimmedSearch.toLowerCase();
+
       return pagedMessages.filter((msg) => {
         if (unreadOnly && msg.isRead) {
           return false;
         }
-        const haystack = `${msg.fromName ?? ""} ${msg.fromEmail} ${msg.subject} ${msg.snippet}`.toLowerCase();
+
+        const haystack =
+          `${msg.fromName ?? ""} ${msg.fromEmail} ${msg.subject} ${msg.snippet}`.toLowerCase();
+
         return haystack.includes(lowered);
       });
     }
+
     const hits = inlineSearchQuery.data ?? [];
+
     return hits
       .filter((hit) => (!unreadOnly ? true : !hit.isRead))
       .map((hit) => {
         const cached = pagedMessagesById.get(hit.id);
+
         return {
           ...hit,
           folderRole: cached?.folderRole ?? "inbox",
@@ -913,13 +966,16 @@ export function TuulikWorkbench({
     if (selectedIds.size === 0) {
       return selectedIds;
     }
+
     const visibleIdSet = new Set(visibleMessages.map((msg) => msg.id));
     const pruned = new Set<string>();
+
     for (const id of selectedIds) {
       if (visibleIdSet.has(id)) {
         pruned.add(id);
       }
     }
+
     return pruned;
   }, [selectedIds, visibleMessages]);
 
@@ -927,8 +983,14 @@ export function TuulikWorkbench({
     if (selectedMessageId) {
       return selectedMessageId;
     }
+
     return visibleMessages[0]?.id ?? null;
   }, [selectedMessageId, visibleMessages]);
+
+  const activeMessageSummary = useMemo(
+    () => visibleMessages.find((msg) => msg.id === activeMessageId) ?? null,
+    [visibleMessages, activeMessageId],
+  );
 
   const clearSelection = useCallback(() => {
     setSelectedIds((prev) => (prev.size === 0 ? prev : new Set()));
@@ -952,12 +1014,14 @@ export function TuulikWorkbench({
       setSelectedMessageId(target.messageId ?? null);
       setDeepLinkMessageId(target.messageId ?? null);
       setQuickReplyIntent(extractQuickReplyLaunchIntent(event));
+
       if (nextBatchId) {
         setDigestBatchId(nextBatchId);
         setDigestBatchOpen(true);
       } else {
         setDigestBatchOpen(false);
       }
+
       if (isMobile && target.messageId) {
         setMobilePane("reader");
       } else if (!target.messageId) {
@@ -982,6 +1046,7 @@ export function TuulikWorkbench({
       setQuickReplyIntent(null);
       setSelectedMessageId(item.messageId);
       setDeepLinkMessageId(item.messageId);
+
       if (isMobile) {
         setMobilePane("reader");
       }
@@ -1012,12 +1077,15 @@ export function TuulikWorkbench({
     if (!deepLinkMessageId) {
       return;
     }
+
     if (deepLinkDetailQuery.isSuccess) {
       queueMicrotask(() => {
         setDeepLinkMessageId((prev) => (prev === deepLinkMessageId ? null : prev));
       });
+
       return;
     }
+
     if (
       deepLinkDetailQuery.isError &&
       !deepLinkDetailQuery.isFetching &&
@@ -1047,10 +1115,11 @@ export function TuulikWorkbench({
     if (transport.mode !== "tauri" && !isTauriRuntime()) {
       return;
     }
+
     let guideSeen = false;
+
     try {
-      guideSeen =
-        window.localStorage.getItem(NOTIFICATION_PERMISSION_GUIDE_KEY) === "1";
+      guideSeen = window.localStorage.getItem(NOTIFICATION_PERMISSION_GUIDE_KEY) === "1";
     } catch {
       // Ignore storage read errors.
     }
@@ -1062,19 +1131,25 @@ export function TuulikWorkbench({
         if (cancelled) {
           return;
         }
+
         if (status === "unsupported") {
           setOsNotificationUnsupported(true);
+
           return;
         }
+
         setOsNotificationUnsupported(false);
+
         if (guideSeen) {
           return;
         }
+
         try {
           window.localStorage.setItem(NOTIFICATION_PERMISSION_GUIDE_KEY, "1");
         } catch {
           // Ignore storage write errors.
         }
+
         const showPermissionToast = (description: string) => {
           toast.add({
             type: "info",
@@ -1097,12 +1172,12 @@ export function TuulikWorkbench({
             },
           });
         };
+
         if (status === "notDetermined") {
           const next = await transport.requestOsNotificationPermission();
+
           if (!cancelled && next === "denied") {
-            showPermissionToast(
-              t("osNotificationPermission.notDeterminedDescription"),
-            );
+            showPermissionToast(t("osNotificationPermission.notDeterminedDescription"));
           }
         } else if (status === "denied") {
           showPermissionToast(t("osNotificationPermission.deniedDescription"));
@@ -1196,24 +1271,24 @@ export function TuulikWorkbench({
       if (prev) {
         setSelectedIds(new Set());
       }
+
       return !prev;
     });
   }, []);
 
-  const handleToggleMessageSelection = useCallback(
-    (messageId: string, checked: boolean) => {
-      setSelectedIds((prev) => {
-        const next = new Set(prev);
-        if (checked) {
-          next.add(messageId);
-        } else {
-          next.delete(messageId);
-        }
-        return next;
-      });
-    },
-    [],
-  );
+  const handleToggleMessageSelection = useCallback((messageId: string, checked: boolean) => {
+    setSelectedIds((prev) => {
+      const next = new Set(prev);
+
+      if (checked) {
+        next.add(messageId);
+      } else {
+        next.delete(messageId);
+      }
+
+      return next;
+    });
+  }, []);
 
   const handleToggleSelectAllVisible = useCallback(
     (checked: boolean) => {
@@ -1230,6 +1305,7 @@ export function TuulikWorkbench({
     if (visibleSelectedIds.size > 0) {
       return Array.from(visibleSelectedIds);
     }
+
     return activeMessageId ? [activeMessageId] : [];
   }, [activeMessageId, visibleSelectedIds]);
 
@@ -1247,12 +1323,8 @@ export function TuulikWorkbench({
       void handleReportSpam(ids);
     },
     onToggleStar: (ids) => {
-      const visibleById = new Map(
-        visibleMessages.map((item) => [item.id, item]),
-      );
-      const shouldStar = ids.some(
-        (id) => !(visibleById.get(id)?.isStarred ?? false),
-      );
+      const visibleById = new Map(visibleMessages.map((item) => [item.id, item]));
+      const shouldStar = ids.some((id) => !(visibleById.get(id)?.isStarred ?? false));
       void handleToggleStar(ids, shouldStar);
     },
     onMarkRead: (ids) => {
@@ -1271,9 +1343,11 @@ export function TuulikWorkbench({
     (message: MessageSummary) => {
       setQuickReplyIntent(null);
       setSelectedMessageId(message.id);
+
       if (isMobile) {
         setMobilePane("reader");
       }
+
       if (!message.isRead) {
         handleToggleMessageRead(message.id, true);
       }
@@ -1281,24 +1355,48 @@ export function TuulikWorkbench({
     [handleToggleMessageRead, isMobile],
   );
 
+  const handleOpenAssistantMessage = useCallback(
+    (messageId: string) => {
+      setSearchQuery("");
+      setQuickReplyIntent(null);
+      clearSelection();
+      setSelectedMessageId(messageId);
+
+      if (isMobile) {
+        setMobilePane("reader");
+      }
+    },
+    [clearSelection, isMobile],
+  );
+
+  const handleOpenComposeDraft = useCallback((draft: ComposeMailPrefill) => {
+    setComposePrefill(draft);
+    setComposeOpen(true);
+  }, []);
+
   const handleSelectSearchHit = useCallback(
     (hit: MessageSearchHit) => {
       if (selectedAccountId && selectedAccountId !== hit.accountId) {
         setSelectedAccountId(null);
       }
+
       if (selectedCategoryId && selectedCategoryId !== hit.categoryId) {
         setSelectedCategoryId(null);
       }
+
       if (unreadOnly && hit.isRead) {
         setUnreadOnly(false);
       }
+
       setSearchQuery("");
       setQuickReplyIntent(null);
       clearSelection();
       setSelectedMessageId(hit.id);
+
       if (isMobile) {
         setMobilePane("reader");
       }
+
       if (!hit.isRead) {
         handleToggleMessageRead(hit.id, true);
       }
@@ -1318,11 +1416,14 @@ export function TuulikWorkbench({
       const syncInput: TriggerAccountSyncInput = selectedAccountId
         ? { accountId: selectedAccountId }
         : {};
+
       if (activeSyncFolderRole && activeSyncFolderRole !== "inbox") {
         syncInput.folderRole = activeSyncFolderRole;
         syncInput.fetchOlder = false;
       }
+
       const result = await syncMutation.mutateAsync(syncInput);
+
       if (result.errors.length > 0) {
         const firstErr = formatUserFacingSyncError(result.errors[0]?.message);
         toast.add({
@@ -1333,11 +1434,13 @@ export function TuulikWorkbench({
           }),
           description: firstErr,
         });
+
         return {
           ok: result.fetchedMessages > 0,
           fetchedCount: result.fetchedMessages,
         };
       }
+
       return { ok: true, fetchedCount: result.fetchedMessages };
     } catch (error) {
       toast.add({
@@ -1346,6 +1449,7 @@ export function TuulikWorkbench({
         title: t("sync:toast.syncFailedTitle"),
         description: formatUserFacingSyncError(error),
       });
+
       return { ok: false };
     }
   }, [activeSyncFolderRole, selectedAccountId, syncMutation, t]);
@@ -1354,10 +1458,13 @@ export function TuulikWorkbench({
     selectedAccountId,
     activeSyncFolderRole ?? "none",
   );
+
   const activeFetchOlderEntry = activeSyncFolderRole
     ? fetchingOlderMap[remoteBackfillScopeKey]
     : undefined;
+
   const isFetchingOlderRemote = activeFetchOlderEntry?.phase === "loading";
+
   const activeFetchOlderError =
     activeFetchOlderEntry?.phase === "failed"
       ? (activeFetchOlderEntry.error ?? t("sync:pagination.loadOlderError"))
@@ -1374,33 +1481,40 @@ export function TuulikWorkbench({
       if (!activeSyncFolderRole || !hasMoreRemote) {
         return;
       }
+
       const candidates = scopedFolderStates.filter(
         (state) => state.initialSyncCompleted && state.hasMoreRemote,
       );
+
       const uidSignature = candidates
         .map((state) => `${state.accountId}:${state.backfillOldestUid ?? "none"}`)
         .join("|");
+
       const scopeKey = buildFolderScopeKey(selectedAccountId, activeSyncFolderRole);
       const existing = fetchingOlderMap[scopeKey];
+
       if (existing?.phase === "loading") {
         return;
       }
+
       const dedupKey = `${scopeKey}:${uidSignature}`;
+
       if (
         !manual &&
-        (autoFetchOlderAttemptedKeysRef.current.has(dedupKey) ||
-          existing?.phase === "failed")
+        (autoFetchOlderAttemptedKeysRef.current.has(dedupKey) || existing?.phase === "failed")
       ) {
         return;
       }
+
       autoFetchOlderAttemptedKeysRef.current.add(dedupKey);
 
       const targetAccountId =
-        selectedAccountId ??
-        (candidates.length === 1 ? candidates[0]?.accountId : undefined);
+        selectedAccountId ?? (candidates.length === 1 ? candidates[0]?.accountId : undefined);
+
       const pendingIds = targetAccountId
         ? [targetAccountId]
         : candidates.map((state) => state.accountId);
+
       const generation = ++syncGenerationRef.current;
       const startedAt = Date.now();
       clearScopeTimer(fetchOlderTimersRef.current, scopeKey);
@@ -1409,13 +1523,11 @@ export function TuulikWorkbench({
         fetchOlderTimersRef.current.delete(scopeKey);
         setFetchingOlderMap((prev) => {
           const current = prev[scopeKey];
-          if (
-            !current ||
-            current.generation !== generation ||
-            current.phase !== "loading"
-          ) {
+
+          if (!current || current.generation !== generation || current.phase !== "loading") {
             return prev;
           }
+
           return {
             ...prev,
             [scopeKey]: {
@@ -1426,6 +1538,7 @@ export function TuulikWorkbench({
           };
         });
       }, FOLDER_SYNC_SAFETY_TIMEOUT_MS);
+
       fetchOlderTimersRef.current.set(scopeKey, timer);
 
       setFetchingOlderMap((prev) => ({
@@ -1439,23 +1552,30 @@ export function TuulikWorkbench({
         },
       }));
 
+      const fetchOlderPayload: TriggerAccountSyncInput = {
+        folderRole: activeSyncFolderRole,
+        fetchOlder: true,
+      };
+
+      if (targetAccountId) {
+        fetchOlderPayload.accountId = targetAccountId;
+      }
+
       void syncMutation
-        .mutateAsync({
-          ...(targetAccountId ? { accountId: targetAccountId } : {}),
-          folderRole: activeSyncFolderRole,
-          fetchOlder: true,
-        })
+        .mutateAsync(fetchOlderPayload)
         .then((result) => {
           const relevantErrors = filterRelevantSyncErrors(
             result.errors,
             pendingIds,
             result.acceptedAccounts,
           );
+
           if (relevantErrors.length > 0) {
             const firstMessage = formatUserFacingSyncError(
               relevantErrors[0]?.message,
               t("sync:pagination.loadOlderError"),
             );
+
             toast.add({
               id: "sync-status-toast",
               type: "warning",
@@ -1465,6 +1585,7 @@ export function TuulikWorkbench({
               description: firstMessage,
             });
           }
+
           setFetchingOlderMap((prev) =>
             reconcileAcceptedAccountsInMap(
               prev,
@@ -1475,19 +1596,10 @@ export function TuulikWorkbench({
             ),
           );
         })
-        .catch((error: unknown) => {
-          const safeErr = formatUserFacingSyncError(
-            error,
-            t("sync:pagination.loadOlderError"),
-          );
+        .catch((cause: unknown) => {
+          const safeErr = formatUserFacingSyncError(cause, t("sync:pagination.loadOlderError"));
           setFetchingOlderMap((prev) =>
-            failScopeInMap(
-              prev,
-              scopeKey,
-              generation,
-              safeErr,
-              fetchOlderTimersRef.current,
-            ),
+            failScopeInMap(prev, scopeKey, generation, safeErr, fetchOlderTimersRef.current),
           );
           toast.add({
             id: "sync-status-toast",
@@ -1517,14 +1629,13 @@ export function TuulikWorkbench({
     categoriesQuery.isLoading ||
     (!isSearchActive && messagesQuery.isLoading) ||
     (isSearchActive && inlineSearchQuery.isPending);
+
   const nextPageError: unknown =
-    !isSearchActive && messagesQuery.isFetchNextPageError
-      ? messagesQuery.error
-      : null;
+    !isSearchActive && messagesQuery.isFetchNextPageError ? messagesQuery.error : null;
+
   const listPageError: unknown =
-    !isSearchActive && !messagesQuery.isFetchNextPageError
-      ? messagesQuery.error
-      : null;
+    !isSearchActive && !messagesQuery.isFetchNextPageError ? messagesQuery.error : null;
+
   const listError: unknown =
     accountsQuery.error ??
     categoriesQuery.error ??
@@ -1543,6 +1654,8 @@ export function TuulikWorkbench({
       totalCount={totalCount}
       hasMore={!isSearchActive && Boolean(messagesQuery.hasNextPage)}
       hasMoreRemote={!isSearchActive && hasMoreRemote}
+      listViewMode={listViewMode}
+      onToggleListViewMode={handleToggleListViewMode}
       isFetchingNextPage={messagesQuery.isFetchingNextPage}
       isFetchingOlderRemote={isFetchingOlderRemote}
       fetchOlderError={activeFetchOlderError}
@@ -1634,6 +1747,7 @@ export function TuulikWorkbench({
       )}
       <SidebarProvider
         className="min-h-0 flex-1 overflow-hidden"
+        // SAFETY: CSS custom property `--sidebar-width` is valid at runtime for SidebarProvider styling.
         style={{ "--sidebar-width": "15.25rem" } as CSSProperties}
       >
         <SidebarNav
@@ -1662,12 +1776,8 @@ export function TuulikWorkbench({
           batchTriageProgress={batchTriageForPalette.progress}
           isStartingBatchTriage={batchTriageForPalette.isStarting}
           isBatchTriageRunning={batchTriageForPalette.isRunning}
-          onStartBatchTriage={(scope) =>
-            void batchTriageForPalette.startBatchTriage(scope)
-          }
-          onCancelBatchTriage={() =>
-            void batchTriageForPalette.cancelBatchTriage()
-          }
+          onStartBatchTriage={(scope) => void batchTriageForPalette.startBatchTriage(scope)}
+          onCancelBatchTriage={() => void batchTriageForPalette.cancelBatchTriage()}
           onCreateCategory={() => {
             setCategoryEditorTarget(null);
             setCategoryEditorMode("create");
@@ -1683,6 +1793,8 @@ export function TuulikWorkbench({
           onOpenSettings={() => openSettingsAt("general")}
           onRetryLoad={handleRetryAll}
         />
+
+        <WorkbenchTourBridge />
 
         <SidebarInset className="min-h-0 min-w-0 flex-1 overflow-hidden">
           {isMobile ? (
@@ -1729,13 +1841,10 @@ export function TuulikWorkbench({
             >
               <div
                 data-testid="message-list-column"
-                data-tour="message-list"
                 style={{ width: `${effectiveListWidthPx}px` }}
                 className={cn(
                   "h-full min-h-0 overflow-hidden",
-                  isNarrowDesktopSplit
-                    ? "min-w-[min(200px,45%)] shrink"
-                    : "shrink-0",
+                  isNarrowDesktopSplit ? "min-w-[min(200px,45%)] shrink" : "shrink-0",
                 )}
               >
                 {messageListPane}
@@ -1768,7 +1877,6 @@ export function TuulikWorkbench({
 
               <div
                 data-testid="reading-pane-column"
-                data-tour="reading-pane"
                 className={cn(
                   "h-full min-h-0 min-w-0 flex-1 overflow-hidden",
                   isDraggingSplit && "pointer-events-none",
@@ -1828,9 +1936,16 @@ export function TuulikWorkbench({
 
       <ComposeMailDialog
         open={composeOpen}
-        onOpenChange={setComposeOpen}
+        onOpenChange={(nextOpen) => {
+          setComposeOpen(nextOpen);
+
+          if (!nextOpen) {
+            setComposePrefill(null);
+          }
+        }}
         accounts={accounts}
         defaultAccountId={selectedAccountId}
+        initialPrefill={composePrefill}
       />
 
       <EditAccountDialog
@@ -1862,10 +1977,7 @@ export function TuulikWorkbench({
         onQuickReplyMessage={openDigestBatchQuickReply}
       />
 
-      <AddAccountDialog
-        open={addAccountOpen}
-        onOpenChange={setAddAccountOpen}
-      />
+      <AddAccountDialog open={addAccountOpen} onOpenChange={setAddAccountOpen} />
 
       <CategoryEditorDialog
         mode={categoryEditorMode}
@@ -1899,15 +2011,27 @@ export function TuulikWorkbench({
         onOpenCompose={() => setComposeOpen(true)}
         onOpenAddAccount={() => setAddAccountOpen(true)}
         onTriggerSync={handleTriggerSync}
-        onRunBatchTriage={() =>
-          void batchTriageForPalette.startBatchTriage("unclassified")
-        }
+        onRunBatchTriage={() => void batchTriageForPalette.startBatchTriage("unclassified")}
         onOpenAiRouting={() => openSettingsAt("ai")}
         onOpenAnalytics={() => openSettingsAt("analytics")}
         onOpenNotifications={() => openSettingsAt("notifications")}
         onOpenRules={() => openSettingsAt("rules")}
         onOpenSettings={() => openSettingsAt("credentials")}
+        onReplayOnboardingTour={requestOnboardingTourReplay}
         onToggleBatchMode={handleToggleBatchMode}
+      />
+
+      <AssistantDock
+        contextSnapshot={{
+          activeFolder: selectedFolder,
+          activeCategoryId: selectedCategoryId,
+          searchQuery: debouncedSearchQuery || null,
+          messageId: activeMessageId,
+          threadId: activeMessageSummary?.threadId ?? deepLinkDetailQuery.data?.threadId ?? null,
+          subject: activeMessageSummary?.subject ?? deepLinkDetailQuery.data?.subject ?? null,
+        }}
+        onOpenMessage={handleOpenAssistantMessage}
+        onOpenComposeDraft={handleOpenComposeDraft}
       />
     </div>
   );

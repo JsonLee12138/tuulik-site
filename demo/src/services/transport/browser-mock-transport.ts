@@ -7,6 +7,8 @@ import type {
   AiProbeResult,
   AiRoutingStatus,
   AnalysisStats,
+  AppUpdateApplyDto,
+  AppUpdateCheckDto,
   ApprovalPolicy,
   ApprovalProposalSummary,
   ApprovalResolutionItem,
@@ -14,6 +16,8 @@ import type {
   AuditLogSummary,
   AuthenticateAcpInput,
   AuthenticateAcpResult,
+  LaunchAiCliLoginInput,
+  LaunchAiCliLoginResult,
   AutostartStatus,
   BatchMessageMutationError,
   BatchMessageMutationResult,
@@ -21,9 +25,11 @@ import type {
   BatchTriageStatus,
   CancelBatchTriageResult,
   CancelLayaDownloadResult,
+  CancelLocalLlmDownloadResult,
   CancelOAuthLoginInput,
   CancelOAuthLoginResult,
   CategorySummary,
+  CheckForUpdatesInput,
   CleanupAction,
   CleanupExecutionError,
   CleanupExecutionResult,
@@ -51,13 +57,19 @@ import type {
   DeleteCredentialInput,
   DeleteCredentialResult,
   DeleteLayaModelResult,
+  DeleteLocalLlmInput,
+  DeleteLocalLlmResult,
   DeleteRuleInput,
   DeleteRuleResult,
+  DetectLocalAiToolsResult,
   DetectMailProviderInput,
   DigestBatchMessageDto,
   DistillationRunSummary,
+  DownloadAppUpdateResultDto,
   DownloadLayaModelInput,
   DownloadLayaModelResult,
+  DownloadLocalLlmInput,
+  DownloadLocalLlmResult,
   DownloadMessageAttachmentInput,
   DownloadMessageAttachmentResult,
   ExecuteCleanupInput,
@@ -70,6 +82,9 @@ import type {
   GetOutboundReplyInput,
   HardRuleSummary,
   LayaRuntimeStatus,
+  ListAcpModelsInput,
+  LocalLlmRuntimeStatus,
+  LocalLlmTier,
   ListAiModelsInput,
   ListAiModelsResult,
   ListAuditLogsInput,
@@ -97,6 +112,7 @@ import type {
   NotificationPolicy,
   OpenOsNotificationSettingsResult,
   OsNotificationPermissionStatus,
+  PendingUpdateWakeDto,
   PlanCleanupInput,
   ProbeAcpConnectionInput,
   ProbeAcpConnectionResult,
@@ -106,6 +122,8 @@ import type {
   RecordMessageBehaviorInput,
   RecordMessageBehaviorResult,
   ReportSpamInput,
+  ResetMessageCacheInput,
+  ResetMessageCacheResult,
   ResolveApprovalBatchInput,
   ResolveApprovalBatchResult,
   RestoreMessagesInput,
@@ -119,7 +137,10 @@ import type {
   SaveComposeDraftInput,
   SaveCredentialInput,
   SaveNotificationPolicyInput,
+  SaveUpdateSettingsInput,
   SearchMessagesInput,
+  SendAcpTestEventInput,
+  SendAcpTestEventResult,
   SendMailInput,
   SendMailResult,
   SendQuickReplyInput,
@@ -143,8 +164,12 @@ import type {
   UnsubscribeSenderResult,
   UpdateAccountInput,
   UpdateCategoryInput,
+  UpdateSettingsDto,
+  UpdateUserProfilePromptInput,
+  UpdateUserProfilePromptResult,
   UserProfilePrompt,
 } from "./types";
+import { isNumber } from "@/lib/utils";
 
 export interface BrowserMockTransportOptions {
   delayMs?: number;
@@ -181,6 +206,9 @@ export interface BrowserMockTransportOptions {
   approvalOsAuthFailIds?: string[];
   autostartStatus?: AutostartStatus;
   cliInstallStatus?: CliInstallStatus;
+  updateSettings?: UpdateSettingsDto;
+  updateCheckOverride?: AppUpdateCheckDto | null;
+  pendingUpdateWake?: PendingUpdateWakeDto | null;
   oauthClientIdRequiredProviders?: string[];
   oauthResultByProvider?: Record<string, StartOAuthLoginResult>;
   testConnectionResultOverride?: TestAccountConnectionResult;
@@ -390,19 +418,21 @@ export const DEFAULT_MOCK_CREDENTIALS: CredentialSummary[] = [
   },
 ];
 
-export const DEFAULT_MOCK_ACP_CONFIG: AcpConfig = {
+const DEFAULT_MOCK_ACP_CONFIG: AcpConfig = {
   enabled: false,
   agentPreset: "agy",
   command: "agy",
   args: ["acp"],
   workingDir: null,
+  model: null,
+  permissionPolicy: "denyAll",
   systemPrompt: "",
   forwardAnalyzedNotifications: true,
   forwardEveryMessageUpdate: false,
   allowVerificationCodes: false,
 };
 
-export const DEFAULT_MOCK_AI_CONFIG: AiEngineConfig = {
+const DEFAULT_MOCK_AI_CONFIG: AiEngineConfig = {
   decisionSlot: {
     enabled: true,
     provider: "layaLocal",
@@ -425,7 +455,7 @@ export const DEFAULT_MOCK_AI_CONFIG: AiEngineConfig = {
   otpBypassSilent: true,
 };
 
-export const DEFAULT_MOCK_NOTIFICATION_POLICY: NotificationPolicy = {
+const DEFAULT_MOCK_NOTIFICATION_POLICY: NotificationPolicy = {
   digestIntervalMinutes: 30,
   digestFixedTimes: ["09:00", "13:30", "18:30"],
   quietHoursEnabled: true,
@@ -436,7 +466,7 @@ export const DEFAULT_MOCK_NOTIFICATION_POLICY: NotificationPolicy = {
   digestDeliveryMode: "nativeThreadStack",
 };
 
-export const DEFAULT_MOCK_HARD_RULES: HardRuleSummary[] = [
+const DEFAULT_MOCK_HARD_RULES: HardRuleSummary[] = [
   {
     id: "rule-billing-cloudflare",
     matchType: "sender",
@@ -472,7 +502,7 @@ export const DEFAULT_MOCK_HARD_RULES: HardRuleSummary[] = [
   },
 ];
 
-export const DEFAULT_MOCK_CORRECTION_MEMORIES: CorrectionMemorySummary[] = [
+const DEFAULT_MOCK_CORRECTION_MEMORIES: CorrectionMemorySummary[] = [
   {
     id: "mem-aliyun-billing-vs-otp",
     senderDomain: "notice.aliyun.com",
@@ -499,59 +529,68 @@ function minutesAgoIso(minutes: number): string {
   return new Date(Date.now() - minutes * 60_000).toISOString();
 }
 
-export const DEFAULT_MOCK_WHITELISTED_SENDERS: string[] = [
+const DEFAULT_MOCK_WHITELISTED_SENDERS: string[] = [
   "security@notice.aliyun.com",
   "security@qq.com",
   "billing@cloudflare.com",
   "zhiyuan.lin@tuulik.dev",
 ];
 
-export const DEFAULT_MOCK_ANALYSIS_STATS_BY_WINDOW: Record<number, AnalysisStats> = {
-  7: {
-    windowDays: 7,
-    totalAnalyzed: 312,
-    l0RuleHits: 241,
-    l1DecisionCalls: 53,
-    l2LlmCalls: 18,
-    userMarks: 9,
-    correctedCount: 2,
-    l0HitRate: 0.772,
-    estimatedTokensSaved: 214_800,
-    totalPromptTokens: 18_420,
-    totalCompletionTokens: 4_190,
-    avgLatencyMs: 24,
-  },
-  30: {
-    windowDays: 30,
-    totalAnalyzed: 1_624,
-    l0RuleHits: 1_205,
-    l1DecisionCalls: 316,
-    l2LlmCalls: 103,
-    userMarks: 34,
-    correctedCount: 7,
-    l0HitRate: 0.742,
-    estimatedTokensSaved: 1_086_400,
-    totalPromptTokens: 96_250,
-    totalCompletionTokens: 21_840,
-    avgLatencyMs: 29,
-  },
-  90: {
-    windowDays: 90,
-    totalAnalyzed: 4_890,
-    l0RuleHits: 3_482,
-    l1DecisionCalls: 1_042,
-    l2LlmCalls: 366,
-    userMarks: 91,
-    correctedCount: 19,
-    l0HitRate: 0.712,
-    estimatedTokensSaved: 3_124_600,
-    totalPromptTokens: 298_400,
-    totalCompletionTokens: 67_120,
-    avgLatencyMs: 33,
-  },
-};
+const DEFAULT_MOCK_ANALYSIS_STATS_BY_WINDOW = new Map<number, AnalysisStats>([
+  [
+    7,
+    {
+      windowDays: 7,
+      totalAnalyzed: 312,
+      l0RuleHits: 241,
+      l1DecisionCalls: 53,
+      l2LlmCalls: 18,
+      userMarks: 9,
+      correctedCount: 2,
+      l0HitRate: 0.772,
+      estimatedTokensSaved: 214_800,
+      totalPromptTokens: 18_420,
+      totalCompletionTokens: 4_190,
+      avgLatencyMs: 24,
+    },
+  ],
+  [
+    30,
+    {
+      windowDays: 30,
+      totalAnalyzed: 1_624,
+      l0RuleHits: 1_205,
+      l1DecisionCalls: 316,
+      l2LlmCalls: 103,
+      userMarks: 34,
+      correctedCount: 7,
+      l0HitRate: 0.742,
+      estimatedTokensSaved: 1_086_400,
+      totalPromptTokens: 96_250,
+      totalCompletionTokens: 21_840,
+      avgLatencyMs: 29,
+    },
+  ],
+  [
+    90,
+    {
+      windowDays: 90,
+      totalAnalyzed: 4_890,
+      l0RuleHits: 3_482,
+      l1DecisionCalls: 1_042,
+      l2LlmCalls: 366,
+      userMarks: 91,
+      correctedCount: 19,
+      l0HitRate: 0.712,
+      estimatedTokensSaved: 3_124_600,
+      totalPromptTokens: 298_400,
+      totalCompletionTokens: 67_120,
+      avgLatencyMs: 33,
+    },
+  ],
+]);
 
-export const DEFAULT_MOCK_USER_PROFILE: UserProfilePrompt = {
+const DEFAULT_MOCK_USER_PROFILE: UserProfilePrompt = {
   id: "profile-v3",
   version: 3,
   promptText: [
@@ -565,7 +604,7 @@ export const DEFAULT_MOCK_USER_PROFILE: UserProfilePrompt = {
   createdAt: "2026-12-01T04:30:00+08:00",
 };
 
-export const DEFAULT_MOCK_DISTILLATION_RUNS: DistillationRunSummary[] = [
+const DEFAULT_MOCK_DISTILLATION_RUNS: DistillationRunSummary[] = [
   {
     id: "distill-monthly-01",
     tier: "monthly",
@@ -607,20 +646,24 @@ export const DEFAULT_MOCK_DISTILLATION_RUNS: DistillationRunSummary[] = [
   },
 ];
 
-export const MOCK_AUTOSTART_STORAGE_KEY = "tuulik.mock.autostart_enabled";
+const MOCK_AUTOSTART_STORAGE_KEY = "tuulik.mock.autostart_enabled";
 
 function readPersistedMockAutostart(): boolean | null {
   try {
     if (typeof window === "undefined" || !window.localStorage) {
       return null;
     }
+
     const raw = window.localStorage.getItem(MOCK_AUTOSTART_STORAGE_KEY);
+
     if (raw === "true") {
       return true;
     }
+
     if (raw === "false") {
       return false;
     }
+
     return null;
   } catch {
     return null;
@@ -632,16 +675,14 @@ function writePersistedMockAutostart(enabled: boolean): void {
     if (typeof window === "undefined" || !window.localStorage) {
       return;
     }
-    window.localStorage.setItem(
-      MOCK_AUTOSTART_STORAGE_KEY,
-      enabled ? "true" : "false",
-    );
+
+    window.localStorage.setItem(MOCK_AUTOSTART_STORAGE_KEY, enabled ? "true" : "false");
   } catch {
     // Ignore storage quota or private-browsing errors in mock mode.
   }
 }
 
-export const DEFAULT_MOCK_AUTOSTART_STATUS: AutostartStatus = {
+const DEFAULT_MOCK_AUTOSTART_STATUS: AutostartStatus = {
   enabled: false,
   supported: true,
   platform: "macos",
@@ -650,7 +691,7 @@ export const DEFAULT_MOCK_AUTOSTART_STATUS: AutostartStatus = {
   requiresApproval: false,
 };
 
-export const DEFAULT_MOCK_CLI_INSTALL_STATUS: CliInstallStatus = {
+const DEFAULT_MOCK_CLI_INSTALL_STATUS: CliInstallStatus = {
   installed: false,
   inPath: false,
   supported: true,
@@ -663,7 +704,7 @@ export const DEFAULT_MOCK_CLI_INSTALL_STATUS: CliInstallStatus = {
   unavailableReason: null,
 };
 
-export function createDefaultMockTrashedMessages(): MessageDetail[] {
+function createDefaultMockTrashedMessages(): MessageDetail[] {
   return [
     {
       id: "msg-trash-promo-101",
@@ -752,7 +793,7 @@ export function createDefaultMockTrashedMessages(): MessageDetail[] {
   ];
 }
 
-export function createDefaultMockArchivedMessages(): MessageDetail[] {
+function createDefaultMockArchivedMessages(): MessageDetail[] {
   return [
     {
       id: "msg-archive-q3-201",
@@ -799,7 +840,7 @@ export function createDefaultMockArchivedMessages(): MessageDetail[] {
   ];
 }
 
-export function createDefaultMockSpamMessages(): MessageDetail[] {
+function createDefaultMockSpamMessages(): MessageDetail[] {
   return [
     {
       id: "msg-spam-phish-301",
@@ -850,43 +891,6 @@ export function createDefaultMockSpamMessages(): MessageDetail[] {
 
 export function createDefaultMockMessages(): MessageDetail[] {
   return [
-    {
-      id: "msg-vip-release-00",
-      accountId: "acc-feishu-work",
-      threadId: "thr-vip-release-00",
-      fromName: "Alice Chen（产品设计）",
-      fromEmail: "alice.chen@tuulik.dev",
-      toEmails: ["alex@tuulik.dev"],
-      ccEmails: ["zhiyuan.lin@tuulik.dev"],
-      subject: "Q1 发布清单确认：桌面端三栏工作台与风铃分级通知",
-      categoryId: "work",
-      urgency: "instant",
-      folderRole: "inbox",
-      isRead: false,
-      isStarred: true,
-      receivedAt: minutesAgoIso(2),
-      bodyText: [
-        "Hi Alex，",
-        "",
-        "桌面端 0.1.0-beta.4 视觉与交互走查已完成：",
-        "1. 左侧多账号邮箱目录支持一键展开 Gmail、飞书、网易 163 与 QQ 邮箱；",
-        "2. 风铃通知分级规则（Instant / Digest / Silent）已在本地 L0 确定性规则引擎生效，零 Token 消耗；",
-        "3. 右侧阅读窗默认开启隔离沙箱与外链追踪像素拦截。",
-        "",
-        "请确认是否可以按计划打包发布。",
-      ].join("\n"),
-      sanitizedHtmlUrl: "tuulik-mail://localhost/messages/msg-vip-release-00",
-      hasRemoteImages: false,
-      remoteImageCount: 0,
-      attachments: [
-        {
-          id: "att-q1-release-notes",
-          filename: "tuulik-q1-release-checklist.md",
-          mimeType: "text/markdown",
-          sizeBytes: 12_480,
-        },
-      ],
-    },
     {
       id: "msg-otp-aliyun-01",
       accountId: "acc-163-billing",
@@ -1280,151 +1284,69 @@ export function createDefaultMockMessages(): MessageDetail[] {
       remoteImageCount: 0,
       attachments: [],
     },
-    {
-      id: "msg-ops-sentry-15",
-      accountId: "acc-163-billing",
-      threadId: "thr-ops-sentry-15",
-      fromName: "Sentry Alerts",
-      fromEmail: "alerts@sentry.io",
-      toEmails: ["alex_ops@163.com"],
-      ccEmails: [],
-      subject: "[Resolved] IMAP IDLE reconnect latency spike on ap-east worker",
-      categoryId: "verification",
-      urgency: "instant",
-      folderRole: "inbox",
-      isRead: true,
-      isStarred: false,
-      receivedAt: minutesAgoIso(9_400),
-      bodyText: [
-        "Incident #412 has automatically resolved after exponential backoff reconnection.",
-        "",
-        "Median handshake time stabilized at 18ms across all active IMAP sessions.",
-      ].join("\n"),
-      sanitizedHtmlUrl: "tuulik-mail://localhost/messages/msg-ops-sentry-15",
-      hasRemoteImages: false,
-      remoteImageCount: 0,
-      attachments: [],
-    },
-    {
-      id: "msg-finance-stripe-16",
-      accountId: "acc-gmail-personal",
-      threadId: "thr-finance-stripe-16",
-      fromName: "Stripe Payouts",
-      fromEmail: "notifications@stripe.com",
-      toEmails: ["alex.chen@gmail.com"],
-      ccEmails: [],
-      subject: "Sponsor & Open Collective payout #ST-9821 settled ($420.00)",
-      categoryId: "finance",
-      urgency: "digest",
-      folderRole: "inbox",
-      isRead: true,
-      isStarred: false,
-      receivedAt: minutesAgoIso(10_080),
-      bodyText: [
-        "A payout of $420.00 from Open Collective open-source sponsorships has settled to your linked checking account.",
-      ].join("\n"),
-      sanitizedHtmlUrl: "tuulik-mail://localhost/messages/msg-finance-stripe-16",
-      hasRemoteImages: false,
-      remoteImageCount: 0,
-      attachments: [
-        {
-          id: "att-stripe-csv",
-          filename: "payout-2026-12.csv",
-          mimeType: "text/csv",
-          sizeBytes: 8_940,
-        },
-      ],
-    },
-    {
-      id: "msg-collab-linear-17",
-      accountId: "acc-feishu-work",
-      threadId: "thr-collab-linear-17",
-      fromName: "Linear Digest",
-      fromEmail: "notifications@linear.app",
-      toEmails: ["alex@tuulik.dev"],
-      ccEmails: [],
-      subject: "Tuulik · Cycle 14 summary: 11 issues shipped, 0 regressions",
-      categoryId: "collab",
-      urgency: "digest",
-      folderRole: "inbox",
-      isRead: true,
-      isStarred: false,
-      receivedAt: minutesAgoIso(11_520),
-      bodyText: [
-        "Cycle 14 completed cleanly: OAuth PKCE browser copy-link flow, L0 sender distillation, and batched MCP cleanup confirmation all shipped.",
-      ].join("\n"),
-      sanitizedHtmlUrl: "tuulik-mail://localhost/messages/msg-collab-linear-17",
-      hasRemoteImages: false,
-      remoteImageCount: 0,
-      attachments: [],
-    },
-    {
-      id: "msg-newsletter-weekly-18",
-      accountId: "acc-qq-archive",
-      threadId: "thr-newsletter-weekly-18",
-      fromName: "This Week in Rust",
-      fromEmail: "editors@this-week-in-rust.org",
-      toEmails: ["284910382@qq.com"],
-      ccEmails: [],
-      subject: "Issue #628: Zero-copy Tokio async parsers & SQLite FTS5 indexing",
-      categoryId: "newsletter",
-      urgency: "silent",
-      folderRole: "inbox",
-      isRead: true,
-      isStarred: false,
-      receivedAt: minutesAgoIso(12_960),
-      bodyText: [
-        "Automatically distilled by local L0 rule into Silent reading queue — zero cloud LLM tokens spent.",
-      ].join("\n"),
-      sanitizedHtmlUrl: "tuulik-mail://localhost/messages/msg-newsletter-weekly-18",
-      hasRemoteImages: true,
-      remoteImageCount: 3,
-      attachments: [],
-    },
-    {
-      id: "msg-promo-cloud-19",
-      accountId: "acc-qq-archive",
-      threadId: "thr-promo-cloud-19",
-      fromName: "云原生实验室周报",
-      fromEmail: "digest@cloudnative.example.cn",
-      toEmails: ["284910382@qq.com"],
-      ccEmails: [],
-      subject: "12 月技术公开课与年度云主机续费活动邀请",
-      categoryId: "promo",
-      urgency: "silent",
-      folderRole: "inbox",
-      isRead: true,
-      isStarred: false,
-      receivedAt: minutesAgoIso(14_400),
-      bodyText: [
-        "已自动识别为营销与活动订阅内容，保持静音并在周末审阅窗提示可选批量归档。",
-      ].join("\n"),
-      sanitizedHtmlUrl: "tuulik-mail://localhost/messages/msg-promo-cloud-19",
-      hasRemoteImages: true,
-      remoteImageCount: 5,
-      attachments: [],
-    },
   ];
 }
 
-export function detectMockMailProvider(email: string): ProviderDetection {
+const PROVIDER_SYNTHETIC_DOMAINS = new Map<string, string>(
+  Object.entries({
+    netease_163: "163.com",
+    netease_126: "126.com",
+    netease_yeah: "yeah.net",
+    qq: "qq.com",
+    gmail: "gmail.com",
+    outlook: "outlook.com",
+    icloud: "icloud.com",
+    yahoo: "yahoo.com",
+    fastmail: "fastmail.com",
+    feishu: "feishu.cn",
+    lark: "larksuite.com",
+    aliyun_personal: "aliyun.com",
+    alimail_qiye: "dingtalk.com",
+    tencent_exmail: "exmail.qq.com",
+    netease_qiye: "qiye.163.com",
+  }),
+);
+
+function detectMockMailProvider(email: string, providerIdOverride?: string): ProviderDetection {
   const normalized = email.trim().toLowerCase();
   const atIndex = normalized.lastIndexOf("@");
-  const domain = atIndex >= 0 ? normalized.slice(atIndex + 1).trim() : "";
+  const rawDomain = atIndex >= 0 ? normalized.slice(atIndex + 1).trim() : "";
+  const trimmedOverride = providerIdOverride?.trim().toLowerCase();
+
+  if (trimmedOverride === "custom") {
+    return {
+      providerId: "custom",
+      displayName: rawDomain ? `${rawDomain} 自建邮局` : "自定义邮局",
+      region: "custom",
+      imapHost: rawDomain ? `imap.${rawDomain}` : "imap.example.com",
+      imapPort: 993,
+      smtpHost: rawDomain ? `smtp.${rawDomain}` : "smtp.example.com",
+      smtpPort: 465,
+      recommendedAuth: "basicTls",
+      supportedAuthModes: ["basicTls", "appPassword"],
+      oauthSupported: false,
+      authHelpUrl: null,
+      oauthHelpUrl: null,
+      requiresRfc2971Id: false,
+      maxConcurrentConnections: 2,
+      setupHint: "请填写自建邮局或企业邮局的 IMAP / SMTP 服务器地址与端口。",
+    };
+  }
+
+  const domain =
+    (trimmedOverride ? PROVIDER_SYNTHETIC_DOMAINS.get(trimmedOverride) : undefined) ?? rawDomain;
 
   if (domain === "163.com" || domain === "126.com" || domain === "yeah.net") {
     const providerId =
-      domain === "163.com"
-        ? "netease_163"
-        : domain === "126.com"
-          ? "netease_126"
-          : "netease_yeah";
+      domain === "163.com" ? "netease_163" : domain === "126.com" ? "netease_126" : "netease_yeah";
+
     const label =
       domain === "163.com"
         ? "网易 163 邮箱"
         : domain === "126.com"
           ? "网易 126 邮箱"
           : "网易 Yeah 邮箱";
+
     return {
       providerId,
       displayName: label,
@@ -1550,8 +1472,7 @@ export function detectMockMailProvider(email: string): ProviderDetection {
       recommendedAuth: "appPassword",
       supportedAuthModes: ["appPassword", "oauth2Pkce"],
       oauthSupported: true,
-      authHelpUrl:
-        "https://help.yahoo.com/kb/generate-manage-third-party-passwords-sln15241.html",
+      authHelpUrl: "https://help.yahoo.com/kb/generate-manage-third-party-passwords-sln15241.html",
       oauthHelpUrl: "https://developer.yahoo.com/",
       requiresRfc2971Id: false,
       maxConcurrentConnections: 3,
@@ -1571,8 +1492,7 @@ export function detectMockMailProvider(email: string): ProviderDetection {
       recommendedAuth: "appPassword",
       supportedAuthModes: ["appPassword"],
       oauthSupported: false,
-      authHelpUrl:
-        "https://www.fastmail.help/hc/en-us/articles/360058752854-App-passwords",
+      authHelpUrl: "https://www.fastmail.help/hc/en-us/articles/360058752854-App-passwords",
       oauthHelpUrl: null,
       requiresRfc2971Id: false,
       maxConcurrentConnections: 4,
@@ -1632,8 +1552,7 @@ export function detectMockMailProvider(email: string): ProviderDetection {
       recommendedAuth: "appPassword",
       supportedAuthModes: ["appPassword", "basicTls"],
       oauthSupported: false,
-      authHelpUrl:
-        "https://help.aliyun.com/zh/mail/use-cases/enable-imap-and-smtp-service",
+      authHelpUrl: "https://help.aliyun.com/zh/mail/use-cases/enable-imap-and-smtp-service",
       oauthHelpUrl: null,
       requiresRfc2971Id: false,
       maxConcurrentConnections: 3,
@@ -1641,11 +1560,7 @@ export function detectMockMailProvider(email: string): ProviderDetection {
     };
   }
 
-  if (
-    domain === "alibaba-inc.com" ||
-    domain === "dingtalk.com" ||
-    domain === "qiye.aliyun.com"
-  ) {
+  if (domain === "alibaba-inc.com" || domain === "dingtalk.com" || domain === "qiye.aliyun.com") {
     return {
       providerId: "alimail_qiye",
       displayName: "阿里企业 / 钉钉邮箱",
@@ -1792,6 +1707,7 @@ function toMessageSummary(detail: MessageDetail): MessageSummary {
       .split(/\r?\n/)
       .map((line) => line.trim())
       .find((line) => line.length > 0) ?? "";
+
   return {
     id: detail.id,
     accountId: detail.accountId,
@@ -1812,6 +1728,7 @@ function toMessageSummary(detail: MessageDetail): MessageSummary {
 
 function toSearchHit(detail: MessageDetail): MessageSearchHit {
   const summary = toMessageSummary(detail);
+
   return {
     id: summary.id,
     accountId: summary.accountId,
@@ -1860,6 +1777,7 @@ function cloneNotificationPolicy(policy: NotificationPolicy): NotificationPolicy
 function extractEmailDomain(email: string): string {
   const normalized = email.trim().toLowerCase();
   const atIndex = normalized.lastIndexOf("@");
+
   return atIndex >= 0 ? normalized.slice(atIndex + 1).trim() : normalized;
 }
 
@@ -1892,19 +1810,57 @@ function getMockMultiPurposeWarning(
   if (scope !== "senderRule" && scope !== "domainRule") {
     return null;
   }
+
   const normalized = fromEmail.trim().toLowerCase();
   const atIndex = normalized.lastIndexOf("@");
   const localPart = atIndex > 0 ? normalized.slice(0, atIndex) : "";
   const domain = extractEmailDomain(normalized);
 
-  if (
-    MULTI_PURPOSE_LOCAL_PARTS.has(localPart) ||
-    MULTI_PURPOSE_DOMAINS.has(domain)
-  ) {
+  if (MULTI_PURPOSE_LOCAL_PARTS.has(localPart) || MULTI_PURPOSE_DOMAINS.has(domain)) {
     const scopeText = scope === "domainRule" ? `域名 ${domain}` : `发件人 ${normalized}`;
+
     return `检测到「${scopeText}」属于多用途平台通知源（可能同时发送验证码、安全告警、账单与协作动态），固化 L0 硬规则可能误伤同类其它重要邮件。建议改用「教给 AI 记住此类语义」按主题内容区分。`;
   }
+
   return null;
+}
+
+function mockLocalLlmModelId(tier: LocalLlmTier): string {
+  switch (tier) {
+    case "lite":
+      return "qwen3.5-0.8b-q8_0";
+    case "balanced":
+      return "qwen3.5-2b-q4_k_m";
+    case "pro":
+      return "qwen3.5-4b-q4_k_m";
+  }
+}
+
+function mockLocalLlmTierBytes(tier: LocalLlmTier): number {
+  switch (tier) {
+    case "lite":
+      return 811_843_840;
+    case "balanced":
+      return 1_280_835_840;
+    case "pro":
+      return 2_740_937_888;
+  }
+}
+
+function mockLocalLlmTierFromModelId(modelId: string): LocalLlmTier | null {
+  switch (modelId.trim().toLowerCase()) {
+    case "qwen3.5-0.8b-q8_0":
+    case "lite":
+      return "lite";
+    case "qwen3.5-2b-q4_k_m":
+    case "balanced":
+      return "balanced";
+    case "qwen3.5-4b-q4_k_m":
+    case "pro":
+      return "pro";
+    default:
+      return null;
+  }
 }
 
 function buildRoutingSummaryFromConfig(
@@ -1919,6 +1875,7 @@ function buildRoutingSummaryFromConfig(
         : `Jev API · ${config.decisionSlot.model || "jev"}`;
 
   let generativeProvider: string;
+
   switch (config.generativeSlot.provider) {
     case "openai":
       generativeProvider = `OpenAI Direct · ${config.generativeSlot.model || "gpt-4.1-mini"}`;
@@ -1931,6 +1888,9 @@ function buildRoutingSummaryFromConfig(
       break;
     case "ollama":
       generativeProvider = `Ollama Local · ${config.generativeSlot.model || "qwen2.5:7b"}`;
+      break;
+    case "localLlm":
+      generativeProvider = `Local LLM · ${config.generativeSlot.model || "qwen3.5-2b-q4_k_m"}`;
       break;
     case "aiCli":
       generativeProvider = `AI CLI · ${config.generativeSlot.cliPreset ?? config.generativeSlot.cliCommand ?? "custom"}`;
@@ -1956,10 +1916,25 @@ function cloneDistillationRun(run: DistillationRunSummary): DistillationRunSumma
   return { ...run };
 }
 
-function cloneUserProfile(
-  profile: UserProfilePrompt | null,
-): UserProfilePrompt | null {
+function cloneUserProfile(profile: UserProfilePrompt | null): UserProfilePrompt | null {
   return profile ? { ...profile } : null;
+}
+
+function estimateMockProfileTokens(text: string): number {
+  let asciiBytes = 0;
+  let nonAsciiTokens = 0;
+
+  for (const ch of text) {
+    const cp = ch.codePointAt(0) ?? 0;
+
+    if (cp <= 0x7f) {
+      asciiBytes += 1;
+    } else {
+      nonAsciiTokens += 2;
+    }
+  }
+
+  return nonAsciiTokens + Math.ceil(asciiBytes / 4);
 }
 
 function cloneAnalysisStats(stats: AnalysisStats): AnalysisStats {
@@ -1968,19 +1943,24 @@ function cloneAnalysisStats(stats: AnalysisStats): AnalysisStats {
 
 function isMessageOlderThanDays(receivedAt: string, olderThanDays: number): boolean {
   const timestamp = new Date(receivedAt).getTime();
+
   if (!Number.isFinite(timestamp)) {
     return false;
   }
+
   const cutoffMs = Date.now() - olderThanDays * 24 * 60 * 60 * 1000;
+
   return timestamp <= cutoffMs;
 }
 
 function buildTopSenders(messages: MessageDetail[]): CleanupSenderBucket[] {
   const counts = new Map<string, number>();
+
   for (const msg of messages) {
     const key = msg.fromEmail.toLowerCase();
     counts.set(key, (counts.get(key) ?? 0) + 1);
   }
+
   return Array.from(counts.entries())
     .map(([senderEmail, count]) => ({ senderEmail, count }))
     .sort((a, b) => b.count - a.count || a.senderEmail.localeCompare(b.senderEmail))
@@ -1995,6 +1975,7 @@ function wait(ms: number): Promise<void> {
   if (ms <= 0) {
     return Promise.resolve();
   }
+
   return new Promise((resolve) => {
     setTimeout(resolve, ms);
   });
@@ -2003,42 +1984,58 @@ function wait(ms: number): Promise<void> {
 function encodeMockMessageCursor(receivedAtMs: number, id: string): string {
   const bytes = new TextEncoder().encode(id);
   let binary = "";
+
   for (const byte of bytes) {
     binary += String.fromCharCode(byte);
   }
-  const idB64 = btoa(binary)
-    .replace(/\+/g, "-")
-    .replace(/\//g, "_")
-    .replace(/=+$/g, "");
+
+  const idB64 = btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "");
+
   return `v1:${receivedAtMs}:${idB64}`;
 }
 
-function decodeMockMessageCursor(raw: string): { ts: number; id: string } {
+interface DecodedMockCursor {
+  ts: number;
+  id: string;
+}
+
+function decodeMockMessageCursor(raw: string): DecodedMockCursor {
   const parts = raw.split(":");
+
   if (parts.length !== 3 || parts[0] !== "v1" || !parts[1] || !parts[2]) {
     throw new Error("invalid message cursor");
   }
+
   const ts = Number(parts[1]);
+
   if (!Number.isSafeInteger(ts) || String(ts) !== parts[1]) {
     throw new Error("invalid message cursor");
   }
+
   if (!/^[A-Za-z0-9_-]+$/.test(parts[2])) {
     throw new Error("invalid message cursor");
   }
+
   const padded = parts[2].replace(/-/g, "+").replace(/_/g, "/");
   const mod = padded.length % 4;
+
   if (mod === 1) {
     throw new Error("invalid message cursor");
   }
+
   const binary = atob(mod === 0 ? padded : padded + "=".repeat(4 - mod));
   const bytes = new Uint8Array(binary.length);
+
   for (let i = 0; i < binary.length; i += 1) {
     bytes[i] = binary.charCodeAt(i);
   }
+
   const id = new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+
   if (!id) {
     throw new Error("invalid message cursor");
   }
+
   return { ts, id };
 }
 
@@ -2092,6 +2089,10 @@ export class BrowserMockTransport implements TuulikTransport {
   private readonly digestBatches: Record<string, DigestBatchMessageDto[]>;
   private autostartStatus: AutostartStatus;
   private cliInstallStatus: CliInstallStatus;
+  private updateSettings: UpdateSettingsDto;
+  private updateCheckOverride: AppUpdateCheckDto | null;
+  private pendingUpdateWake: PendingUpdateWakeDto;
+  private mockDownloadCancelled = false;
   private readonly persistAutostartToStorage: boolean;
   private readonly oauthClientIdRequiredProviders: Set<string>;
   private readonly oauthResultByProvider: Record<string, StartOAuthLoginResult>;
@@ -2123,30 +2124,34 @@ export class BrowserMockTransport implements TuulikTransport {
     this.pendingApprovals = (options.pendingApprovals ?? DEFAULT_MOCK_APPROVALS).map((item) => ({
       ...item,
     }));
+
     if (!options.daemonStatus && options.pendingApprovals) {
       this.daemonStatus.pendingApprovalCount = this.pendingApprovals.length;
     }
+
     this.aiRoutingStatus = { ...(options.aiRoutingStatus ?? DEFAULT_MOCK_AI_ROUTING) };
     this.credentials = (options.credentials ?? DEFAULT_MOCK_CREDENTIALS).map((item) => ({
       ...item,
     }));
+
     for (const item of this.credentials) {
       if (item.configured && !this.credentialSecrets.has(item.id)) {
         this.credentialSecrets.set(item.id, `mock-secret-${item.id}`);
       }
     }
+
     this.messages = (options.messages ?? createDefaultMockMessages()).map((item) =>
       cloneMessageDetail({ ...item, folderRole: item.folderRole ?? "inbox" }),
     );
-    this.trashedMessages = (
-      options.trashedMessages ?? createDefaultMockTrashedMessages()
-    ).map((item) => cloneMessageDetail({ ...item, folderRole: "trash" }));
-    this.archivedMessages = (
-      options.archivedMessages ?? createDefaultMockArchivedMessages()
-    ).map((item) => cloneMessageDetail({ ...item, folderRole: "archive" }));
-    this.spamMessages = (
-      options.spamMessages ?? createDefaultMockSpamMessages()
-    ).map((item) => cloneMessageDetail({ ...item, folderRole: "spam" }));
+    this.trashedMessages = (options.trashedMessages ?? createDefaultMockTrashedMessages()).map(
+      (item) => cloneMessageDetail({ ...item, folderRole: "trash" }),
+    );
+    this.archivedMessages = (options.archivedMessages ?? createDefaultMockArchivedMessages()).map(
+      (item) => cloneMessageDetail({ ...item, folderRole: "archive" }),
+    );
+    this.spamMessages = (options.spamMessages ?? createDefaultMockSpamMessages()).map((item) =>
+      cloneMessageDetail({ ...item, folderRole: "spam" }),
+    );
     this.whitelistedSenders = new Set(
       (options.whitelistedSenders ?? DEFAULT_MOCK_WHITELISTED_SENDERS).map((s) =>
         s.trim().toLowerCase(),
@@ -2158,19 +2163,19 @@ export class BrowserMockTransport implements TuulikTransport {
     this.hardRules = (options.hardRules ?? DEFAULT_MOCK_HARD_RULES).map((item) => ({
       ...item,
     }));
-    this.correctionMemories = (
-      options.correctionMemories ?? DEFAULT_MOCK_CORRECTION_MEMORIES
-    ).map((item) => ({ ...item }));
+    this.correctionMemories = (options.correctionMemories ?? DEFAULT_MOCK_CORRECTION_MEMORIES).map(
+      (item) => ({ ...item }),
+    );
     this.notificationPolicy = cloneNotificationPolicy(
       options.notificationPolicy ?? DEFAULT_MOCK_NOTIFICATION_POLICY,
     );
 
     this.analysisStatsByWindow = new Map<number, AnalysisStats>();
-    for (const [daysKey, stats] of Object.entries(
-      DEFAULT_MOCK_ANALYSIS_STATS_BY_WINDOW,
-    )) {
-      this.analysisStatsByWindow.set(Number(daysKey), cloneAnalysisStats(stats));
+
+    for (const [daysKey, stats] of DEFAULT_MOCK_ANALYSIS_STATS_BY_WINDOW) {
+      this.analysisStatsByWindow.set(daysKey, cloneAnalysisStats(stats));
     }
+
     if (options.analysisStatsByWindow) {
       for (const [daysKey, stats] of Object.entries(options.analysisStatsByWindow)) {
         if (stats) {
@@ -2179,13 +2184,11 @@ export class BrowserMockTransport implements TuulikTransport {
       }
     }
 
-    this.distillationRuns = (
-      options.distillationRuns ?? DEFAULT_MOCK_DISTILLATION_RUNS
-    ).map(cloneDistillationRun);
+    this.distillationRuns = (options.distillationRuns ?? DEFAULT_MOCK_DISTILLATION_RUNS).map(
+      cloneDistillationRun,
+    );
     this.activeProfile = cloneUserProfile(
-      "activeProfile" in options
-        ? (options.activeProfile ?? null)
-        : DEFAULT_MOCK_USER_PROFILE,
+      "activeProfile" in options ? (options.activeProfile ?? null) : DEFAULT_MOCK_USER_PROFILE,
     );
 
     // Pre-seed rollback snapshots for default completed runs that advertise rollbackAvailable.
@@ -2195,6 +2198,7 @@ export class BrowserMockTransport implements TuulikTransport {
           run.tier === "monthly" && this.activeProfile && this.activeProfile.version > 1
             ? this.activeProfile.version - 1
             : null;
+
         this.distillationSnapshots.set(run.id, {
           hardRules: this.hardRules.map((item) => ({ ...item })),
           activeProfile:
@@ -2206,44 +2210,55 @@ export class BrowserMockTransport implements TuulikTransport {
                   sourceRunId: null,
                 }
               : cloneUserProfile(this.activeProfile),
-          queuedProposalIds:
-            run.id === "distill-weekly-02" ? ["prop-distill-weekly-demote"] : [],
+          queuedProposalIds: run.id === "distill-weekly-02" ? ["prop-distill-weekly-demote"] : [],
           restoredRulesCount: run.rulesCreated + run.rulesDisabled,
           restoredProfileVersion: previousVersion,
         });
       }
     }
 
-    this.unsubscribeOverrides = { ...(options.unsubscribeResults ?? {}) };
+    this.unsubscribeOverrides = { ...options.unsubscribeResults };
     this.partialCleanupErrorIds = new Set(options.partialCleanupErrorIds ?? []);
     this.partialMutationErrorIds = new Set(options.partialMutationErrorIds ?? []);
     this.approvalFailProposalIds = new Set(options.approvalFailProposalIds ?? []);
-    void options.approvalOsAuthFailIds;
     this.persistAutostartToStorage = options.autostartStatus === undefined;
-    const persistedAutostart = this.persistAutostartToStorage
-      ? readPersistedMockAutostart()
-      : null;
+    const persistedAutostart = this.persistAutostartToStorage ? readPersistedMockAutostart() : null;
     this.autostartStatus = {
       ...(options.autostartStatus ?? DEFAULT_MOCK_AUTOSTART_STATUS),
-      ...(persistedAutostart === null ? {} : { enabled: persistedAutostart }),
     };
+
+    if (persistedAutostart !== null) {
+      this.autostartStatus.enabled = persistedAutostart;
+    }
+
     this.cliInstallStatus = {
       ...(options.cliInstallStatus ?? DEFAULT_MOCK_CLI_INSTALL_STATUS),
     };
-    this.oauthClientIdRequiredProviders = new Set(
-      options.oauthClientIdRequiredProviders ?? [],
-    );
-    this.oauthResultByProvider = { ...(options.oauthResultByProvider ?? {}) };
+    this.updateSettings = {
+      autoCheck: true,
+      includeBeta: false,
+      skippedVersion: null,
+      lastCheckedAtSecs: Math.floor(Date.now() / 1000) - 3600,
+      clientId: "mock-tuulik-client-id",
+      ...options.updateSettings,
+    };
+    this.updateCheckOverride = options.updateCheckOverride ?? null;
+    this.pendingUpdateWake = options.pendingUpdateWake ?? {
+      availableUpdate: null,
+      openDialog: false,
+      downloadedVersion: null,
+    };
+    this.oauthClientIdRequiredProviders = new Set(options.oauthClientIdRequiredProviders ?? []);
+    this.oauthResultByProvider = { ...options.oauthResultByProvider };
     this.testConnectionResultOverride = options.testConnectionResultOverride
       ? {
           ...options.testConnectionResultOverride,
-          detectedCapabilities: [
-            ...options.testConnectionResultOverride.detectedCapabilities,
-          ],
+          detectedCapabilities: [...options.testConnectionResultOverride.detectedCapabilities],
         }
       : null;
     this.pendingNotificationTarget = options.pendingNotificationTarget ?? null;
     this.pendingApprovalReview = options.pendingApprovalReview ?? null;
+
     const defaultApprovalPolicy: ApprovalPolicy = {
       reviewWindows: ["12:30", "18:30"],
       batchThreshold: 5,
@@ -2255,8 +2270,9 @@ export class BrowserMockTransport implements TuulikTransport {
       lastTriggeredWindowKey: null,
       lastThresholdPromptEpoch: null,
       updatedAt: 0,
-      ...(options.approvalPolicy ?? {}),
+      ...options.approvalPolicy,
     };
+
     this.approvalPolicy = {
       ...defaultApprovalPolicy,
       reviewWindows: [...defaultApprovalPolicy.reviewWindows],
@@ -2310,21 +2326,22 @@ export class BrowserMockTransport implements TuulikTransport {
         },
       ]
     ).map((item) => ({ ...item }));
-    this.osNotificationPermissionStatus =
-      options.osNotificationPermissionStatus ?? "granted";
+    this.osNotificationPermissionStatus = options.osNotificationPermissionStatus ?? "granted";
+
     for (const draft of options.outboundReplies ?? []) {
       this.outboundReplies.set(draft.replyId, { ...draft });
     }
+
     this.digestBatches = Object.fromEntries(
       Object.entries(options.digestBatches ?? {}).map(([batchId, items]) => [
         batchId,
         items.map((item) => ({ ...item })),
       ]),
     );
-    this.failMethods = { ...(options.failMethods ?? {}) };
+    this.failMethods = { ...options.failMethods };
     this.folderSyncDelayMs = options.folderSyncDelayMs ?? 30;
     this.folderSyncDeferred = options.folderSyncDeferred ?? false;
-    this.folderSyncFailures = { ...(options.folderSyncFailures ?? {}) };
+    this.folderSyncFailures = { ...options.folderSyncFailures };
     this.folderSyncLazyMessages = Object.fromEntries(
       Object.entries(options.folderSyncLazyMessages ?? {}).map(([key, items]) => [
         key,
@@ -2346,6 +2363,7 @@ export class BrowserMockTransport implements TuulikTransport {
 
   private maybeThrow(method: keyof TuulikTransport): void {
     const failure = this.failMethods[method];
+
     if (failure !== undefined) {
       throw failure instanceof Error ? failure : new Error(failure);
     }
@@ -2354,12 +2372,10 @@ export class BrowserMockTransport implements TuulikTransport {
   private recalculateUnreadCounts(): void {
     const unreadByAccount = new Map<string, number>();
     const unreadByCategory = new Map<string, number>();
+
     for (const message of this.messages) {
       if (!message.isRead) {
-        unreadByAccount.set(
-          message.accountId,
-          (unreadByAccount.get(message.accountId) ?? 0) + 1,
-        );
+        unreadByAccount.set(message.accountId, (unreadByAccount.get(message.accountId) ?? 0) + 1);
         unreadByCategory.set(
           message.categoryId,
           (unreadByCategory.get(message.categoryId) ?? 0) + 1,
@@ -2380,6 +2396,7 @@ export class BrowserMockTransport implements TuulikTransport {
   async getDaemonStatus(): Promise<DaemonStatus> {
     await wait(this.delayMs);
     this.maybeThrow("getDaemonStatus");
+
     return {
       ...this.daemonStatus,
       activeAccounts: this.accounts.length,
@@ -2389,12 +2406,14 @@ export class BrowserMockTransport implements TuulikTransport {
   async listAccounts(): Promise<AccountSummary[]> {
     await wait(this.delayMs);
     this.maybeThrow("listAccounts");
+
     return this.accounts.map((account) => ({ ...account }));
   }
 
   async listCategories(): Promise<CategorySummary[]> {
     await wait(this.delayMs);
     this.maybeThrow("listCategories");
+
     return this.categories.map((category) => ({ ...category }));
   }
 
@@ -2402,18 +2421,23 @@ export class BrowserMockTransport implements TuulikTransport {
     await wait(this.delayMs);
     this.maybeThrow("createCategory");
     const name = input.name.trim();
+
     if (!name) {
       throw new Error("分类名称不能为空");
     }
+
     const baseSlug =
       name
         .toLowerCase()
         .replace(/[^a-z0-9]+/g, "-")
         .replace(/^-|-$/g, "") || `cat-${Date.now()}`;
+
     const candidateId = input.id?.trim() || baseSlug;
+
     if (this.categories.some((cat) => cat.id === candidateId)) {
       throw new Error("该分类已存在");
     }
+
     const created: CategorySummary = {
       id: candidateId,
       name,
@@ -2426,7 +2450,9 @@ export class BrowserMockTransport implements TuulikTransport {
       unreadCount: 0,
       totalCount: 0,
     };
+
     this.categories = [...this.categories, created];
+
     return { ...created };
   }
 
@@ -2434,10 +2460,13 @@ export class BrowserMockTransport implements TuulikTransport {
     await wait(this.delayMs);
     this.maybeThrow("updateCategory");
     const idx = this.categories.findIndex((c) => c.id === input.categoryId);
+
     if (idx < 0) {
       throw new Error("未找到指定分类");
     }
+
     const current = this.categories[idx]!;
+
     const updated: CategorySummary = {
       ...current,
       name: input.name?.trim() || current.name,
@@ -2456,25 +2485,32 @@ export class BrowserMockTransport implements TuulikTransport {
           ? input.sortOrder
           : current.sortOrder,
     };
+
     this.categories = [
       ...this.categories.slice(0, idx),
       updated,
       ...this.categories.slice(idx + 1),
     ];
+
     return { ...updated };
   }
 
   async deleteCategory(input: DeleteCategoryInput): Promise<DeleteCategoryResult> {
     await wait(this.delayMs);
     this.maybeThrow("deleteCategory");
+
     if (this.categories.length <= 1) {
       throw new Error("至少保留一个分类");
     }
+
     const targetIdx = this.categories.findIndex((c) => c.id === input.categoryId);
+
     if (targetIdx < 0) {
       throw new Error("未找到指定分类");
     }
+
     const remaining = this.categories.filter((c) => c.id !== input.categoryId);
+
     const fallback =
       (input.fallbackCategoryId
         ? remaining.find((c) => c.id === input.fallbackCategoryId)
@@ -2483,20 +2519,25 @@ export class BrowserMockTransport implements TuulikTransport {
       remaining[0]!;
 
     let reassigned = 0;
+
     const reassign = (items: MessageDetail[]) =>
       items.map((msg) => {
         if (msg.categoryId === input.categoryId) {
           reassigned += 1;
+
           return { ...msg, categoryId: fallback.id };
         }
+
         return msg;
       });
+
     this.messages = reassign(this.messages);
     this.archivedMessages = reassign(this.archivedMessages);
     this.trashedMessages = reassign(this.trashedMessages);
     this.spamMessages = reassign(this.spamMessages);
     this.categories = remaining;
     this.recalculateUnreadCounts();
+
     return {
       deleted: true,
       categoryId: input.categoryId,
@@ -2508,18 +2549,21 @@ export class BrowserMockTransport implements TuulikTransport {
   async listPendingApprovals(): Promise<ApprovalProposalSummary[]> {
     await wait(this.delayMs);
     this.maybeThrow("listPendingApprovals");
+
     return this.pendingApprovals.map((proposal) => ({ ...proposal }));
   }
 
   async getAiRoutingStatus(): Promise<AiRoutingStatus> {
     await wait(this.delayMs);
     this.maybeThrow("getAiRoutingStatus");
+
     return { ...this.aiRoutingStatus };
   }
 
   async listCredentials(): Promise<CredentialSummary[]> {
     await wait(this.delayMs);
     this.maybeThrow("listCredentials");
+
     return this.credentials.map((credential) => ({ ...credential }));
   }
 
@@ -2529,6 +2573,7 @@ export class BrowserMockTransport implements TuulikTransport {
     const id = input.id.trim();
     const label = input.label.trim();
     const accountOrProvider = input.accountOrProvider.trim();
+
     // Validate secret presence without retaining, persisting, or returning plaintext.
     if (!id || !label || !accountOrProvider || input.secret.trim().length === 0) {
       throw new Error("凭据字段不能为空，请检查后重试");
@@ -2536,6 +2581,7 @@ export class BrowserMockTransport implements TuulikTransport {
 
     const maskedPreview = maskMockSecretPreview(input.secret);
     this.credentialSecrets.set(id, input.secret);
+
     const summary: CredentialSummary = {
       id,
       label,
@@ -2547,6 +2593,7 @@ export class BrowserMockTransport implements TuulikTransport {
     };
 
     const existingIndex = this.credentials.findIndex((item) => item.id === id);
+
     if (existingIndex >= 0) {
       this.credentials[existingIndex] = summary;
     } else {
@@ -2563,6 +2610,7 @@ export class BrowserMockTransport implements TuulikTransport {
     const prevLength = this.credentials.length;
     this.credentials = this.credentials.filter((item) => item.id !== targetId);
     this.credentialSecrets.delete(targetId);
+
     return { deleted: this.credentials.length < prevLength };
   }
 
@@ -2573,15 +2621,17 @@ export class BrowserMockTransport implements TuulikTransport {
     this.maybeThrow("copyCredentialSecret");
     const id = input.id.trim();
     const cred = this.credentials.find((item) => item.id === id);
+
     if (!cred) {
       return { copied: false, maskedPreview: null };
     }
-    const secret =
-      this.credentialSecrets.get(id) ?? cred.maskedPreview ?? `secret-${id}`;
+
+    const secret = this.credentialSecrets.get(id) ?? cred.maskedPreview ?? `secret-${id}`;
+
     if (
       typeof navigator !== "undefined" &&
       navigator.clipboard &&
-      typeof navigator.clipboard.writeText === "function"
+      "writeText" in navigator.clipboard
     ) {
       try {
         await navigator.clipboard.writeText(secret);
@@ -2589,6 +2639,7 @@ export class BrowserMockTransport implements TuulikTransport {
         // Ignore browser clipboard permission denials in mock mode.
       }
     }
+
     return {
       copied: true,
       maskedPreview: cred.maskedPreview ?? maskMockSecretPreview(secret),
@@ -2598,7 +2649,8 @@ export class BrowserMockTransport implements TuulikTransport {
   async detectMailProvider(input: DetectMailProviderInput): Promise<ProviderDetection> {
     await wait(this.delayMs);
     this.maybeThrow("detectMailProvider");
-    return detectMockMailProvider(input.email);
+
+    return detectMockMailProvider(input.email, input.providerId);
   }
 
   async createAccount(input: CreateAccountInput): Promise<AccountSummary> {
@@ -2607,30 +2659,44 @@ export class BrowserMockTransport implements TuulikTransport {
 
     const email = input.email.trim().toLowerCase();
     const displayName = input.displayName.trim();
+
     if (!email || !email.includes("@")) {
       throw new Error("请输入有效的邮箱地址");
     }
+
     if (!displayName) {
       throw new Error("请输入账号显示名称");
     }
+
     // Validate secret presence without retaining, logging, or returning plaintext.
     if (input.secret.trim().length === 0) {
       throw new Error("请输入授权码、密码或访问令牌");
     }
 
+    const detected = detectMockMailProvider(email);
+    const providerId = (input.providerId?.trim() || detected.providerId).toLowerCase();
+    const imapHost = (input.imapHost?.trim() || detected.imapHost).toLowerCase();
+    const imapPort = input.imapPort && input.imapPort > 0 ? input.imapPort : detected.imapPort;
+    const smtpHost = (input.smtpHost?.trim() || detected.smtpHost).toLowerCase();
+    const smtpPort = input.smtpPort && input.smtpPort > 0 ? input.smtpPort : detected.smtpPort;
+
     const duplicate = this.accounts.some(
-      (account) => account.email.toLowerCase() === email,
+      (account) =>
+        account.email.toLowerCase() === email &&
+        account.providerId.toLowerCase() === providerId &&
+        (account.imapHost?.toLowerCase() ??
+          detectMockMailProvider(account.email).imapHost.toLowerCase()) === imapHost,
     );
+
     if (duplicate) {
-      throw new Error(`邮箱账号 ${email} 已存在，请勿重复添加`);
+      throw new Error(`邮箱账号 ${email}（${providerId} / ${imapHost}）已存在，请勿重复添加`);
     }
 
-    const detected = detectMockMailProvider(email);
-    const providerId = input.providerId?.trim() || detected.providerId;
-    const sanitizedSlug = email
+    const sanitizedSlug = `${email}-${providerId}`
       .replace(/[^a-z0-9]+/g, "-")
       .replace(/^-+|-+$/g, "")
-      .slice(0, 28);
+      .slice(0, 32);
+
     const id = `acc-${sanitizedSlug}-${this.accounts.length + 1}`;
 
     const created: AccountSummary = {
@@ -2642,6 +2708,11 @@ export class BrowserMockTransport implements TuulikTransport {
       unreadCount: 0,
       lastSyncAt: null,
       lastError: null,
+      authMode: input.authMode,
+      imapHost,
+      imapPort,
+      smtpHost,
+      smtpPort,
     };
 
     this.accounts = [...this.accounts, created];
@@ -2653,13 +2724,12 @@ export class BrowserMockTransport implements TuulikTransport {
     return { ...created };
   }
 
-  async triggerAccountSync(
-    input: TriggerAccountSyncInput = {},
-  ): Promise<TriggerAccountSyncResult> {
+  async triggerAccountSync(input: TriggerAccountSyncInput = {}): Promise<TriggerAccountSyncResult> {
     await wait(this.delayMs);
     this.maybeThrow("triggerAccountSync");
 
     const targetAccountId = input.accountId?.trim();
+
     const targetAccounts = targetAccountId
       ? this.accounts.filter((account) => account.id === targetAccountId)
       : this.accounts;
@@ -2669,6 +2739,7 @@ export class BrowserMockTransport implements TuulikTransport {
 
     for (const account of targetAccounts) {
       const hasAnyMessages = this.messages.some((msg) => msg.accountId === account.id);
+
       if (!hasAnyMessages) {
         const welcomeId = `msg-welcome-${account.id}`;
         const detected = detectMockMailProvider(account.email);
@@ -2718,6 +2789,7 @@ export class BrowserMockTransport implements TuulikTransport {
 
     if (input.folderRole && this.daemonEventListeners.size > 0) {
       const targetRole = input.folderRole;
+
       for (const account of targetAccounts) {
         this.emitDaemonEvent({
           event: "folderSyncStateChanged",
@@ -2726,12 +2798,15 @@ export class BrowserMockTransport implements TuulikTransport {
           phase: "started",
           error: null,
         });
+
         if (!this.folderSyncDeferred) {
           const timer = setTimeout(() => {
             this.pendingFolderSyncTimers.delete(timer);
+
             const failure =
               this.folderSyncFailures[`${account.id}:${targetRole}`] ??
               this.folderSyncFailures[targetRole];
+
             if (failure) {
               this.emitDaemonEvent({
                 event: "folderSyncStateChanged",
@@ -2740,8 +2815,10 @@ export class BrowserMockTransport implements TuulikTransport {
                 phase: "failed",
                 error: failure,
               });
+
               return;
             }
+
             this.applyFolderSyncCompletion([account], targetRole, Boolean(input.fetchOlder));
             this.emitDaemonEvent({
               event: "folderSyncStateChanged",
@@ -2751,9 +2828,11 @@ export class BrowserMockTransport implements TuulikTransport {
               error: null,
             });
           }, this.folderSyncDelayMs);
+
           this.pendingFolderSyncTimers.add(timer);
         }
       }
+
       return {
         syncedAccounts: 0,
         fetchedMessages: 0,
@@ -2764,11 +2843,7 @@ export class BrowserMockTransport implements TuulikTransport {
     }
 
     if (input.folderRole) {
-      this.applyFolderSyncCompletion(
-        targetAccounts,
-        input.folderRole,
-        Boolean(input.fetchOlder),
-      );
+      this.applyFolderSyncCompletion(targetAccounts, input.folderRole, Boolean(input.fetchOlder));
     }
 
     return {
@@ -2780,16 +2855,28 @@ export class BrowserMockTransport implements TuulikTransport {
     };
   }
 
-  subscribeDaemonEvents(
-    handler: (event: { payload: DaemonEventPayload }) => void,
-  ): () => void {
+  async resetMessageCache(input: ResetMessageCacheInput = {}): Promise<ResetMessageCacheResult> {
+    const sync = await this.triggerAccountSync(
+      input.accountId ? { accountId: input.accountId } : {},
+    );
+
+    return {
+      clearedCheckpoints: Math.max(1, sync.syncedAccounts),
+      sync,
+    };
+  }
+
+  subscribeDaemonEvents(handler: (event: { payload: DaemonEventPayload }) => void): () => void {
     this.daemonEventListeners.add(handler);
+
     return () => {
       this.daemonEventListeners.delete(handler);
+
       if (this.daemonEventListeners.size === 0) {
         for (const timer of this.pendingFolderSyncTimers) {
           clearTimeout(timer);
         }
+
         this.pendingFolderSyncTimers.clear();
       }
     };
@@ -2808,9 +2895,9 @@ export class BrowserMockTransport implements TuulikTransport {
   ): void {
     for (const account of targetAccounts) {
       const existingIdx = this.folderSyncStates.findIndex(
-        (state) =>
-          state.accountId === account.id && state.folderRole === targetRole,
+        (state) => state.accountId === account.id && state.folderRole === targetRole,
       );
+
       if (existingIdx >= 0) {
         const existing = this.folderSyncStates[existingIdx]!;
         this.folderSyncStates[existingIdx] = {
@@ -2829,19 +2916,23 @@ export class BrowserMockTransport implements TuulikTransport {
       }
 
       const key = `${account.id}:${targetRole}`;
+
       const lazyItems =
-        this.folderSyncLazyMessages[key] ??
-        this.folderSyncLazyMessages[targetRole] ??
-        [];
+        this.folderSyncLazyMessages[key] ?? this.folderSyncLazyMessages[targetRole] ?? [];
+
       const matchingItems = lazyItems.filter((item) => item.accountId === account.id);
+
       if (matchingItems.length > 0) {
         const injectIntoPool = (pool: MessageDetail[]) => {
           const existingIds = new Set(pool.map((item) => item.id));
+
           const additions = matchingItems
             .filter((item) => !existingIds.has(item.id))
             .map((item) => cloneMessageDetail({ ...item, folderRole: targetRole }));
+
           return additions.length > 0 ? [...additions, ...pool] : pool;
         };
+
         if (targetRole === "archive") {
           this.archivedMessages = injectIntoPool(this.archivedMessages);
         } else if (targetRole === "spam") {
@@ -2858,6 +2949,7 @@ export class BrowserMockTransport implements TuulikTransport {
 
   private getFolderMessagePool(folderRole: ListMessagesInput["folderRole"]): MessageDetail[] {
     const resolvedRole = folderRole ?? "inbox";
+
     switch (resolvedRole) {
       case "inbox":
         return this.messages;
@@ -2870,22 +2962,19 @@ export class BrowserMockTransport implements TuulikTransport {
       case "starred":
         return [...this.messages, ...this.archivedMessages]
           .filter((message) => message.isStarred)
-          .sort(
-            (a, b) =>
-              new Date(b.receivedAt).getTime() - new Date(a.receivedAt).getTime(),
-          );
+          .sort((a, b) => new Date(b.receivedAt).getTime() - new Date(a.receivedAt).getTime());
       case "all":
         return [...this.messages, ...this.archivedMessages]
-          .filter(
-            (message) =>
+          .filter((message) => {
+            const folderRole: string = message.folderRole;
+
+            return (
               message.folderRole !== "trash" &&
               message.folderRole !== "spam" &&
-              (message.folderRole as string) !== "expunged",
-          )
-          .sort(
-            (a, b) =>
-              new Date(b.receivedAt).getTime() - new Date(a.receivedAt).getTime(),
-          );
+              folderRole !== "expunged"
+            );
+          })
+          .sort((a, b) => new Date(b.receivedAt).getTime() - new Date(a.receivedAt).getTime());
     }
   }
 
@@ -2895,45 +2984,52 @@ export class BrowserMockTransport implements TuulikTransport {
 
     const scopedAccountId = normalizeMockAccountId(input.accountId);
     const pool = this.getFolderMessagePool(input.folderRole);
+
     const filtered = pool.filter((message) => {
       if (scopedAccountId && message.accountId !== scopedAccountId) {
         return false;
       }
+
       if (input.categoryId && message.categoryId !== input.categoryId) {
         return false;
       }
+
       if (input.unreadOnly && message.isRead) {
         return false;
       }
+
       return true;
     });
 
     const offset = Math.max(0, input.offset ?? 0);
+
     if (input.cursor != null && offset > 0) {
       throw new Error("cannot specify both cursor and non-zero offset");
     }
-    const decodedCursor =
-      input.cursor != null ? decodeMockMessageCursor(input.cursor) : null;
+
+    const decodedCursor = input.cursor != null ? decodeMockMessageCursor(input.cursor) : null;
 
     const sorted = [...filtered].sort((a, b) => {
       const tsDiff = (Date.parse(b.receivedAt) || 0) - (Date.parse(a.receivedAt) || 0);
+
       if (tsDiff !== 0) {
         return tsDiff;
       }
+
       return b.id < a.id ? -1 : b.id > a.id ? 1 : 0;
     });
 
     const limit = Math.max(1, input.limit ?? 40);
     let slice: MessageDetail[];
     let hasMore: boolean;
+
     if (decodedCursor) {
       const afterCursor = sorted.filter((msg) => {
         const ts = Date.parse(msg.receivedAt) || 0;
-        return (
-          ts < decodedCursor.ts ||
-          (ts === decodedCursor.ts && msg.id < decodedCursor.id)
-        );
+
+        return ts < decodedCursor.ts || (ts === decodedCursor.ts && msg.id < decodedCursor.id);
       });
+
       slice = afterCursor.slice(0, limit);
       hasMore = afterCursor.length > slice.length;
     } else {
@@ -2942,10 +3038,9 @@ export class BrowserMockTransport implements TuulikTransport {
     }
 
     const last = slice.length > 0 ? slice[slice.length - 1] : undefined;
+
     const nextCursor =
-      hasMore && last
-        ? encodeMockMessageCursor(Date.parse(last.receivedAt) || 0, last.id)
-        : null;
+      hasMore && last ? encodeMockMessageCursor(Date.parse(last.receivedAt) || 0, last.id) : null;
 
     return {
       items: slice.map(toMessageSummary),
@@ -2960,9 +3055,11 @@ export class BrowserMockTransport implements TuulikTransport {
     this.maybeThrow("searchMessages");
 
     const rawQuery = input.query.trim().toLowerCase();
+
     if (!rawQuery) {
       return [];
     }
+
     const scopedAccountId = normalizeMockAccountId(input.accountId);
     const tokens = rawQuery.split(/\s+/).filter(Boolean);
     const limit = Math.max(1, input.limit ?? 20);
@@ -2971,9 +3068,11 @@ export class BrowserMockTransport implements TuulikTransport {
       if (scopedAccountId && message.accountId !== scopedAccountId) {
         return false;
       }
+
       if (input.categoryId && message.categoryId !== input.categoryId) {
         return false;
       }
+
       const haystack = [
         message.fromName ?? "",
         message.fromEmail,
@@ -2982,6 +3081,7 @@ export class BrowserMockTransport implements TuulikTransport {
       ]
         .join(" ")
         .toLowerCase();
+
       return tokens.every((token) => haystack.includes(token));
     });
 
@@ -2998,9 +3098,11 @@ export class BrowserMockTransport implements TuulikTransport {
       this.spamMessages.find((message) => message.id === input.messageId) ??
       this.trashedMessages.find((message) => message.id === input.messageId) ??
       this.sentMessages.find((message) => message.id === input.messageId);
+
     if (!found) {
       throw new Error(`未找到邮件详情（ID: ${input.messageId}）`);
     }
+
     return cloneMessageDetail(found);
   }
 
@@ -3009,25 +3111,32 @@ export class BrowserMockTransport implements TuulikTransport {
     this.maybeThrow("markMessageRead");
 
     let updated = false;
+
     const updatePool = (pool: MessageDetail[]): MessageDetail[] =>
       pool.map((message) => {
         if (message.id !== input.messageId) {
           return message;
         }
+
         updated = true;
+
         if (message.isRead === input.isRead) {
           return message;
         }
+
         return { ...message, isRead: input.isRead };
       });
 
     this.messages = updatePool(this.messages);
+
     if (!updated) {
       this.archivedMessages = updatePool(this.archivedMessages);
     }
+
     if (!updated) {
       this.spamMessages = updatePool(this.spamMessages);
     }
+
     if (!updated) {
       this.trashedMessages = updatePool(this.trashedMessages);
     }
@@ -3035,13 +3144,16 @@ export class BrowserMockTransport implements TuulikTransport {
     if (!updated) {
       return { updated: false };
     }
+
     this.recalculateUnreadCounts();
+
     return { updated: true };
   }
 
   async getAiConfig(): Promise<AiEngineConfig> {
     await wait(this.delayMs);
     this.maybeThrow("getAiConfig");
+
     return cloneAiEngineConfig(this.aiConfig);
   }
 
@@ -3051,8 +3163,70 @@ export class BrowserMockTransport implements TuulikTransport {
 
     const clampedThreshold = Math.min(
       1,
-      Math.max(0, Number.isFinite(input.decisionSlot.confidenceThreshold) ? input.decisionSlot.confidenceThreshold : 0.75),
+      Math.max(
+        0,
+        Number.isFinite(input.decisionSlot.confidenceThreshold)
+          ? input.decisionSlot.confidenceThreshold
+          : 0.75,
+      ),
     );
+
+    const sanitizedExtraArgs = input.generativeSlot.cliExtraArgs
+      .map((arg) => arg.trim())
+      .filter((arg) => arg.length > 0);
+
+    if (input.generativeSlot.provider === "aiCli") {
+      const forbiddenModelFlag = sanitizedExtraArgs.find((arg) => {
+        const lower = arg.toLowerCase();
+
+        return (
+          arg === "-m" ||
+          arg.startsWith("-m=") ||
+          lower === "--model" ||
+          lower.startsWith("--model=")
+        );
+      });
+
+      if (forbiddenModelFlag) {
+        throw new Error(
+          "generativeSlot.cliExtraArgs must not include --model or -m; configure the model in generativeSlot.model instead.",
+        );
+      }
+    }
+
+    if (input.generativeSlot.provider === "localLlm") {
+      const targetModel = input.generativeSlot.model.trim();
+      const tier = mockLocalLlmTierFromModelId(targetModel);
+
+      const isInstalled =
+        this.mockLocalLlmStatus.installed &&
+        tier !== null &&
+        this.mockLocalLlmStatus.installedTiers.includes(tier);
+
+      if (!isInstalled) {
+        const nonGenerativeOnlyChange =
+          JSON.stringify(this.aiConfig.generativeSlot) === JSON.stringify(input.generativeSlot) &&
+          (JSON.stringify(this.aiConfig.decisionSlot) !== JSON.stringify(input.decisionSlot) ||
+            this.aiConfig.globalPreferencePrompt !== input.globalPreferencePrompt ||
+            Boolean(this.aiConfig.otpBypassSilent) !== Boolean(input.otpBypassSilent));
+
+        if (!nonGenerativeOnlyChange) {
+          throw new Error("内置本地模型尚未下载，请先下载一档模型后再启用该预设。");
+        }
+      } else {
+        this.mockLocalLlmStatus = {
+          ...this.mockLocalLlmStatus,
+          activeTier: tier,
+          modelName: targetModel,
+        };
+      }
+    } else {
+      this.mockLocalLlmStatus = {
+        ...this.mockLocalLlmStatus,
+        activeTier: null,
+        running: false,
+      };
+    }
 
     const nextConfig: AiEngineConfig = {
       decisionSlot: {
@@ -3070,23 +3244,37 @@ export class BrowserMockTransport implements TuulikTransport {
         credentialId: input.generativeSlot.credentialId?.trim() || null,
         cliPreset: input.generativeSlot.cliPreset,
         cliCommand: input.generativeSlot.cliCommand?.trim() || null,
-        cliExtraArgs: input.generativeSlot.cliExtraArgs
-          .map((arg) => arg.trim())
-          .filter((arg) => arg.length > 0),
+        cliExtraArgs: sanitizedExtraArgs,
       },
       globalPreferencePrompt: input.globalPreferencePrompt,
       otpBypassSilent: Boolean(input.otpBypassSilent),
     };
 
+    const prevGlobalPrompt = this.aiConfig.globalPreferencePrompt.trim();
+    const nextGlobalPrompt = input.globalPreferencePrompt.trim();
     this.aiConfig = cloneAiEngineConfig(nextConfig);
+
+    if (nextGlobalPrompt !== prevGlobalPrompt) {
+      if (nextGlobalPrompt.length === 0) {
+        this.activeProfile = null;
+      } else {
+        const nextVersion = (this.activeProfile?.version ?? 0) + 1;
+        this.activeProfile = {
+          id: `profile-v${nextVersion}`,
+          version: nextVersion,
+          promptText: nextGlobalPrompt,
+          tokenCount: estimateMockProfileTokens(nextGlobalPrompt),
+          sourceRunId: null,
+          createdAt: new Date().toISOString(),
+        };
+      }
+    }
+
     this.notificationPolicy = {
       ...this.notificationPolicy,
       otpBypassSilent: nextConfig.otpBypassSilent,
     };
-    this.aiRoutingStatus = buildRoutingSummaryFromConfig(
-      this.aiRoutingStatus,
-      nextConfig,
-    );
+    this.aiRoutingStatus = buildRoutingSummaryFromConfig(this.aiRoutingStatus, nextConfig);
 
     return cloneAiEngineConfig(this.aiConfig);
   }
@@ -3099,6 +3287,7 @@ export class BrowserMockTransport implements TuulikTransport {
 
     if (input.slot === "decision") {
       const slot = this.aiConfig.decisionSlot;
+
       if (!slot.enabled || slot.provider === "disabled") {
         return {
           ok: false,
@@ -3110,9 +3299,11 @@ export class BrowserMockTransport implements TuulikTransport {
           availableModels: [],
         };
       }
+
       if (slot.provider === "layaLocal") {
         const models = ["laya-triage-1.5b-q4", "laya-triage-3b-mlx", "laya-tiny-0.6b"];
         const resolvedModel = overrideModel || slot.model || models[0]!;
+
         return {
           ok: true,
           slot: "decision",
@@ -3123,8 +3314,10 @@ export class BrowserMockTransport implements TuulikTransport {
           availableModels: models,
         };
       }
+
       const models = ["jev-classify-v2", "jev-fast-mini", "jev-pro-guard"];
       const resolvedModel = overrideModel || slot.model || models[0]!;
+
       return {
         ok: true,
         slot: "decision",
@@ -3137,10 +3330,12 @@ export class BrowserMockTransport implements TuulikTransport {
     }
 
     const gen = this.aiConfig.generativeSlot;
+
     switch (gen.provider) {
       case "openai": {
         const models = ["gpt-4.1-mini", "gpt-4.1", "gpt-4o-mini"];
         const resolvedModel = overrideModel || gen.model || models[0]!;
+
         return {
           ok: true,
           slot: "generative",
@@ -3151,9 +3346,11 @@ export class BrowserMockTransport implements TuulikTransport {
           availableModels: models,
         };
       }
+
       case "anthropic": {
         const models = ["claude-sonnet-4-5", "claude-haiku-4-5", "claude-opus-4-1"];
         const resolvedModel = overrideModel || gen.model || models[0]!;
+
         return {
           ok: true,
           slot: "generative",
@@ -3164,9 +3361,11 @@ export class BrowserMockTransport implements TuulikTransport {
           availableModels: models,
         };
       }
+
       case "openaiCompatible": {
         const models = ["deepseek-chat", "qwen-plus", "glm-4-air"];
         const resolvedModel = overrideModel || gen.model || models[0]!;
+
         return {
           ok: true,
           slot: "generative",
@@ -3177,9 +3376,11 @@ export class BrowserMockTransport implements TuulikTransport {
           availableModels: models,
         };
       }
+
       case "ollama": {
         const models = ["qwen2.5:7b", "llama3.2:3b", "gemma3:4b"];
         const resolvedModel = overrideModel || gen.model || models[0]!;
+
         return {
           ok: true,
           slot: "generative",
@@ -3190,17 +3391,56 @@ export class BrowserMockTransport implements TuulikTransport {
           availableModels: models,
         };
       }
+
+      case "localLlm": {
+        const installedModels = this.mockLocalLlmStatus.installedTiers.map(mockLocalLlmModelId);
+
+        if (!this.mockLocalLlmStatus.installed || installedModels.length === 0) {
+          return {
+            ok: false,
+            slot: "generative",
+            provider: "localLlm",
+            model: overrideModel || gen.model,
+            latencyMs: 0,
+            message: "内置本地模型尚未下载，请先下载一档模型后再测试或启用",
+            availableModels: [],
+          };
+        }
+
+        const resolvedModel = overrideModel || gen.model || installedModels[0]!;
+
+        return {
+          ok: true,
+          slot: "generative",
+          provider: "localLlm",
+          model: resolvedModel,
+          latencyMs: 210,
+          message: "内置本地模型 (llama-server) 就绪，结构化输出与摘要正常。",
+          availableModels: installedModels,
+        };
+      }
+
       case "aiCli": {
         const presetLabel = gen.cliPreset ?? "custom";
         const commandLabel = gen.cliCommand || presetLabel;
+
+        const models =
+          presetLabel === "agy"
+            ? ["gemini-2.5-flash", "gemini-2.5-pro", "claude-sonnet-4"]
+            : presetLabel === "pi"
+              ? ["pi/default", "claude-sonnet-4", "gpt-4.1-mini"]
+              : presetLabel === "codex"
+                ? ["o4-mini", "gpt-5-codex", "o3"]
+                : [];
+
         return {
           ok: true,
           slot: "generative",
           provider: "aiCli",
-          model: overrideModel || commandLabel,
+          model: overrideModel || models[0] || commandLabel,
           latencyMs: 92,
           message: `本地 AI CLI（${commandLabel}）可执行文件检测通过。`,
-          availableModels: [commandLabel],
+          availableModels: models.length > 0 ? models : [commandLabel],
         };
       }
     }
@@ -3209,6 +3449,7 @@ export class BrowserMockTransport implements TuulikTransport {
   async getAcpConfig(): Promise<AcpConfig> {
     await wait(this.delayMs);
     this.maybeThrow("getAcpConfig");
+
     return cloneMockAcpConfig(this.acpConfig);
   }
 
@@ -3216,31 +3457,36 @@ export class BrowserMockTransport implements TuulikTransport {
     await wait(this.delayMs);
     this.maybeThrow("saveAcpConfig");
     const command = input.command.trim();
-    if (input.enabled && !command) {
-      throw new Error("启用 ACP 时必须填写 Agent 命令");
+
+    if (input.enabled && input.agentPreset === "custom" && !command) {
+      throw new Error("启用自定义 ACP 时必须填写 Agent 命令");
     }
+
     const next: AcpConfig = {
       enabled: Boolean(input.enabled),
       agentPreset: input.agentPreset,
       command,
       args: input.args.map((a) => a.trim()).filter(Boolean),
       workingDir: input.workingDir?.trim() || null,
+      model: input.model?.trim() || null,
+      permissionPolicy: input.permissionPolicy ?? "denyAll",
       systemPrompt: input.systemPrompt,
       forwardAnalyzedNotifications: Boolean(input.forwardAnalyzedNotifications),
       forwardEveryMessageUpdate: Boolean(input.forwardEveryMessageUpdate),
       allowVerificationCodes: Boolean(input.allowVerificationCodes),
     };
+
     this.acpConfig = cloneMockAcpConfig(next);
+
     return cloneMockAcpConfig(next);
   }
 
-  async probeAcpConnection(
-    input: ProbeAcpConnectionInput = {},
-  ): Promise<ProbeAcpConnectionResult> {
+  async probeAcpConnection(input: ProbeAcpConnectionInput = {}): Promise<ProbeAcpConnectionResult> {
     await wait(this.delayMs);
     this.maybeThrow("probeAcpConnection");
     const cfg = input.config ?? this.acpConfig;
     const command = cfg.command.trim();
+
     if (!command) {
       return {
         ok: false,
@@ -3254,6 +3500,7 @@ export class BrowserMockTransport implements TuulikTransport {
         resolvedCommand: null,
       };
     }
+
     const authMethods =
       cfg.agentPreset === "agy"
         ? [
@@ -3269,6 +3516,7 @@ export class BrowserMockTransport implements TuulikTransport {
             },
           ]
         : [];
+
     return {
       ok: true,
       agentName: `${cfg.agentPreset} (${command})`,
@@ -3285,33 +3533,72 @@ export class BrowserMockTransport implements TuulikTransport {
   async listAiModels(input: ListAiModelsInput): Promise<ListAiModelsResult> {
     await wait(this.delayMs);
     this.maybeThrow("listAiModels");
+
+    if (input.provider === "aiCli") {
+      const preset = input.cliPreset ?? "custom";
+
+      const cliModels = new Map<string, string[]>(
+        Object.entries({
+          agy: ["gemini-2.5-flash", "gemini-2.5-pro", "claude-sonnet-4"],
+          pi: ["pi/default", "claude-sonnet-4", "gpt-4.1-mini"],
+          codex: ["o4-mini", "gpt-5-codex", "o3"],
+          custom: [],
+        }),
+      );
+
+      const models = cliModels.get(preset) ?? [];
+
+      const modelItems = models.map((id) => ({
+        id,
+        label: id,
+        provider: "aiCli",
+      }));
+
+      return {
+        models,
+        latencyMs: 42,
+        modelItems,
+        note:
+          preset === "custom"
+            ? "自定义 CLI 工具不支持自动枚举模型列表，请留空使用工具默认模型或手动输入。"
+            : null,
+      };
+    }
+
     if (!input.endpoint.trim()) {
       throw new Error("API Base URL 不能为空");
     }
-    const byProvider: Record<string, string[]> = {
-      openai: ["gpt-4.1-mini", "gpt-4.1", "gpt-4o-mini"],
-      anthropic: ["claude-3-5-sonnet-latest", "claude-3-7-sonnet-latest"],
-      openaiCompatible: [
-        "mimo-v2.6-flash",
-        "gpt-4.1-mini",
-        "deepseek-chat",
-        "qwen-plus",
-      ],
-      ollama: ["qwen2.5:7b-instruct", "llama3.1:8b"],
-      jevApi: ["gpt-4.1-nano", "qwen-turbo-latest"],
-      layaLocal: ["laya-modernbert-email-v1"],
-    };
+
+    const byProvider = new Map<string, string[]>(
+      Object.entries({
+        openai: ["gpt-4.1-mini", "gpt-4.1", "gpt-4o-mini"],
+        anthropic: ["claude-3-5-sonnet-latest", "claude-3-7-sonnet-latest"],
+        openaiCompatible: ["mimo-v2.6-flash", "gpt-4.1-mini", "deepseek-chat", "qwen-plus"],
+        ollama: ["qwen2.5:7b-instruct", "llama3.1:8b"],
+        localLlm: this.mockLocalLlmStatus.installedTiers.map(mockLocalLlmModelId),
+        jevApi: ["gpt-4.1-nano", "qwen-turbo-latest"],
+        layaLocal: ["laya-modernbert-email-v1"],
+      }),
+    );
+
+    const models = byProvider.get(input.provider) ?? ["gpt-4.1-mini"];
+
     return {
-      models: byProvider[input.provider] ?? ["gpt-4.1-mini"],
+      models,
       latencyMs: 36,
+      modelItems: models.map((id) => ({
+        id,
+        label: id,
+        provider: input.provider,
+      })),
+      note: null,
     };
   }
 
-  async authenticateAcpAgent(
-    input: AuthenticateAcpInput,
-  ): Promise<AuthenticateAcpResult> {
+  async authenticateAcpAgent(input: AuthenticateAcpInput): Promise<AuthenticateAcpResult> {
     await wait(this.delayMs);
     this.maybeThrow("authenticateAcpAgent");
+
     if (!input.methodId.trim()) {
       return {
         ok: false,
@@ -3320,6 +3607,7 @@ export class BrowserMockTransport implements TuulikTransport {
         message: "请选择认证方式",
       };
     }
+
     return {
       ok: true,
       authenticated: true,
@@ -3328,9 +3616,152 @@ export class BrowserMockTransport implements TuulikTransport {
     };
   }
 
+  async launchAiCliLogin(input: LaunchAiCliLoginInput): Promise<LaunchAiCliLoginResult> {
+    await wait(this.delayMs);
+    this.maybeThrow("launchAiCliLogin");
+
+    if (input.authMethodId?.trim()) {
+      return {
+        ok: true,
+        authenticated: true,
+        launchedTerminal: false,
+        loginCommand: null,
+        message: `登录鉴权成功（${input.authMethodId.trim()}）`,
+      };
+    }
+
+    const bin = input.commandOverride?.trim() || input.specId.trim() || "cli";
+    const loginCommand = `${bin} login`;
+
+    return {
+      ok: true,
+      authenticated: false,
+      launchedTerminal: true,
+      loginCommand,
+      message: `已在终端发起 \`${loginCommand}\`，完成登录后请点击重新检测`,
+    };
+  }
+
+  async detectLocalAiTools(): Promise<DetectLocalAiToolsResult> {
+    await wait(this.delayMs);
+    this.maybeThrow("detectLocalAiTools");
+
+    return {
+      cliTools: [
+        {
+          specId: "agy",
+          displayName: "Antigravity CLI",
+          status: "installed",
+          path: "/usr/local/bin/agy",
+          version: "agy 1.5.25",
+          defaultCommand: "agy",
+        },
+        {
+          specId: "codex",
+          displayName: "Codex CLI",
+          status: "installed",
+          path: "/usr/local/bin/codex",
+          version: "codex 0.1.0",
+          defaultCommand: "codex",
+        },
+        {
+          specId: "claude",
+          displayName: "Claude Code",
+          status: "installed",
+          path: "/usr/local/bin/claude",
+          version: "claude 1.0.0",
+          defaultCommand: "claude",
+        },
+      ],
+      acpAgents: [
+        {
+          specId: "agy",
+          displayName: "Antigravity CLI",
+          status: "installed",
+          path: "/usr/local/bin/agy",
+          version: "agy 1.5.25",
+          defaultCommand: "agy",
+        },
+        {
+          specId: "codex",
+          displayName: "Codex CLI",
+          status: "installed",
+          path: "/usr/local/bin/codex-acp",
+          version: "codex-acp 0.1.0",
+          defaultCommand: "codex-acp",
+        },
+        {
+          specId: "claude",
+          displayName: "Claude Code ACP",
+          status: "needsAdapter",
+          path: "/usr/local/bin/claude",
+          adapterHint: "npx -y @agentclientprotocol/claude-agent-acp",
+          defaultCommand: "claude-agent-acp",
+        },
+      ],
+    };
+  }
+
+  async listAcpModels(input: ListAcpModelsInput = {}): Promise<ListAiModelsResult> {
+    await wait(this.delayMs);
+    this.maybeThrow("listAcpModels");
+    const cfg = input.config ?? this.acpConfig;
+
+    const byPreset = new Map<string, string[]>(
+      Object.entries({
+        agy: ["gemini-2.5-flash", "gemini-2.5-pro", "claude-sonnet-4"],
+        codex: ["o4-mini", "gpt-5-codex", "o3"],
+        claude: ["claude-sonnet-4", "claude-opus-4", "claude-3-7-sonnet"],
+      }),
+    );
+
+    const models = byPreset.get(cfg.agentPreset) ?? [];
+
+    return {
+      models,
+      latencyMs: 48,
+      modelItems: models.map((id) => ({
+        id,
+        label: id,
+        provider: cfg.agentPreset,
+      })),
+      note:
+        models.length === 0
+          ? "当前 ACP Agent 未通过会话配置声明可选模型，留空将使用 Agent 默认模型。"
+          : null,
+    };
+  }
+
+  async sendAcpTestEvent(input: SendAcpTestEventInput = {}): Promise<SendAcpTestEventResult> {
+    await wait(this.delayMs);
+    this.maybeThrow("sendAcpTestEvent");
+    const cfg = input.config ?? this.acpConfig;
+    const command = cfg.command.trim() || cfg.agentPreset;
+
+    if (!command || command === "custom") {
+      return {
+        ok: false,
+        outputText: "",
+        latencyMs: 0,
+        message: "请先配置有效的 ACP Agent 命令。",
+      };
+    }
+
+    const modelNote = cfg.model?.trim() ? ` / ${cfg.model.trim()}` : "";
+    const policyNote = cfg.permissionPolicy ?? "denyAll";
+
+    return {
+      ok: true,
+      outputText: `[${command}${modelNote} | ${policyNote}] 已收到测试邮件事件并完成响应。`,
+      latencyMs: 118,
+      message: `ACP 测试事件已在 118ms 内收到响应。`,
+    };
+  }
+
   async listRules(): Promise<RuleListResponse> {
     await wait(this.delayMs);
     this.maybeThrow("listRules");
+
     return {
       hardRules: this.hardRules.map((rule) => ({ ...rule })),
       correctionMemories: this.correctionMemories.map((memory) => ({ ...memory })),
@@ -3342,11 +3773,14 @@ export class BrowserMockTransport implements TuulikTransport {
     this.maybeThrow("markMessageTriage");
 
     const targetIndex = this.messages.findIndex((msg) => msg.id === input.messageId);
+
     if (targetIndex < 0) {
       throw new Error(`未找到目标邮件（ID: ${input.messageId}）`);
     }
+
     const targetMessage = this.messages[targetIndex]!;
     const targetCategory = this.categories.find((cat) => cat.id === input.categoryId);
+
     if (!targetCategory) {
       throw new Error(`无效的目标分类（ID: ${input.categoryId}）`);
     }
@@ -3366,17 +3800,21 @@ export class BrowserMockTransport implements TuulikTransport {
         if (cat.id === previousCategoryId) {
           return { ...cat, totalCount: Math.max(0, cat.totalCount - 1) };
         }
+
         if (cat.id === input.categoryId) {
           return { ...cat, totalCount: cat.totalCount + 1 };
         }
+
         return cat;
       });
     }
+
     this.recalculateUnreadCounts();
 
     const nowIso = new Date().toISOString();
     let createdRuleId: string | null = null;
     let createdMemoryId: string | null = null;
+
     const multiPurposeSenderWarning = getMockMultiPurposeWarning(
       targetMessage.fromEmail,
       input.scope,
@@ -3384,12 +3822,15 @@ export class BrowserMockTransport implements TuulikTransport {
 
     if (input.scope === "senderRule" || input.scope === "domainRule") {
       const matchType = input.scope === "senderRule" ? "sender" : "domain";
+
       const matchValue =
         input.scope === "senderRule"
           ? targetMessage.fromEmail.toLowerCase()
           : extractEmailDomain(targetMessage.fromEmail);
+
       const id = `rule-user-${this.ruleSeq}`;
       this.ruleSeq += 1;
+
       const newRule: HardRuleSummary = {
         id,
         matchType,
@@ -3401,11 +3842,13 @@ export class BrowserMockTransport implements TuulikTransport {
         enabled: true,
         createdAt: nowIso,
       };
+
       this.hardRules = [newRule, ...this.hardRules];
       createdRuleId = id;
     } else if (input.scope === "semanticMemory") {
       const id = `mem-user-${this.memorySeq}`;
       this.memorySeq += 1;
+
       const newMemory: CorrectionMemorySummary = {
         id,
         senderDomain: extractEmailDomain(targetMessage.fromEmail),
@@ -3416,6 +3859,7 @@ export class BrowserMockTransport implements TuulikTransport {
         userNote: input.userNote?.trim() || null,
         createdAt: nowIso,
       };
+
       this.correctionMemories = [newMemory, ...this.correctionMemories];
       createdMemoryId = id;
     }
@@ -3438,29 +3882,27 @@ export class BrowserMockTransport implements TuulikTransport {
     const prevRuleCount = this.hardRules.length;
     this.hardRules = this.hardRules.filter((rule) => rule.id !== targetId);
     const prevMemoryCount = this.correctionMemories.length;
-    this.correctionMemories = this.correctionMemories.filter(
-      (memory) => memory.id !== targetId,
-    );
+    this.correctionMemories = this.correctionMemories.filter((memory) => memory.id !== targetId);
+
     return {
       deleted:
-        this.hardRules.length < prevRuleCount ||
-        this.correctionMemories.length < prevMemoryCount,
+        this.hardRules.length < prevRuleCount || this.correctionMemories.length < prevMemoryCount,
     };
   }
 
   async getNotificationPolicy(): Promise<NotificationPolicy> {
     await wait(this.delayMs);
     this.maybeThrow("getNotificationPolicy");
+
     return cloneNotificationPolicy(this.notificationPolicy);
   }
 
-  async saveNotificationPolicy(
-    input: SaveNotificationPolicyInput,
-  ): Promise<NotificationPolicy> {
+  async saveNotificationPolicy(input: SaveNotificationPolicyInput): Promise<NotificationPolicy> {
     await wait(this.delayMs);
     this.maybeThrow("saveNotificationPolicy");
 
     const interval = Math.round(input.digestIntervalMinutes);
+
     if (!Number.isFinite(interval) || interval < 1 || interval > 1440) {
       throw new Error("合并摘要间隔需介于 1 至 1440 分钟之间");
     }
@@ -3468,6 +3910,7 @@ export class BrowserMockTransport implements TuulikTransport {
     const uniqueSortedTimes = Array.from(
       new Set(input.digestFixedTimes.map((t) => t.trim()).filter(Boolean)),
     ).sort();
+
     if (uniqueSortedTimes.length > 24) {
       throw new Error("固定推送时间点最多支持 24 个");
     }
@@ -3480,8 +3923,7 @@ export class BrowserMockTransport implements TuulikTransport {
       quietHoursEnd: input.quietHoursEnd.trim(),
       otpBypassQuietHours: Boolean(input.otpBypassQuietHours),
       otpBypassSilent: Boolean(input.otpBypassSilent),
-      digestDeliveryMode:
-        input.digestDeliveryMode ?? this.notificationPolicy.digestDeliveryMode,
+      digestDeliveryMode: input.digestDeliveryMode ?? this.notificationPolicy.digestDeliveryMode,
     };
 
     this.notificationPolicy = cloneNotificationPolicy(nextPolicy);
@@ -3504,11 +3946,14 @@ export class BrowserMockTransport implements TuulikTransport {
     if (deltas.size === 0) {
       return;
     }
+
     this.categories = this.categories.map((cat) => {
       const delta = deltas.get(cat.id) ?? 0;
+
       if (delta === 0) {
         return cat;
       }
+
       return {
         ...cat,
         totalCount: Math.max(0, cat.totalCount + delta),
@@ -3518,27 +3963,27 @@ export class BrowserMockTransport implements TuulikTransport {
 
   private sortByReceivedDesc(list: MessageDetail[]): MessageDetail[] {
     return [...list].sort(
-      (a, b) =>
-        new Date(b.receivedAt).getTime() - new Date(a.receivedAt).getTime(),
+      (a, b) => new Date(b.receivedAt).getTime() - new Date(a.receivedAt).getTime(),
     );
   }
 
-  private removeMessagesFromPools(
-    targetIds: Set<string>,
-    action: CleanupAction,
-  ): void {
+  private removeMessagesFromPools(targetIds: Set<string>, action: CleanupAction): void {
     if (targetIds.size === 0) {
       return;
     }
+
     const categoryDeltas = new Map<string, number>();
 
     const nextActive: MessageDetail[] = [];
+
     for (const msg of this.messages) {
       if (!targetIds.has(msg.id)) {
         nextActive.push(msg);
         continue;
       }
+
       categoryDeltas.set(msg.categoryId, (categoryDeltas.get(msg.categoryId) ?? 0) - 1);
+
       if (action === "trash") {
         this.trashedMessages = [
           cloneMessageDetail({ ...msg, folderRole: "trash" }),
@@ -3551,10 +3996,12 @@ export class BrowserMockTransport implements TuulikTransport {
         ];
       }
     }
+
     this.messages = nextActive;
 
     if (action === "trash") {
       const nextArchived: MessageDetail[] = [];
+
       for (const msg of this.archivedMessages) {
         if (targetIds.has(msg.id)) {
           this.trashedMessages = [
@@ -3565,9 +4012,11 @@ export class BrowserMockTransport implements TuulikTransport {
           nextArchived.push(msg);
         }
       }
+
       this.archivedMessages = nextArchived;
 
       const nextSpam: MessageDetail[] = [];
+
       for (const msg of this.spamMessages) {
         if (targetIds.has(msg.id)) {
           this.trashedMessages = [
@@ -3578,19 +4027,14 @@ export class BrowserMockTransport implements TuulikTransport {
           nextSpam.push(msg);
         }
       }
+
       this.spamMessages = nextSpam;
     }
 
     if (action === "expunge") {
-      this.trashedMessages = this.trashedMessages.filter(
-        (msg) => !targetIds.has(msg.id),
-      );
-      this.archivedMessages = this.archivedMessages.filter(
-        (msg) => !targetIds.has(msg.id),
-      );
-      this.spamMessages = this.spamMessages.filter(
-        (msg) => !targetIds.has(msg.id),
-      );
+      this.trashedMessages = this.trashedMessages.filter((msg) => !targetIds.has(msg.id));
+      this.archivedMessages = this.archivedMessages.filter((msg) => !targetIds.has(msg.id));
+      this.spamMessages = this.spamMessages.filter((msg) => !targetIds.has(msg.id));
     }
 
     this.adjustCategoryTotals(categoryDeltas);
@@ -3615,14 +4059,17 @@ export class BrowserMockTransport implements TuulikTransport {
     await wait(this.delayMs);
     this.maybeThrow("recordMessageBehavior");
     const messageId = input.messageId.trim();
+
     if (!messageId) {
       return { recorded: false };
     }
+
     this.behaviorLog.push({
       messageId,
       action: input.action,
       recordedAt: new Date().toISOString(),
     });
+
     if (input.action !== "opened") {
       for (const [days, stats] of this.analysisStatsByWindow.entries()) {
         this.analysisStatsByWindow.set(days, {
@@ -3631,21 +4078,25 @@ export class BrowserMockTransport implements TuulikTransport {
         });
       }
     }
+
     return { recorded: true };
   }
 
-  async getAnalysisStats(
-    input: GetAnalysisStatsInput = {},
-  ): Promise<AnalysisStats> {
+  async getAnalysisStats(input: GetAnalysisStatsInput = {}): Promise<AnalysisStats> {
     await wait(this.delayMs);
     this.maybeThrow("getAnalysisStats");
     const windowDays = input.windowDays ?? 30;
     const preset = this.analysisStatsByWindow.get(windowDays);
+
     if (preset) {
       return cloneAnalysisStats(preset);
     }
-    const base = this.analysisStatsByWindow.get(30) ?? DEFAULT_MOCK_ANALYSIS_STATS_BY_WINDOW[30]!;
+
+    const base =
+      this.analysisStatsByWindow.get(30) ?? DEFAULT_MOCK_ANALYSIS_STATS_BY_WINDOW.get(30)!;
+
     const factor = Math.max(0.1, windowDays / 30);
+
     return {
       ...cloneAnalysisStats(base),
       windowDays,
@@ -3665,19 +4116,15 @@ export class BrowserMockTransport implements TuulikTransport {
     await wait(this.delayMs);
     this.maybeThrow("listDistillationRuns");
     const limit = input.limit ?? 20;
-    const runs =
-      limit > 0
-        ? this.distillationRuns.slice(0, limit).map(cloneDistillationRun)
-        : [];
+    const runs = limit > 0 ? this.distillationRuns.slice(0, limit).map(cloneDistillationRun) : [];
+
     return {
       runs,
       activeProfile: cloneUserProfile(this.activeProfile),
     };
   }
 
-  async runDistillation(
-    input: RunDistillationInput,
-  ): Promise<DistillationRunSummary> {
+  async runDistillation(input: RunDistillationInput): Promise<DistillationRunSummary> {
     await wait(this.delayMs);
     this.maybeThrow("runDistillation");
 
@@ -3695,13 +4142,12 @@ export class BrowserMockTransport implements TuulikTransport {
     let proposalsQueued = 0;
     let recordsAnalyzed = 64;
     let summary: string;
-    const isEn = Boolean(
-      input.locale && input.locale.trim().toLowerCase().startsWith("en"),
-    );
+    const isEn = Boolean(input.locale && input.locale.trim().toLowerCase().startsWith("en"));
 
     if (input.tier === "daily") {
       recordsAnalyzed = 78;
       const newRuleId = `rule-daily-distill-${seq}`;
+
       const newRule: HardRuleSummary = {
         id: newRuleId,
         matchType: "sender",
@@ -3713,6 +4159,7 @@ export class BrowserMockTransport implements TuulikTransport {
         enabled: true,
         createdAt: nowIso,
       };
+
       this.hardRules = [newRule, ...this.hardRules];
       rulesCreated = 1;
       summary = isEn
@@ -3764,6 +4211,10 @@ export class BrowserMockTransport implements TuulikTransport {
         sourceRunId: runId,
         createdAt: nowIso,
       };
+      this.aiConfig = {
+        ...this.aiConfig,
+        globalPreferencePrompt: this.activeProfile.promptText,
+      };
       rulesCreated = 1;
       summary = isEn
         ? `Monthly distillation (${recordsAnalyzed} records): AI-synthesized user profile v${nextVersion} (152 tokens <= 500 ceiling).`
@@ -3808,10 +4259,13 @@ export class BrowserMockTransport implements TuulikTransport {
     this.maybeThrow("rollbackDistillationRun");
 
     const runIndex = this.distillationRuns.findIndex((item) => item.id === input.runId);
+
     if (runIndex < 0) {
       throw new Error(`未找到蒸馏批次（ID: ${input.runId}）`);
     }
+
     const targetRun = this.distillationRuns[runIndex]!;
+
     if (!targetRun.rollbackAvailable || targetRun.rolledBackAt !== null) {
       return {
         rolledBack: false,
@@ -3827,14 +4281,16 @@ export class BrowserMockTransport implements TuulikTransport {
     if (snapshot) {
       this.hardRules = snapshot.hardRules.map((item) => ({ ...item }));
       this.activeProfile = cloneUserProfile(snapshot.activeProfile);
+      this.aiConfig = {
+        ...this.aiConfig,
+        globalPreferencePrompt: this.activeProfile?.promptText ?? "",
+      };
       restoredRulesCount = snapshot.restoredRulesCount;
       restoredProfileVersion = snapshot.restoredProfileVersion;
 
       if (snapshot.queuedProposalIds.length > 0) {
         const dropSet = new Set(snapshot.queuedProposalIds);
-        this.pendingApprovals = this.pendingApprovals.filter(
-          (item) => !dropSet.has(item.id),
-        );
+        this.pendingApprovals = this.pendingApprovals.filter((item) => !dropSet.has(item.id));
         this.syncPendingApprovalCount();
       }
     }
@@ -3852,6 +4308,48 @@ export class BrowserMockTransport implements TuulikTransport {
     };
   }
 
+  async updateUserProfilePrompt(
+    input: UpdateUserProfilePromptInput,
+  ): Promise<UpdateUserProfilePromptResult> {
+    await wait(this.delayMs);
+    this.maybeThrow("updateUserProfilePrompt");
+
+    const trimmed = input.promptText.trim();
+
+    if (trimmed.length > 4000) {
+      throw new Error("偏好画像长度不能超过 4000 个字符");
+    }
+
+    if (trimmed.length === 0) {
+      this.activeProfile = null;
+      this.aiConfig = {
+        ...this.aiConfig,
+        globalPreferencePrompt: "",
+      };
+
+      return { activeProfile: null };
+    }
+
+    const nextVersion = (this.activeProfile?.version ?? 0) + 1;
+    const tokenCount = estimateMockProfileTokens(trimmed);
+    this.activeProfile = {
+      id: `profile-v${nextVersion}`,
+      version: nextVersion,
+      promptText: trimmed,
+      tokenCount,
+      sourceRunId: null,
+      createdAt: new Date().toISOString(),
+    };
+    this.aiConfig = {
+      ...this.aiConfig,
+      globalPreferencePrompt: trimmed,
+    };
+
+    return {
+      activeProfile: cloneUserProfile(this.activeProfile),
+    };
+  }
+
   async planCleanup(input: PlanCleanupInput): Promise<CleanupPlan> {
     await wait(this.delayMs);
     this.maybeThrow("planCleanup");
@@ -3863,6 +4361,7 @@ export class BrowserMockTransport implements TuulikTransport {
     const normalizedCategoryId = input.categoryId?.trim() ?? "";
 
     let pool: MessageDetail[];
+
     if (input.scope === "trash") {
       pool = this.trashedMessages;
     } else if (input.scope === "selectedMessages") {
@@ -3877,33 +4376,41 @@ export class BrowserMockTransport implements TuulikTransport {
       if (!normalizedCategoryId) {
         throw new Error("categoryId is required when scope is `category`");
       }
+
       pool = this.messages;
     }
 
     const senderFilter = input.senderEmail?.trim().toLowerCase() ?? "";
+
     const filtered = pool.filter((msg) => {
       if (input.accountId && msg.accountId !== input.accountId) {
         return false;
       }
+
       if (normalizedCategoryId && msg.categoryId !== normalizedCategoryId) {
         return false;
       }
+
       if (
-        typeof input.olderThanDays === "number" &&
+        isNumber(input.olderThanDays) &&
         input.olderThanDays > 0 &&
         !isMessageOlderThanDays(msg.receivedAt, input.olderThanDays)
       ) {
         return false;
       }
+
       if (senderFilter && !msg.fromEmail.toLowerCase().includes(senderFilter)) {
         return false;
       }
+
       if (input.unreadOnly && msg.isRead) {
         return false;
       }
+
       if (input.readOnly && !msg.isRead) {
         return false;
       }
+
       return true;
     });
 
@@ -3916,21 +4423,22 @@ export class BrowserMockTransport implements TuulikTransport {
         excludedStarredCount += 1;
         continue;
       }
+
       if (this.whitelistedSenders.has(msg.fromEmail.trim().toLowerCase())) {
         excludedWhitelistCount += 1;
         continue;
       }
+
       eligible.push(msg);
     }
 
     const requiresApprovalQueue = input.action === "expunge";
     let warning: string | null = null;
+
     if (requiresApprovalQueue) {
-      warning =
-        "永久删除不可恢复：点击确认后将立即彻底销毁所选邮件。";
+      warning = "永久删除不可恢复：点击确认后将立即彻底销毁所选邮件。";
     } else if (excludedStarredCount > 0 || excludedWhitelistCount > 0) {
-      warning =
-        "安全保护规则已自动保护并排除星标邮件与白名单发件人，仅对其余候选邮件执行操作。";
+      warning = "安全保护规则已自动保护并排除星标邮件与白名单发件人，仅对其余候选邮件执行操作。";
     } else if (eligible.length === 0) {
       warning = "当前筛选条件下没有可执行清理的邮件。";
     }
@@ -3952,15 +4460,11 @@ export class BrowserMockTransport implements TuulikTransport {
     };
   }
 
-  async executeCleanup(
-    input: ExecuteCleanupInput,
-  ): Promise<CleanupExecutionResult> {
+  async executeCleanup(input: ExecuteCleanupInput): Promise<CleanupExecutionResult> {
     await wait(this.delayMs);
     this.maybeThrow("executeCleanup");
 
-    const uniqueIds = Array.from(
-      new Set(input.messageIds.map((id) => id.trim()).filter(Boolean)),
-    );
+    const uniqueIds = Array.from(new Set(input.messageIds.map((id) => id.trim()).filter(Boolean)));
     const auditId = `audit-cleanup-${this.auditSeq}`;
     this.auditSeq += 1;
 
@@ -3979,9 +4483,7 @@ export class BrowserMockTransport implements TuulikTransport {
       const proposalId = `prop-cleanup-${this.proposalSeq}`;
       this.proposalSeq += 1;
       const scheduledWindow = "今日 18:30 合并审阅窗";
-      const reasonSuffix = input.reason?.trim()
-        ? `（原因：${input.reason.trim()}）`
-        : "";
+      const reasonSuffix = input.reason?.trim() ? `（原因：${input.reason.trim()}）` : "";
 
       this.pendingApprovals = [
         {
@@ -4013,6 +4515,7 @@ export class BrowserMockTransport implements TuulikTransport {
 
     const errors: CleanupExecutionError[] = [];
     const succeededIds = new Set<string>();
+
     for (const id of uniqueIds) {
       if (this.partialCleanupErrorIds.has(id)) {
         errors.push({
@@ -4045,9 +4548,8 @@ export class BrowserMockTransport implements TuulikTransport {
     const results: ApprovalResolutionItem[] = [];
 
     for (const decision of input.decisions) {
-      const idx = this.pendingApprovals.findIndex(
-        (item) => item.id === decision.proposalId,
-      );
+      const idx = this.pendingApprovals.findIndex((item) => item.id === decision.proposalId);
+
       if (idx < 0) {
         results.push({
           proposalId: decision.proposalId,
@@ -4062,9 +4564,7 @@ export class BrowserMockTransport implements TuulikTransport {
       const noteText = decision.reviewerNote?.trim() ?? "";
 
       if (!decision.approved) {
-        this.pendingApprovals = this.pendingApprovals.filter(
-          (item) => item.id !== proposal.id,
-        );
+        this.pendingApprovals = this.pendingApprovals.filter((item) => item.id !== proposal.id);
         this.queuedCleanupByProposalId.delete(proposal.id);
         results.push({
           proposalId: proposal.id,
@@ -4089,13 +4589,13 @@ export class BrowserMockTransport implements TuulikTransport {
 
       if (isDestructive) {
         const queued = this.queuedCleanupByProposalId.get(proposal.id);
+
         if (queued) {
           this.removeMessagesFromPools(new Set(queued.messageIds), queued.action);
           this.queuedCleanupByProposalId.delete(proposal.id);
         }
-        this.pendingApprovals = this.pendingApprovals.filter(
-          (item) => item.id !== proposal.id,
-        );
+
+        this.pendingApprovals = this.pendingApprovals.filter((item) => item.id !== proposal.id);
         results.push({
           proposalId: proposal.id,
           status: "executed",
@@ -4105,9 +4605,7 @@ export class BrowserMockTransport implements TuulikTransport {
             : "已通过人工点击确认并执行永久清理，记录已写入审计日志。",
         });
       } else {
-        this.pendingApprovals = this.pendingApprovals.filter(
-          (item) => item.id !== proposal.id,
-        );
+        this.pendingApprovals = this.pendingApprovals.filter((item) => item.id !== proposal.id);
         results.push({
           proposalId: proposal.id,
           status: "approved",
@@ -4120,16 +4618,16 @@ export class BrowserMockTransport implements TuulikTransport {
     }
 
     this.syncPendingApprovalCount();
+
     return { results };
   }
 
-  async unsubscribeSender(
-    input: UnsubscribeSenderInput,
-  ): Promise<UnsubscribeSenderResult> {
+  async unsubscribeSender(input: UnsubscribeSenderInput): Promise<UnsubscribeSenderResult> {
     await wait(this.delayMs);
     this.maybeThrow("unsubscribeSender");
 
     const override = this.unsubscribeOverrides[input.messageId];
+
     if (override) {
       return { ...override };
     }
@@ -4139,6 +4637,7 @@ export class BrowserMockTransport implements TuulikTransport {
       this.archivedMessages.find((item) => item.id === input.messageId) ??
       this.spamMessages.find((item) => item.id === input.messageId) ??
       this.trashedMessages.find((item) => item.id === input.messageId);
+
     if (!msg) {
       return {
         status: "failed",
@@ -4149,6 +4648,7 @@ export class BrowserMockTransport implements TuulikTransport {
     }
 
     const fromEmail = msg.fromEmail.toLowerCase();
+
     if (
       msg.categoryId === "promo" ||
       fromEmail.includes("this-week-in-rust") ||
@@ -4184,8 +4684,7 @@ export class BrowserMockTransport implements TuulikTransport {
     this.maybeThrow("getFolderCounts");
 
     const accountId = normalizeMockAccountId(input.accountId);
-    const matchesAccount = (msg: MessageDetail) =>
-      !accountId || msg.accountId === accountId;
+    const matchesAccount = (msg: MessageDetail) => !accountId || msg.accountId === accountId;
 
     const inboxMessages = this.messages.filter(matchesAccount);
     const archivedMessages = this.archivedMessages.filter(matchesAccount);
@@ -4193,8 +4692,10 @@ export class BrowserMockTransport implements TuulikTransport {
     const trashedMessages = this.trashedMessages.filter(matchesAccount);
 
     const byAccount: Record<string, AccountFolderCounts> = {};
+
     const ensureBucket = (id: string): AccountFolderCounts => {
       let bucket = byAccount[id];
+
       if (!bucket) {
         bucket = {
           inboxUnread: 0,
@@ -4210,6 +4711,7 @@ export class BrowserMockTransport implements TuulikTransport {
         };
         byAccount[id] = bucket;
       }
+
       return bucket;
     };
 
@@ -4223,13 +4725,16 @@ export class BrowserMockTransport implements TuulikTransport {
     for (const msg of inboxMessages) {
       const bucket = ensureBucket(msg.accountId);
       bucket.inboxTotal += 1;
+
       if (!msg.isRead) {
         inboxUnread += 1;
         bucket.inboxUnread += 1;
       }
+
       if (msg.isStarred) {
         starredTotal += 1;
         bucket.starredTotal += 1;
+
         if (!msg.isRead) {
           starredUnread += 1;
           bucket.starredUnread = (bucket.starredUnread ?? 0) + 1;
@@ -4240,13 +4745,16 @@ export class BrowserMockTransport implements TuulikTransport {
     for (const msg of archivedMessages) {
       const bucket = ensureBucket(msg.accountId);
       bucket.archiveTotal += 1;
+
       if (!msg.isRead) {
         archiveUnread += 1;
         bucket.archiveUnread = (bucket.archiveUnread ?? 0) + 1;
       }
+
       if (msg.isStarred) {
         starredTotal += 1;
         bucket.starredTotal += 1;
+
         if (!msg.isRead) {
           starredUnread += 1;
           bucket.starredUnread = (bucket.starredUnread ?? 0) + 1;
@@ -4257,6 +4765,7 @@ export class BrowserMockTransport implements TuulikTransport {
     for (const msg of spamMessages) {
       const bucket = ensureBucket(msg.accountId);
       bucket.spamTotal += 1;
+
       if (!msg.isRead) {
         spamUnread += 1;
         bucket.spamUnread = (bucket.spamUnread ?? 0) + 1;
@@ -4266,6 +4775,7 @@ export class BrowserMockTransport implements TuulikTransport {
     for (const msg of trashedMessages) {
       const bucket = ensureBucket(msg.accountId);
       bucket.trashTotal += 1;
+
       if (!msg.isRead) {
         trashUnread += 1;
         bucket.trashUnread = (bucket.trashUnread ?? 0) + 1;
@@ -4287,29 +4797,27 @@ export class BrowserMockTransport implements TuulikTransport {
     };
   }
 
-  async setMessageStarred(
-    input: SetMessageStarredInput,
-  ): Promise<SetMessageStarredResult> {
+  async setMessageStarred(input: SetMessageStarredInput): Promise<SetMessageStarredResult> {
     await wait(this.delayMs);
     this.maybeThrow("setMessageStarred");
 
-    const targetIds = new Set(
-      input.messageIds.map((id) => id.trim()).filter(Boolean),
-    );
+    const targetIds = new Set(input.messageIds.map((id) => id.trim()).filter(Boolean));
+
     if (targetIds.size === 0) {
       return { updatedCount: 0 };
     }
 
     let updatedCount = 0;
+
     const applyToPool = (pool: MessageDetail[]): MessageDetail[] =>
       pool.map((msg) => {
         if (!targetIds.has(msg.id)) {
           return msg;
         }
+
         updatedCount += 1;
-        return msg.isStarred === input.isStarred
-          ? msg
-          : { ...msg, isStarred: input.isStarred };
+
+        return msg.isStarred === input.isStarred ? msg : { ...msg, isStarred: input.isStarred };
       });
 
     this.messages = applyToPool(this.messages);
@@ -4325,8 +4833,15 @@ export class BrowserMockTransport implements TuulikTransport {
     targetFolder: MessageFolderRole,
   ): BatchMessageMutationResult {
     const uniqueIds = Array.from(
-      new Set(messageIds.map((id) => id.trim()).filter(Boolean)),
+      new Set(
+        messageIds.flatMap((id) => {
+          const trimmed = id.trim();
+
+          return trimmed ? [trimmed] : [];
+        }),
+      ),
     );
+
     const auditId = `audit-msg-${this.auditSeq}`;
     this.auditSeq += 1;
 
@@ -4341,6 +4856,7 @@ export class BrowserMockTransport implements TuulikTransport {
 
     const errors: BatchMessageMutationError[] = [];
     const moveIds = new Set<string>();
+
     for (const id of uniqueIds) {
       if (this.partialMutationErrorIds.has(id)) {
         errors.push({
@@ -4356,31 +4872,24 @@ export class BrowserMockTransport implements TuulikTransport {
       const categoryDeltas = new Map<string, number>();
       const extracted: MessageDetail[] = [];
 
-      const drainFrom = (
-        pool: MessageDetail[],
-        sourceRole: MessageFolderRole,
-      ): MessageDetail[] => {
+      const drainFrom = (pool: MessageDetail[], sourceRole: MessageFolderRole): MessageDetail[] => {
         const remaining: MessageDetail[] = [];
+
         for (const msg of pool) {
           if (!moveIds.has(msg.id) || sourceRole === targetFolder) {
             remaining.push(msg);
             continue;
           }
+
           if (sourceRole === "inbox" && targetFolder !== "inbox") {
-            categoryDeltas.set(
-              msg.categoryId,
-              (categoryDeltas.get(msg.categoryId) ?? 0) - 1,
-            );
+            categoryDeltas.set(msg.categoryId, (categoryDeltas.get(msg.categoryId) ?? 0) - 1);
           } else if (sourceRole !== "inbox" && targetFolder === "inbox") {
-            categoryDeltas.set(
-              msg.categoryId,
-              (categoryDeltas.get(msg.categoryId) ?? 0) + 1,
-            );
+            categoryDeltas.set(msg.categoryId, (categoryDeltas.get(msg.categoryId) ?? 0) + 1);
           }
-          extracted.push(
-            cloneMessageDetail({ ...msg, folderRole: targetFolder }),
-          );
+
+          extracted.push(cloneMessageDetail({ ...msg, folderRole: targetFolder }));
         }
+
         return remaining;
       };
 
@@ -4391,25 +4900,13 @@ export class BrowserMockTransport implements TuulikTransport {
 
       if (extracted.length > 0) {
         if (targetFolder === "archive") {
-          this.archivedMessages = this.sortByReceivedDesc([
-            ...extracted,
-            ...this.archivedMessages,
-          ]);
+          this.archivedMessages = this.sortByReceivedDesc([...extracted, ...this.archivedMessages]);
         } else if (targetFolder === "spam") {
-          this.spamMessages = this.sortByReceivedDesc([
-            ...extracted,
-            ...this.spamMessages,
-          ]);
+          this.spamMessages = this.sortByReceivedDesc([...extracted, ...this.spamMessages]);
         } else if (targetFolder === "trash") {
-          this.trashedMessages = this.sortByReceivedDesc([
-            ...extracted,
-            ...this.trashedMessages,
-          ]);
+          this.trashedMessages = this.sortByReceivedDesc([...extracted, ...this.trashedMessages]);
         } else {
-          this.messages = this.sortByReceivedDesc([
-            ...extracted,
-            ...this.messages,
-          ]);
+          this.messages = this.sortByReceivedDesc([...extracted, ...this.messages]);
         }
       }
 
@@ -4425,29 +4922,28 @@ export class BrowserMockTransport implements TuulikTransport {
     };
   }
 
-  async restoreMessages(
-    input: RestoreMessagesInput,
-  ): Promise<BatchMessageMutationResult> {
+  async restoreMessages(input: RestoreMessagesInput): Promise<BatchMessageMutationResult> {
     await wait(this.delayMs);
     this.maybeThrow("restoreMessages");
     const targetFolder = input.targetFolder ?? "inbox";
+
     return this.moveMessagesAcrossPools(input.messageIds, targetFolder);
   }
 
   async reportSpam(input: ReportSpamInput): Promise<BatchMessageMutationResult> {
     await wait(this.delayMs);
     this.maybeThrow("reportSpam");
+
     return this.moveMessagesAcrossPools(input.messageIds, "spam");
   }
 
-  async markNotSpam(
-    input: MarkNotSpamInput,
-  ): Promise<BatchMessageMutationResult> {
+  async markNotSpam(input: MarkNotSpamInput): Promise<BatchMessageMutationResult> {
     await wait(this.delayMs);
     this.maybeThrow("markNotSpam");
 
     const spamIdSet = new Set(this.spamMessages.map((msg) => msg.id));
     const filteredIds = input.messageIds.filter((id) => spamIdSet.has(id.trim()));
+
     return this.moveMessagesAcrossPools(filteredIds, "inbox");
   }
 
@@ -4460,15 +4956,14 @@ export class BrowserMockTransport implements TuulikTransport {
     if (this.testConnectionResultOverride) {
       return {
         ...this.testConnectionResultOverride,
-        detectedCapabilities: [
-          ...this.testConnectionResultOverride.detectedCapabilities,
-        ],
+        detectedCapabilities: [...this.testConnectionResultOverride.detectedCapabilities],
       };
     }
 
     const email = input.email.trim().toLowerCase();
     // Validate secret presence without retaining or echoing it anywhere.
     const hasSecret = input.secret.trim().length > 0;
+
     if (!email || !email.includes("@") || !hasSecret) {
       return {
         ok: false,
@@ -4478,11 +4973,7 @@ export class BrowserMockTransport implements TuulikTransport {
       };
     }
 
-    if (
-      input.secret.includes("INVALID") ||
-      email.includes("fail@") ||
-      email.includes("badauth")
-    ) {
+    if (input.secret.includes("INVALID") || email.includes("fail@") || email.includes("badauth")) {
       return {
         ok: false,
         imapLatencyMs: 92,
@@ -4495,15 +4986,17 @@ export class BrowserMockTransport implements TuulikTransport {
     const detected = detectMockMailProvider(email);
     const resolvedProvider = input.providerId?.trim() || detected.providerId;
     const capabilities = ["IMAP4rev1", "IDLE", "UIDPLUS", "MOVE"];
+
     if (resolvedProvider.startsWith("netease_") || detected.requiresRfc2971Id) {
       capabilities.push("ID (RFC 2971)");
     }
+
     if (input.authMode === "oauth2Pkce") {
       capabilities.push("AUTH=XOAUTH2");
     }
 
-    const imapLatencyMs =
-      resolvedProvider === "gmail" || resolvedProvider === "outlook" ? 68 : 42;
+    const imapLatencyMs = resolvedProvider === "gmail" || resolvedProvider === "outlook" ? 68 : 42;
+
     return {
       ok: true,
       imapLatencyMs,
@@ -4515,21 +5008,30 @@ export class BrowserMockTransport implements TuulikTransport {
   private activeMockOAuthSessions = new Map<string, () => void>();
 
   async startOAuthLogin(input: StartOAuthLoginInput): Promise<StartOAuthLoginResult> {
+    const lockedAccount = input.accountId?.trim()
+      ? this.accounts.find((acc) => acc.id === input.accountId?.trim())
+      : undefined;
+
+    const effectiveProviderId = lockedAccount?.providerId || input.providerId;
+    const effectiveEmailHint = lockedAccount?.email ?? input.emailHint;
     const sid = input.sessionId?.trim();
+
     if (sid) {
       const mockAuthUrl =
-        input.providerId === "outlook"
+        effectiveProviderId === "outlook"
           ? "https://login.microsoftonline.com/common/oauth2/v2.0/authorize?client_id=mock&response_type=code"
-          : `https://accounts.google.com/o/oauth2/v2/auth?client_id=mock&login_hint=${encodeURIComponent(input.emailHint ?? "")}`;
+          : `https://accounts.google.com/o/oauth2/v2/auth?client_id=mock&login_hint=${encodeURIComponent(effectiveEmailHint ?? "")}`;
+
       this.emitDaemonEvent({
         event: "oauthUrlReady",
         sessionId: sid,
-        providerId: input.providerId,
+        providerId: effectiveProviderId,
         authUrl: mockAuthUrl,
       });
     }
 
     let cancelledByUser = false;
+
     if (sid) {
       await new Promise<void>((resolve) => {
         const timer = setTimeout(resolve, this.delayMs);
@@ -4553,24 +5055,27 @@ export class BrowserMockTransport implements TuulikTransport {
         message: "已取消浏览器等待。",
       };
     }
+
     this.maybeThrow("startOAuthLogin");
 
-    const providerOverride = this.oauthResultByProvider[input.providerId];
+    const providerOverride = this.oauthResultByProvider[effectiveProviderId];
+
     if (providerOverride && !input.clientIdOverride?.trim()) {
       return { ...providerOverride };
     }
 
-    const normalizedHint = input.emailHint?.trim().toLowerCase() ?? "";
+    const normalizedHint = effectiveEmailHint?.trim().toLowerCase() ?? "";
     const hasClientIdOverride = Boolean(input.clientIdOverride?.trim());
+
     const needsClientId =
       !hasClientIdOverride &&
-      (this.oauthClientIdRequiredProviders.has(input.providerId) ||
+      (this.oauthClientIdRequiredProviders.has(effectiveProviderId) ||
         normalizedHint.includes("byo"));
 
     if (needsClientId) {
       return {
         status: "clientIdRequired",
-        email: input.emailHint?.trim() || null,
+        email: effectiveEmailHint?.trim() || null,
         accessTokenExpiresAt: null,
         tokenPayloadJson: null,
         message:
@@ -4579,10 +5084,9 @@ export class BrowserMockTransport implements TuulikTransport {
     }
 
     const fallbackEmail =
-      input.providerId === "outlook"
-        ? "alex.work@outlook.com"
-        : "alex.new@gmail.com";
-    const resolvedEmail = input.emailHint?.trim() || fallbackEmail;
+      effectiveProviderId === "outlook" ? "alex.work@outlook.com" : "alex.new@gmail.com";
+
+    const resolvedEmail = effectiveEmailHint?.trim() || fallbackEmail;
     const expiresAt = new Date(Date.now() + 3_600_000).toISOString();
 
     return {
@@ -4591,7 +5095,7 @@ export class BrowserMockTransport implements TuulikTransport {
       accessTokenExpiresAt: expiresAt,
       tokenPayloadJson: JSON.stringify({
         tokenType: "Bearer",
-        providerId: input.providerId,
+        providerId: effectiveProviderId,
         pkceVerified: true,
         issuedAt: new Date().toISOString(),
       }),
@@ -4603,10 +5107,13 @@ export class BrowserMockTransport implements TuulikTransport {
 
   async cancelOAuthLogin(input: CancelOAuthLoginInput): Promise<CancelOAuthLoginResult> {
     const cancel = this.activeMockOAuthSessions.get(input.sessionId.trim());
+
     if (!cancel) {
       return { cancelled: false };
     }
+
     cancel();
+
     return { cancelled: true };
   }
 
@@ -4614,25 +5121,30 @@ export class BrowserMockTransport implements TuulikTransport {
     await wait(this.delayMs);
     this.maybeThrow("reauthorizeAccount");
     const index = this.accounts.findIndex((acc) => acc.id === input.accountId);
+
     if (index < 0) {
       throw new Error(`未找到邮箱账号 ${input.accountId}`);
     }
+
     if (!input.secret.trim()) {
       throw new Error("授权凭据不能为空");
     }
+
     const current = this.accounts[index]!;
+
     const updated: AccountSummary = {
       ...current,
       syncStatus: "idle",
       lastError: null,
       lastSyncAt: new Date().toISOString(),
     };
+
     this.accounts = this.accounts.map((acc) => (acc.id === current.id ? updated : acc));
     const nowIso = new Date().toISOString();
-    const credKind =
-      input.authMode === "oauth2Pkce" ? "mailOauthToken" : "mailPassword";
+    const credKind = input.authMode === "oauth2Pkce" ? "mailOauthToken" : "mailPassword";
     const preview = maskMockSecretPreview(input.secret);
     const credIdx = this.credentials.findIndex((c) => c.id === current.id);
+
     if (credIdx >= 0) {
       this.credentials[credIdx] = {
         ...this.credentials[credIdx]!,
@@ -4652,6 +5164,7 @@ export class BrowserMockTransport implements TuulikTransport {
         maskedPreview: preview,
       });
     }
+
     this.emitDaemonEvent({
       event: "accountStateChanged",
       accountId: updated.id,
@@ -4661,6 +5174,7 @@ export class BrowserMockTransport implements TuulikTransport {
       lastSyncAt: updated.lastSyncAt,
       lastError: null,
     });
+
     return { ...updated };
   }
 
@@ -4668,10 +5182,13 @@ export class BrowserMockTransport implements TuulikTransport {
     await wait(this.delayMs);
     this.maybeThrow("updateAccount");
     const index = this.accounts.findIndex((acc) => acc.id === input.accountId);
+
     if (index < 0) {
       throw new Error(`未找到邮箱账号 ${input.accountId}`);
     }
+
     const current = this.accounts[index]!;
+
     const updated: AccountSummary = {
       ...current,
       displayName: input.displayName?.trim() || current.displayName,
@@ -4681,13 +5198,15 @@ export class BrowserMockTransport implements TuulikTransport {
       smtpHost: input.smtpHost?.trim() || current.smtpHost,
       smtpPort: input.smtpPort ?? current.smtpPort,
     };
+
     this.accounts = this.accounts.map((acc) => (acc.id === current.id ? updated : acc));
+
     if (input.secret?.trim()) {
       const nowIso = new Date().toISOString();
-      const credKind =
-        updated.authMode === "oauth2Pkce" ? "mailOauthToken" : "mailPassword";
+      const credKind = updated.authMode === "oauth2Pkce" ? "mailOauthToken" : "mailPassword";
       const preview = maskMockSecretPreview(input.secret.trim());
       const credIdx = this.credentials.findIndex((c) => c.id === current.id);
+
       if (credIdx >= 0) {
         this.credentials[credIdx] = {
           ...this.credentials[credIdx]!,
@@ -4698,6 +5217,7 @@ export class BrowserMockTransport implements TuulikTransport {
         };
       }
     }
+
     return { ...updated };
   }
 
@@ -4707,6 +5227,7 @@ export class BrowserMockTransport implements TuulikTransport {
 
     const targetId = input.accountId.trim();
     const exists = this.accounts.some((account) => account.id === targetId);
+
     if (!exists) {
       return { deleted: false };
     }
@@ -4715,26 +5236,19 @@ export class BrowserMockTransport implements TuulikTransport {
 
     const categoryDeltas = new Map<string, number>();
     const nextInbox: MessageDetail[] = [];
+
     for (const msg of this.messages) {
       if (msg.accountId === targetId) {
-        categoryDeltas.set(
-          msg.categoryId,
-          (categoryDeltas.get(msg.categoryId) ?? 0) - 1,
-        );
+        categoryDeltas.set(msg.categoryId, (categoryDeltas.get(msg.categoryId) ?? 0) - 1);
       } else {
         nextInbox.push(msg);
       }
     }
+
     this.messages = nextInbox;
-    this.archivedMessages = this.archivedMessages.filter(
-      (msg) => msg.accountId !== targetId,
-    );
-    this.spamMessages = this.spamMessages.filter(
-      (msg) => msg.accountId !== targetId,
-    );
-    this.trashedMessages = this.trashedMessages.filter(
-      (msg) => msg.accountId !== targetId,
-    );
+    this.archivedMessages = this.archivedMessages.filter((msg) => msg.accountId !== targetId);
+    this.spamMessages = this.spamMessages.filter((msg) => msg.accountId !== targetId);
+    this.trashedMessages = this.trashedMessages.filter((msg) => msg.accountId !== targetId);
 
     this.adjustCategoryTotals(categoryDeltas);
     this.recalculateUnreadCounts();
@@ -4749,21 +5263,22 @@ export class BrowserMockTransport implements TuulikTransport {
   async getAutostartStatus(): Promise<AutostartStatus> {
     await wait(this.delayMs);
     this.maybeThrow("getAutostartStatus");
+
     return { ...this.autostartStatus };
   }
 
-  async setAutostartEnabled(
-    input: SetAutostartEnabledInput,
-  ): Promise<AutostartStatus> {
+  async setAutostartEnabled(input: SetAutostartEnabledInput): Promise<AutostartStatus> {
     await wait(this.delayMs);
     this.maybeThrow("setAutostartEnabled");
     this.autostartStatus = {
       ...this.autostartStatus,
       enabled: Boolean(input.enabled),
     };
+
     if (this.persistAutostartToStorage) {
       writePersistedMockAutostart(this.autostartStatus.enabled);
     }
+
     return { ...this.autostartStatus };
   }
 
@@ -4772,27 +5287,32 @@ export class BrowserMockTransport implements TuulikTransport {
     this.maybeThrow("consumePendingNotificationTarget");
     const target = this.pendingNotificationTarget;
     this.pendingNotificationTarget = null;
+
     return target ? { ...target, target: { ...target.target } } : null;
   }
 
   async getOsNotificationPermissionStatus(): Promise<OsNotificationPermissionStatus> {
     await wait(this.delayMs);
     this.maybeThrow("getOsNotificationPermissionStatus");
+
     return this.osNotificationPermissionStatus;
   }
 
   async requestOsNotificationPermission(): Promise<OsNotificationPermissionStatus> {
     await wait(this.delayMs);
     this.maybeThrow("requestOsNotificationPermission");
+
     if (this.osNotificationPermissionStatus === "notDetermined") {
       this.osNotificationPermissionStatus = "granted";
     }
+
     return this.osNotificationPermissionStatus;
   }
 
   async openOsNotificationSettings(): Promise<OpenOsNotificationSettingsResult> {
     await wait(this.delayMs);
     this.maybeThrow("openOsNotificationSettings");
+
     return {
       opened: this.osNotificationPermissionStatus !== "unsupported",
     };
@@ -4803,8 +5323,10 @@ export class BrowserMockTransport implements TuulikTransport {
     this.maybeThrow("sendQuickReply");
 
     const idempotencyKey = input.idempotencyKey?.trim();
+
     if (idempotencyKey) {
       const existing = this.outboundIdempotencyResults.get(idempotencyKey);
+
       if (existing) {
         return { ...existing };
       }
@@ -4813,7 +5335,8 @@ export class BrowserMockTransport implements TuulikTransport {
     if (!input.bodyText.trim()) {
       throw new Error("请输入回复内容");
     }
-    if ([...input.bodyText].length > 4_000) {
+
+    if (Array.from(input.bodyText).length > 4_000) {
       throw new Error("回复内容过长，请控制在 4000 字以内");
     }
 
@@ -4822,16 +5345,15 @@ export class BrowserMockTransport implements TuulikTransport {
       this.archivedMessages.find((message) => message.id === input.parentMessageId) ??
       this.spamMessages.find((message) => message.id === input.parentMessageId) ??
       this.trashedMessages.find((message) => message.id === input.parentMessageId);
+
     if (!parent) {
       throw new Error("未找到原邮件，无法发送回复");
     }
 
     const account = this.accounts.find((item) => item.id === parent.accountId);
     const recipientEmail = parent.fromEmail.trim();
-    if (
-      account &&
-      recipientEmail.toLowerCase() === account.email.trim().toLowerCase()
-    ) {
+
+    if (account && recipientEmail.toLowerCase() === account.email.trim().toLowerCase()) {
       throw new Error("不支持向当前发件邮箱自己发送快速回复");
     }
 
@@ -4839,6 +5361,7 @@ export class BrowserMockTransport implements TuulikTransport {
     const replyId = `mock-reply-${seq}`;
     const sentMessageId = `msg-sent-${seq}`;
     const rfcMessageId = `<tuulik-${replyId}@tuulik.local>`;
+
     const normalizedSubject = parent.subject.toLowerCase().startsWith("re:")
       ? parent.subject
       : `Re: ${parent.subject}`;
@@ -4885,32 +5408,33 @@ export class BrowserMockTransport implements TuulikTransport {
       rfcMessageId,
       errorMessage: null,
     };
+
     if (idempotencyKey) {
       this.outboundIdempotencyResults.set(idempotencyKey, { ...result });
     }
+
     return result;
   }
 
-  async listDigestBatchMessages(
-    input: ListDigestBatchInput,
-  ): Promise<ListDigestBatchResponseDto> {
+  async listDigestBatchMessages(input: ListDigestBatchInput): Promise<ListDigestBatchResponseDto> {
     await wait(this.delayMs);
     this.maybeThrow("listDigestBatchMessages");
+
     const items = (this.digestBatches[input.batchId] ?? []).map((item) => ({
       ...item,
     }));
+
     return {
       batchId: input.batchId,
       items,
     };
   }
 
-  async getOutboundReply(
-    input: GetOutboundReplyInput,
-  ): Promise<FailedReplyDraftDto | null> {
+  async getOutboundReply(input: GetOutboundReplyInput): Promise<FailedReplyDraftDto | null> {
     await wait(this.delayMs);
     this.maybeThrow("getOutboundReply");
     const found = this.outboundReplies.get(input.replyId);
+
     return found ? { ...found } : null;
   }
 
@@ -4920,25 +5444,31 @@ export class BrowserMockTransport implements TuulikTransport {
     await wait(this.delayMs);
     this.maybeThrow("listFolderSyncStates");
     const scoped = normalizeMockAccountId(input.accountId);
+
     const states = this.folderSyncStates
       .filter((state) => !scoped || state.accountId === scoped)
       .map((state) => ({ ...state }));
+
     return { states };
   }
 
   async copyMessageOtp(input: CopyMessageOtpInput): Promise<CopyMessageOtpResult> {
     await wait(this.delayMs);
     this.maybeThrow("copyMessageOtp");
+
     const detail =
       this.messages.find((message) => message.id === input.messageId) ??
       this.archivedMessages.find((message) => message.id === input.messageId) ??
       this.spamMessages.find((message) => message.id === input.messageId) ??
       this.trashedMessages.find((message) => message.id === input.messageId) ??
       this.sentMessages.find((message) => message.id === input.messageId);
+
     if (!detail) {
       throw new Error(`未找到邮件详情（ID: ${input.messageId}）`);
     }
+
     const hasOtp = detail.hasOtp === true;
+
     return {
       copied: hasOtp,
       nativeNoticeSent: false,
@@ -4949,6 +5479,7 @@ export class BrowserMockTransport implements TuulikTransport {
   async getApprovalPolicy(): Promise<ApprovalPolicy> {
     await wait(this.delayMs);
     this.maybeThrow("getApprovalPolicy");
+
     return {
       ...this.approvalPolicy,
       reviewWindows: [...this.approvalPolicy.reviewWindows],
@@ -4958,6 +5489,7 @@ export class BrowserMockTransport implements TuulikTransport {
   async saveApprovalPolicy(input: SaveApprovalPolicyInput): Promise<ApprovalPolicy> {
     await wait(this.delayMs);
     this.maybeThrow("saveApprovalPolicy");
+
     const windows = Array.from(
       new Set(
         input.reviewWindows
@@ -4965,26 +5497,23 @@ export class BrowserMockTransport implements TuulikTransport {
           .filter((w) => /^([01]?\d|2[0-3]):[0-5]\d$/.test(w))
           .map((w) => {
             const [h = "00", m = "00"] = w.split(":");
+
             return `${h.padStart(2, "0")}:${m}`;
           }),
       ),
     ).sort();
+
     this.approvalPolicy = {
       ...this.approvalPolicy,
       reviewWindows: windows,
       batchThreshold: Math.max(0, Math.min(500, Math.trunc(input.batchThreshold))),
       allowUrgentInteractive: Boolean(input.allowUrgentInteractive),
       urgentCooldownSecs: Math.max(0, Math.min(86_400, Math.trunc(input.urgentCooldownSecs))),
-      thresholdCooldownSecs: Math.max(
-        0,
-        Math.min(86_400, Math.trunc(input.thresholdCooldownSecs)),
-      ),
-      proposalTtlSecs: Math.max(
-        60,
-        Math.min(2_592_000, Math.trunc(input.proposalTtlSecs)),
-      ),
+      thresholdCooldownSecs: Math.max(0, Math.min(86_400, Math.trunc(input.thresholdCooldownSecs))),
+      proposalTtlSecs: Math.max(60, Math.min(2_592_000, Math.trunc(input.proposalTtlSecs))),
       updatedAt: Math.floor(Date.now() / 1000),
     };
+
     return {
       ...this.approvalPolicy,
       reviewWindows: [...this.approvalPolicy.reviewWindows],
@@ -4996,30 +5525,34 @@ export class BrowserMockTransport implements TuulikTransport {
     this.maybeThrow("consumePendingApprovalReview");
     const next = this.pendingApprovalReview;
     this.pendingApprovalReview = null;
+
     return next ? { ...next, proposalIds: [...next.proposalIds] } : null;
   }
 
-  async listAuditLogs(
-    input: ListAuditLogsInput = {},
-  ): Promise<ListAuditLogsResult> {
+  async listAuditLogs(input: ListAuditLogsInput = {}): Promise<ListAuditLogsResult> {
     await wait(this.delayMs);
     this.maybeThrow("listAuditLogs");
     const limit = Math.max(1, Math.min(200, input.limit ?? 50));
+
     const items = this.auditLogs
       .filter((item) => {
         if (input.actor && item.actor !== input.actor) {
           return false;
         }
+
         if (input.action && item.action !== input.action) {
           return false;
         }
+
         if (input.undoableOnly && !item.canUndo) {
           return false;
         }
+
         return true;
       })
       .slice(0, limit)
       .map((item) => ({ ...item }));
+
     return { items };
   }
 
@@ -5027,14 +5560,18 @@ export class BrowserMockTransport implements TuulikTransport {
     await wait(this.delayMs);
     this.maybeThrow("undoAuditAction");
     const entry = this.auditLogs.find((item) => item.undoToken === input.undoToken);
+
     if (!entry) {
       throw new Error("未找到对应的可撤销操作记录");
     }
+
     if (!entry.canUndo || entry.undoneAt) {
       throw new Error("该操作记录已被撤销或不可重复撤销");
     }
+
     entry.canUndo = false;
     entry.undoneAt = new Date().toISOString();
+
     return {
       status: "undone",
       auditId: entry.id,
@@ -5048,24 +5585,25 @@ export class BrowserMockTransport implements TuulikTransport {
   async getCliInstallStatus(): Promise<CliInstallStatus> {
     await wait(this.delayMs);
     this.maybeThrow("getCliInstallStatus");
+
     return { ...this.cliInstallStatus };
   }
 
   async installCliCommand(): Promise<CliInstallStatus> {
     await wait(this.delayMs);
     this.maybeThrow("installCliCommand");
+
     if (!this.cliInstallStatus.supported) {
-      throw new Error(
-        this.cliInstallStatus.unavailableReason ??
-          "当前环境暂不支持安装命令行工具",
-      );
+      throw new Error(this.cliInstallStatus.unavailableReason ?? "当前环境暂不支持安装命令行工具");
     }
+
     this.cliInstallStatus = {
       ...this.cliInstallStatus,
       installed: true,
       inPath: this.cliInstallStatus.platform === "macos" ? true : this.cliInstallStatus.inPath,
       installPath: this.cliInstallStatus.targetPath,
     };
+
     return { ...this.cliInstallStatus };
   }
 
@@ -5078,6 +5616,7 @@ export class BrowserMockTransport implements TuulikTransport {
       inPath: false,
       installPath: null,
     };
+
     return { ...this.cliInstallStatus };
   }
 
@@ -5098,24 +5637,27 @@ export class BrowserMockTransport implements TuulikTransport {
     return { ...this.activeBatchTriageStatus };
   }
 
-  async triageAllMessages(
-    input: TriageAllMessagesInput = {},
-  ): Promise<TriageAllMessagesResult> {
+  async triageAllMessages(input: TriageAllMessagesInput = {}): Promise<TriageAllMessagesResult> {
     await wait(this.delayMs);
     this.maybeThrow("triageAllMessages");
     const gen = this.aiConfig.generativeSlot;
+
     const l2Ready =
       gen.provider === "aiCli"
         ? Boolean(gen.cliCommand?.trim() || gen.cliPreset !== "custom")
         : Boolean(
             gen.endpoint.trim() &&
-              gen.model.trim() &&
-              (gen.credentialId || gen.endpoint.includes("127.0.0.1") || gen.endpoint.includes("localhost")),
+            gen.model.trim() &&
+            (gen.credentialId ||
+              gen.endpoint.includes("127.0.0.1") ||
+              gen.endpoint.includes("localhost")),
           );
+
     const l1Ready =
       this.aiConfig.decisionSlot.enabled &&
       this.aiConfig.decisionSlot.provider !== "disabled" &&
       Boolean(this.aiConfig.decisionSlot.endpoint.trim());
+
     if (!l1Ready && !l2Ready) {
       return {
         started: false,
@@ -5127,24 +5669,32 @@ export class BrowserMockTransport implements TuulikTransport {
     }
 
     const scopeAccount = normalizeMockAccountId(input.accountId);
+
     const scope: BatchTriageScope =
       input.scope ?? (input.includeAlreadyTriaged ? "all" : "unclassified");
+
     const candidates = this.messages.filter((msg) => {
       if (msg.folderRole !== "inbox") {
         return false;
       }
+
       if (scopeAccount && msg.accountId !== scopeAccount) {
         return false;
       }
+
       if (scope === "unread") {
         return !msg.isRead;
       }
+
       if (scope === "unclassified") {
         return !msg.categoryId.trim();
       }
+
       return true;
     });
+
     const total = candidates.length;
+
     if (total === 0) {
       return {
         started: false,
@@ -5181,16 +5731,20 @@ export class BrowserMockTransport implements TuulikTransport {
     setTimeout(() => {
       let processed = 0;
       let succeeded = 0;
+
       for (const msg of candidates) {
         if (this.batchTriageCancelled) {
           break;
         }
+
         if (!msg.categoryId.trim()) {
           msg.categoryId = l1Ready ? "work" : "work";
         }
+
         processed += 1;
         succeeded += 1;
       }
+
       this.activeBatchTriageStatus = {
         running: false,
         jobId: null,
@@ -5233,6 +5787,7 @@ export class BrowserMockTransport implements TuulikTransport {
       succeeded: 0,
       failed: 0,
     };
+
     return { cancelled: true };
   }
 
@@ -5256,22 +5811,23 @@ export class BrowserMockTransport implements TuulikTransport {
   async getLayaRuntimeStatus(): Promise<LayaRuntimeStatus> {
     await wait(this.delayMs);
     this.maybeThrow("getLayaRuntimeStatus");
+
     return { ...this.mockLayaStatus };
   }
 
-  async downloadLayaModel(
-    input: DownloadLayaModelInput = {},
-  ): Promise<DownloadLayaModelResult> {
+  async downloadLayaModel(input: DownloadLayaModelInput = {}): Promise<DownloadLayaModelResult> {
     await wait(this.delayMs);
     this.maybeThrow("downloadLayaModel");
+
     if (this.mockLayaStatus.downloading) {
       return { started: false, message: "已有 Laya 模型下载任务正在进行中" };
     }
+
     const variant = input.variant ?? "int8";
+
     const modelName =
-      variant === "fp32"
-        ? "laya-multilingual-onnx-fp32"
-        : "laya-multilingual-onnx-int8";
+      variant === "fp32" ? "laya-multilingual-onnx-fp32" : "laya-multilingual-onnx-int8";
+
     this.mockLayaCancelled = false;
     this.mockLayaStatus = {
       ...this.mockLayaStatus,
@@ -5313,8 +5869,10 @@ export class BrowserMockTransport implements TuulikTransport {
           done: true,
           error: null,
         });
+
         return;
       }
+
       this.mockLayaStatus = {
         installed: true,
         running: true,
@@ -5359,6 +5917,7 @@ export class BrowserMockTransport implements TuulikTransport {
 
   async cancelLayaDownload(): Promise<CancelLayaDownloadResult> {
     this.mockLayaCancelled = true;
+
     return { cancelled: this.mockLayaStatus.downloading };
   }
 
@@ -5381,6 +5940,7 @@ export class BrowserMockTransport implements TuulikTransport {
       downloadedBytes: null,
       totalBytes: null,
     };
+
     if (this.aiConfig.decisionSlot.provider === "layaLocal") {
       this.aiConfig = {
         ...this.aiConfig,
@@ -5390,6 +5950,226 @@ export class BrowserMockTransport implements TuulikTransport {
         },
       };
     }
+
+    return { deleted: wasInstalled };
+  }
+
+  private mockLocalLlmStatus: LocalLlmRuntimeStatus = {
+    installed: false,
+    running: false,
+    downloading: false,
+    activeTier: null,
+    installedTiers: [],
+    downloadingTier: null,
+    endpoint: "http://127.0.0.1:18422/v1",
+    modelName: "",
+    diskBytes: 0,
+    runtimeReady: false,
+    lastError: null,
+    progressStage: null,
+    progressPercent: null,
+    downloadedBytes: null,
+    totalBytes: null,
+  };
+  private mockLocalLlmCancelled = false;
+
+  async getLocalLlmRuntimeStatus(): Promise<LocalLlmRuntimeStatus> {
+    await wait(this.delayMs);
+    this.maybeThrow("getLocalLlmRuntimeStatus");
+
+    return {
+      ...this.mockLocalLlmStatus,
+      installedTiers: [...this.mockLocalLlmStatus.installedTiers],
+    };
+  }
+
+  async downloadLocalLlm(input: DownloadLocalLlmInput = {}): Promise<DownloadLocalLlmResult> {
+    await wait(this.delayMs);
+    this.maybeThrow("downloadLocalLlm");
+
+    if (this.mockLocalLlmStatus.downloading) {
+      return { started: false, message: "本地模型正在下载中，请勿重复启动" };
+    }
+
+    const tier = input.tier ?? "balanced";
+    const modelName = mockLocalLlmModelId(tier);
+    const totalBytes = mockLocalLlmTierBytes(tier);
+    this.mockLocalLlmCancelled = false;
+    this.mockLocalLlmStatus = {
+      ...this.mockLocalLlmStatus,
+      downloading: true,
+      downloadingTier: tier,
+      lastError: null,
+      progressStage: "model",
+      progressPercent: 18,
+      downloadedBytes: Math.round(totalBytes * 0.18),
+      totalBytes,
+    };
+    this.emitDaemonEvent({
+      event: "localLlmDownloadProgress",
+      tier: modelName,
+      stage: "model",
+      downloadedBytes: Math.round(totalBytes * 0.18),
+      totalBytes,
+      percent: 18,
+      done: false,
+      error: null,
+    });
+    setTimeout(() => {
+      if (this.mockLocalLlmCancelled) {
+        this.mockLocalLlmStatus = {
+          ...this.mockLocalLlmStatus,
+          downloading: false,
+          downloadingTier: null,
+          lastError: null,
+          progressStage: null,
+          progressPercent: null,
+          downloadedBytes: null,
+          totalBytes: null,
+        };
+        this.emitDaemonEvent({
+          event: "localLlmDownloadProgress",
+          tier: modelName,
+          stage: "cancelled",
+          downloadedBytes: 0,
+          totalBytes: null,
+          percent: 0,
+          done: true,
+          error: null,
+        });
+
+        return;
+      }
+
+      const nextTiers = this.mockLocalLlmStatus.installedTiers.includes(tier)
+        ? this.mockLocalLlmStatus.installedTiers
+        : [...this.mockLocalLlmStatus.installedTiers, tier];
+
+      const diskBytes = nextTiers.reduce((sum, t) => sum + mockLocalLlmTierBytes(t), 25_000_000);
+      this.mockLocalLlmStatus = {
+        installed: true,
+        running: true,
+        downloading: false,
+        activeTier: this.mockLocalLlmStatus.activeTier,
+        installedTiers: nextTiers,
+        downloadingTier: null,
+        endpoint: "http://127.0.0.1:18422/v1",
+        modelName,
+        diskBytes,
+        runtimeReady: true,
+        lastError: null,
+        progressStage: null,
+        progressPercent: null,
+        downloadedBytes: null,
+        totalBytes: null,
+      };
+      this.emitDaemonEvent({
+        event: "localLlmDownloadProgress",
+        tier: modelName,
+        stage: "ready",
+        downloadedBytes: 0,
+        totalBytes: null,
+        percent: 100,
+        done: true,
+        error: null,
+      });
+    }, 120);
+
+    return {
+      started: true,
+      message: `已开始下载 ${modelName}`,
+    };
+  }
+
+  async cancelLocalLlmDownload(): Promise<CancelLocalLlmDownloadResult> {
+    this.mockLocalLlmCancelled = true;
+
+    return { cancelled: this.mockLocalLlmStatus.downloading };
+  }
+
+  async deleteLocalLlm(input: DeleteLocalLlmInput = {}): Promise<DeleteLocalLlmResult> {
+    await wait(this.delayMs);
+    this.maybeThrow("deleteLocalLlm");
+    const targetTier = input.tier ?? null;
+
+    if (targetTier) {
+      const had = this.mockLocalLlmStatus.installedTiers.includes(targetTier);
+      const remaining = this.mockLocalLlmStatus.installedTiers.filter((t) => t !== targetTier);
+
+      const nextActive =
+        this.mockLocalLlmStatus.activeTier === targetTier
+          ? (remaining[0] ?? null)
+          : this.mockLocalLlmStatus.activeTier;
+
+      this.mockLocalLlmStatus = {
+        ...this.mockLocalLlmStatus,
+        installed: remaining.length > 0 && this.mockLocalLlmStatus.runtimeReady,
+        running: remaining.length > 0 ? this.mockLocalLlmStatus.running : false,
+        activeTier: nextActive,
+        installedTiers: remaining,
+        modelName: nextActive ? mockLocalLlmModelId(nextActive) : "",
+        diskBytes:
+          remaining.length > 0
+            ? remaining.reduce((s, t) => s + mockLocalLlmTierBytes(t), 25_000_000)
+            : 25_000_000,
+      };
+
+      if (this.aiConfig.generativeSlot.provider === "localLlm") {
+        if (nextActive) {
+          this.aiConfig = {
+            ...this.aiConfig,
+            generativeSlot: {
+              ...this.aiConfig.generativeSlot,
+              model: mockLocalLlmModelId(nextActive),
+            },
+          };
+        } else {
+          this.aiConfig = {
+            ...this.aiConfig,
+            generativeSlot: {
+              ...this.aiConfig.generativeSlot,
+              provider: "openai",
+              endpoint: "https://api.openai.com/v1",
+              model: "gpt-4.1-mini",
+            },
+          };
+        }
+      }
+
+      return { deleted: had };
+    }
+
+    const wasInstalled = this.mockLocalLlmStatus.installed || this.mockLocalLlmStatus.runtimeReady;
+    this.mockLocalLlmStatus = {
+      installed: false,
+      running: false,
+      downloading: false,
+      activeTier: null,
+      installedTiers: [],
+      downloadingTier: null,
+      endpoint: "http://127.0.0.1:18422/v1",
+      modelName: "",
+      diskBytes: 0,
+      runtimeReady: false,
+      lastError: null,
+      progressStage: null,
+      progressPercent: null,
+      downloadedBytes: null,
+      totalBytes: null,
+    };
+
+    if (this.aiConfig.generativeSlot.provider === "localLlm") {
+      this.aiConfig = {
+        ...this.aiConfig,
+        generativeSlot: {
+          ...this.aiConfig.generativeSlot,
+          provider: "openai",
+          endpoint: "https://api.openai.com/v1",
+          model: "gpt-4.1-mini",
+        },
+      };
+    }
+
     return { deleted: wasInstalled };
   }
 
@@ -5400,133 +6180,102 @@ export class BrowserMockTransport implements TuulikTransport {
     items: [
       {
         id: "agy",
-        name: "Antigravity (AGY)",
-        mode: "plugin",
+        name: "Antigravity CLI",
+        mode: "mcpAndSkill",
         detected: true,
         installed: false,
-        configPath: "~/.gemini/config/plugins/tuulik/mcp_config.json",
-        pluginPath: "~/.gemini/config/plugins/tuulik",
+        configPath: "~/.gemini/antigravity/mcp_config.json",
+        pluginPath: "~/.gemini/antigravity/skills/tuulik-mail",
         commandPreview: "tuulik mcp",
       },
       {
-        id: "claude-code",
+        id: "claude",
         name: "Claude Code",
-        mode: "plugin",
+        mode: "mcpAndSkill",
         detected: true,
         installed: false,
         configPath: "~/.claude.json",
-        pluginPath: "~/.claude/skills/tuulik",
+        pluginPath: "~/.claude/skills/tuulik-mail",
         commandPreview: "tuulik mcp",
       },
       {
         id: "codex",
-        name: "OpenAI Codex CLI",
-        mode: "plugin",
+        name: "Codex CLI",
+        mode: "mcpAndSkill",
         detected: true,
         installed: false,
         configPath: "~/.codex/config.toml",
-        pluginPath: "~/.codex/skills/tuulik",
+        pluginPath: "~/.codex/skills/tuulik-mail",
         commandPreview: "tuulik mcp",
       },
       {
         id: "cursor",
-        name: "Cursor",
-        mode: "plugin",
+        name: "Cursor Agent CLI",
+        mode: "mcpAndSkill",
         detected: false,
         installed: false,
         configPath: "~/.cursor/mcp.json",
-        pluginPath: "~/.cursor/skills/tuulik",
+        pluginPath: "~/.cursor/skills/tuulik-mail",
         commandPreview: "tuulik mcp",
       },
       {
-        id: "codebuddy",
-        name: "CodeBuddy",
-        mode: "plugin",
-        detected: false,
-        installed: false,
-        configPath: "~/.codebuddy/mcp.json",
-        pluginPath: "~/.codebuddy/skills/tuulik",
-        commandPreview: "tuulik mcp",
-      },
-      {
-        id: "gemini-cli",
+        id: "gemini",
         name: "Gemini CLI",
-        mode: "plugin",
-        detected: true,
-        installed: false,
-        configPath: "~/.gemini/extensions/tuulik/gemini-extension.json",
-        pluginPath: "~/.gemini/extensions/tuulik",
-        commandPreview: "tuulik mcp",
-      },
-      {
-        id: "trae",
-        name: "Trae",
         mode: "mcpAndSkill",
         detected: false,
         installed: false,
-        configPath: "~/.trae/mcp.json",
-        pluginPath: "~/.trae/skills/tuulik",
-        commandPreview: "tuulik mcp",
-      },
-      {
-        id: "kiro",
-        name: "Kiro",
-        mode: "mcpAndSkill",
-        detected: false,
-        installed: false,
-        configPath: "~/.kiro/settings/mcp.json",
-        pluginPath: "~/.kiro/skills/tuulik",
-        commandPreview: "tuulik mcp",
-      },
-      {
-        id: "claude-desktop",
-        name: "Claude Desktop",
-        mode: "mcpConfig",
-        detected: true,
-        installed: false,
-        configPath:
-          "~/Library/Application Support/Claude/claude_desktop_config.json",
-        pluginPath: null,
-        commandPreview: "tuulik mcp",
-      },
-      {
-        id: "windsurf",
-        name: "Windsurf",
-        mode: "mcpConfig",
-        detected: false,
-        installed: false,
-        configPath: "~/.codeium/windsurf/mcp_config.json",
-        pluginPath: null,
+        configPath: "~/.gemini/settings.json",
+        pluginPath: "~/.gemini/skills/tuulik-mail",
         commandPreview: "tuulik mcp",
       },
       {
         id: "opencode",
         name: "OpenCode",
-        mode: "mcpConfig",
+        mode: "mcpAndSkill",
         detected: false,
         installed: false,
         configPath: "~/.config/opencode/opencode.json",
-        pluginPath: null,
+        pluginPath: "~/.config/opencode/skills/tuulik-mail",
         commandPreview: "tuulik mcp",
       },
       {
-        id: "vscode",
-        name: "VS Code",
-        mode: "mcpConfig",
-        detected: true,
-        installed: false,
-        configPath: "~/Library/Application Support/Code/User/mcp.json",
-        pluginPath: null,
-        commandPreview: "tuulik mcp",
-      },
-      {
-        id: "zed",
-        name: "Zed",
-        mode: "mcpConfig",
+        id: "codebuddy",
+        name: "CodeBuddy / WorkBuddy",
+        mode: "mcpAndSkill",
         detected: false,
         installed: false,
-        configPath: "~/.config/zed/settings.json",
-        pluginPath: null,
+        configPath: "~/.codebuddy/settings.json",
+        pluginPath: "~/.codebuddy/skills/tuulik-mail",
+        commandPreview: "tuulik mcp",
+      },
+      {
+        id: "trae",
+        name: "Trae CLI",
+        mode: "mcpAndSkill",
+        detected: false,
+        installed: false,
+        configPath: "~/.trae/settings.json",
+        pluginPath: "~/.trae/skills/tuulik-mail",
+        commandPreview: "tuulik mcp",
+      },
+      {
+        id: "kiro",
+        name: "Kiro CLI",
+        mode: "mcpAndSkill",
+        detected: false,
+        installed: false,
+        configPath: "~/.kiro/settings/mcp.json",
+        pluginPath: "~/.kiro/skills/tuulik-mail",
+        commandPreview: "tuulik mcp",
+      },
+      {
+        id: "cline",
+        name: "Cline CLI",
+        mode: "mcpAndSkill",
+        detected: false,
+        installed: false,
+        configPath: "~/.cline/mcp_settings.json",
+        pluginPath: "~/.cline/skills/tuulik-mail",
         commandPreview: "tuulik mcp",
       },
     ],
@@ -5632,6 +6381,7 @@ export class BrowserMockTransport implements TuulikTransport {
   async listMcpIntegrations(): Promise<McpIntegrationsList> {
     await wait(this.delayMs);
     this.maybeThrow("listMcpIntegrations");
+
     return {
       ...this.mockMcpIntegrations,
       items: this.mockMcpIntegrations.items.map((item) => ({ ...item })),
@@ -5642,40 +6392,57 @@ export class BrowserMockTransport implements TuulikTransport {
   async installMcpIntegration(clientId: string): Promise<McpIntegrationItem> {
     await wait(this.delayMs);
     this.maybeThrow("installMcpIntegration");
-    const target = this.mockMcpIntegrations.items.find(
-      (item) => item.id === clientId,
-    );
+    const target = this.mockMcpIntegrations.items.find((item) => item.id === clientId);
+
     if (!target) {
       throw new Error(`unknown MCP integration client \`${clientId}\``);
     }
+
     target.installed = true;
+
     return { ...target };
   }
 
   async uninstallMcpIntegration(clientId: string): Promise<McpIntegrationItem> {
     await wait(this.delayMs);
     this.maybeThrow("uninstallMcpIntegration");
-    const target = this.mockMcpIntegrations.items.find(
-      (item) => item.id === clientId,
-    );
+    const target = this.mockMcpIntegrations.items.find((item) => item.id === clientId);
+
     if (!target) {
       throw new Error(`unknown MCP integration client \`${clientId}\``);
     }
+
     target.installed = false;
+
     return { ...target };
   }
 
   async openExternalUrl(url: string): Promise<void> {
     await wait(this.delayMs);
     this.maybeThrow("openExternalUrl");
-    if (typeof window !== "undefined" && typeof window.open === "function") {
+
+    if (typeof window !== "undefined" && "open" in window) {
       window.open(url, "_blank", "noopener,noreferrer");
+    }
+  }
+
+  async copyExternalUrl(url: string): Promise<void> {
+    await wait(this.delayMs);
+    this.maybeThrow("copyExternalUrl");
+
+    if (
+      typeof navigator !== "undefined" &&
+      navigator.clipboard &&
+      "writeText" in navigator.clipboard
+    ) {
+      await navigator.clipboard.writeText(url);
     }
   }
 
   async listComposeDrafts(): Promise<ComposeDraft[]> {
     await wait(this.delayMs);
     this.maybeThrow("listComposeDrafts");
+
     return this.mockComposeDrafts.map((d) => ({
       ...d,
       to: [...d.to],
@@ -5691,6 +6458,7 @@ export class BrowserMockTransport implements TuulikTransport {
     const nowIso = new Date().toISOString();
     const id = input.id?.trim() || `draft-mock-${this.mockDraftSeq++}`;
     const existing = this.mockComposeDrafts.find((d) => d.id === id);
+
     const next: ComposeDraft = {
       id,
       accountId: input.accountId,
@@ -5704,44 +6472,41 @@ export class BrowserMockTransport implements TuulikTransport {
       updatedAt: nowIso,
       createdAt: existing?.createdAt ?? nowIso,
     };
-    this.mockComposeDrafts = [
-      next,
-      ...this.mockComposeDrafts.filter((d) => d.id !== id),
-    ];
+
+    this.mockComposeDrafts = [next, ...this.mockComposeDrafts.filter((d) => d.id !== id)];
+
     return { ...next };
   }
 
-  async deleteComposeDraft(
-    input: DeleteComposeDraftInput,
-  ): Promise<DeleteComposeDraftResult> {
+  async deleteComposeDraft(input: DeleteComposeDraftInput): Promise<DeleteComposeDraftResult> {
     await wait(this.delayMs);
     this.maybeThrow("deleteComposeDraft");
     const before = this.mockComposeDrafts.length;
-    this.mockComposeDrafts = this.mockComposeDrafts.filter(
-      (d) => d.id !== input.draftId,
-    );
+    this.mockComposeDrafts = this.mockComposeDrafts.filter((d) => d.id !== input.draftId);
+
     return { deleted: this.mockComposeDrafts.length < before };
   }
 
   async sendMail(input: SendMailInput): Promise<SendMailResult> {
     await wait(this.delayMs);
     this.maybeThrow("sendMail");
-    const recipients = [...input.to, ...input.cc, ...input.bcc].filter((s) =>
-      s.trim(),
-    );
+    const recipients = [...input.to, ...input.cc, ...input.bcc].filter((s) => s.trim());
+
     if (recipients.length === 0) {
       throw new Error("请至少填写一位收件人");
     }
+
     let deletedDraftId: string | null = null;
+
     if (input.draftId?.trim()) {
       const before = this.mockComposeDrafts.length;
-      this.mockComposeDrafts = this.mockComposeDrafts.filter(
-        (d) => d.id !== input.draftId,
-      );
+      this.mockComposeDrafts = this.mockComposeDrafts.filter((d) => d.id !== input.draftId);
+
       if (this.mockComposeDrafts.length < before) {
         deletedDraftId = input.draftId;
       }
     }
+
     return {
       sent: true,
       rfcMessageId: `<tuulik-compose-${Date.now()}@tuulik.local>`,
@@ -5755,19 +6520,23 @@ export class BrowserMockTransport implements TuulikTransport {
   ): Promise<DownloadMessageAttachmentResult> {
     await wait(this.delayMs);
     this.maybeThrow("downloadMessageAttachment");
+
     const msg =
       this.messages.find((m) => m.id === input.messageId) ??
       this.archivedMessages.find((m) => m.id === input.messageId) ??
       this.spamMessages.find((m) => m.id === input.messageId) ??
       this.trashedMessages.find((m) => m.id === input.messageId);
+
     const meta = msg?.attachments.find((a) => a.id === input.attachmentId);
     const filename = meta?.filename || "attachment.txt";
     const mimeType = meta?.mimeType || "text/plain";
     const content = `Tuulik Mock Attachment: ${filename} (${input.messageId}/${input.attachmentId})`;
+
     const dataBase64 =
-      typeof btoa === "function"
+      "btoa" in globalThis
         ? btoa(unescape(encodeURIComponent(content)))
         : Buffer.from(content, "utf-8").toString("base64");
+
     return {
       filename,
       mimeType,
@@ -5776,13 +6545,679 @@ export class BrowserMockTransport implements TuulikTransport {
       savedPath: null,
     };
   }
+
+  async getUpdateSettings(): Promise<UpdateSettingsDto> {
+    await wait(this.delayMs);
+    this.maybeThrow("getUpdateSettings");
+
+    return { ...this.updateSettings };
+  }
+
+  async saveUpdateSettings(input: SaveUpdateSettingsInput): Promise<UpdateSettingsDto> {
+    await wait(this.delayMs);
+    this.maybeThrow("saveUpdateSettings");
+
+    const nextSkipped = input.clearSkippedVersion
+      ? null
+      : input.skippedVersion !== undefined
+        ? input.skippedVersion?.trim() || null
+        : this.updateSettings.skippedVersion;
+
+    this.updateSettings = {
+      ...this.updateSettings,
+      skippedVersion: nextSkipped,
+    };
+
+    if (input.autoCheck !== undefined) {
+      this.updateSettings.autoCheck = input.autoCheck;
+    }
+
+    if (input.includeBeta !== undefined) {
+      this.updateSettings.includeBeta = input.includeBeta;
+    }
+
+    return { ...this.updateSettings };
+  }
+
+  async checkForUpdates(input: CheckForUpdatesInput = {}): Promise<AppUpdateCheckDto> {
+    await wait(this.delayMs);
+    this.maybeThrow("checkForUpdates");
+    const includeBeta = input.includeBeta ?? this.updateSettings.includeBeta;
+    this.updateSettings = {
+      ...this.updateSettings,
+      lastCheckedAtSecs: Math.floor(Date.now() / 1000),
+    };
+
+    if (this.updateCheckOverride) {
+      return {
+        ...this.updateCheckOverride,
+        skippedByUser:
+          this.updateCheckOverride.updateAvailable &&
+          this.updateSettings.skippedVersion === this.updateCheckOverride.latestVersion,
+      };
+    }
+
+    return {
+      currentVersion: "1.2.1",
+      latestVersion: includeBeta ? "1.3.0-beta.1" : "1.2.1",
+      updateAvailable: includeBeta,
+      channel: includeBeta ? "beta" : "stable",
+      resolvedChannel: includeBeta ? "beta" : "stable",
+      isPrerelease: includeBeta,
+      installKind: "mac_app_bundle",
+      canSelfUpdate: true,
+      usedFallback: false,
+      upgradeCommand: "curl -fsSL https://tuulik-updates.jsonlee12138.com/install.sh | sh",
+      releaseUrl: "https://github.com/JsonLee12138/Tuulik/releases",
+      publishedAt: "2026-12-17T08:00:00Z",
+      notes: includeBeta
+        ? "### Features\n- Preview release with desktop updater and Jolio v0.1.2 polish."
+        : "",
+      asset: includeBeta
+        ? {
+            filename: "tuulik-1.3.0-beta.1-aarch64-macos.app.zip",
+            size: 46_137_344,
+            sha256: "0".repeat(64),
+          }
+        : null,
+      skippedByUser: includeBeta && this.updateSettings.skippedVersion === "1.3.0-beta.1",
+    };
+  }
+
+  async downloadAppUpdate(): Promise<DownloadAppUpdateResultDto> {
+    this.mockDownloadCancelled = false;
+    await wait(this.delayMs);
+    this.maybeThrow("downloadAppUpdate");
+
+    if (this.mockDownloadCancelled) {
+      throw new Error("download cancelled");
+    }
+
+    const version = this.updateCheckOverride?.latestVersion ?? "1.3.0-beta.1";
+    const size = this.updateCheckOverride?.asset?.size ?? 46_137_344;
+    this.pendingUpdateWake = {
+      ...this.pendingUpdateWake,
+      downloadedVersion: version,
+    };
+
+    return {
+      version,
+      filePath: `/tmp/tuulik-updates/v${version}/tuulik.app.zip`,
+      size,
+    };
+  }
+
+  async cancelAppUpdateDownload(): Promise<boolean> {
+    this.mockDownloadCancelled = true;
+
+    return true;
+  }
+
+  async applyAppUpdate(): Promise<AppUpdateApplyDto> {
+    await wait(this.delayMs);
+    this.maybeThrow("applyAppUpdate");
+
+    return {
+      kind: "restartRequired",
+      message: "Updated Tuulik; restarting...",
+      spawnedRelaunch: true,
+      command: null,
+      url: null,
+    };
+  }
+
+  async skipUpdateVersion(version: string): Promise<UpdateSettingsDto> {
+    await wait(this.delayMs);
+    this.maybeThrow("skipUpdateVersion");
+    this.updateSettings = {
+      ...this.updateSettings,
+      skippedVersion: version.trim() || null,
+    };
+
+    if (this.pendingUpdateWake.availableUpdate?.latestVersion === version.trim()) {
+      this.pendingUpdateWake = {
+        ...this.pendingUpdateWake,
+        availableUpdate: null,
+      };
+    }
+
+    return { ...this.updateSettings };
+  }
+
+  async consumePendingUpdateEvent(): Promise<PendingUpdateWakeDto> {
+    await wait(this.delayMs);
+
+    const snapshot: PendingUpdateWakeDto = {
+      availableUpdate: this.pendingUpdateWake.availableUpdate
+        ? { ...this.pendingUpdateWake.availableUpdate }
+        : null,
+      openDialog: this.pendingUpdateWake.openDialog,
+      downloadedVersion: this.pendingUpdateWake.downloadedVersion,
+    };
+
+    this.pendingUpdateWake = {
+      ...this.pendingUpdateWake,
+      openDialog: false,
+    };
+
+    return snapshot;
+  }
+
+  private privacySettings: import("./types").PrivacySettings = {
+    maskOtpInDisplay: false,
+    diagnosticsEnabled: true,
+  };
+  private mockAssistantThreads: import("./types").AssistantThreadDetail[] = [];
+  private mockTranslations = new Map<string, import("./types").MessageTranslation>();
+  private activeAssistantStreams = new Map<
+    string,
+    {
+      timers: ReturnType<typeof setTimeout>[];
+      threadId: string;
+      messageId: string;
+    }
+  >();
+
+  async getThreadMessages(
+    input: import("./types").GetThreadMessagesInput,
+  ): Promise<import("./types").ThreadMessagesResponse> {
+    await wait(this.delayMs);
+    const all = [...this.messages, ...this.archivedMessages, ...this.sentMessages];
+    const seed = input.messageId ? all.find((m) => m.id === input.messageId) : undefined;
+    const tid = input.threadId ?? seed?.threadId ?? input.messageId ?? "mock-thread";
+
+    const items = all
+      .filter((m) => m.threadId === tid)
+      .sort((a, b) => Date.parse(a.receivedAt) - Date.parse(b.receivedAt));
+
+    const list = items.length > 0 ? items : seed ? [seed] : [];
+
+    return {
+      threadId: tid,
+      subject: list[0]?.subject ?? "",
+      messageCount: list.length,
+      unreadCount: list.filter((m) => !m.isRead).length,
+      messages: list.map((m) => ({
+        id: m.id,
+        accountId: m.accountId,
+        threadId: m.threadId,
+        direction: m.folderRole === "sent" ? "outbound" : "inbound",
+        fromName: m.fromName,
+        fromEmail: m.fromEmail,
+        toEmails: m.toEmails,
+        ccEmails: m.ccEmails,
+        subject: m.subject,
+        snippet: m.bodyText.slice(0, 120),
+        categoryId: m.categoryId,
+        urgency:
+          m.urgency === "instant" || m.urgency === "digest" || m.urgency === "silent"
+            ? m.urgency
+            : "digest",
+        isRead: m.isRead,
+        isStarred: m.isStarred,
+        folderRole: m.folderRole,
+        receivedAt: m.receivedAt,
+        bodyText: m.bodyText,
+        bodyTextMain: m.bodyText,
+        bodyTextQuoted: null,
+        sanitizedHtmlUrl: m.sanitizedHtmlUrl,
+        hasRemoteImages: m.hasRemoteImages,
+        remoteImageCount: m.remoteImageCount,
+        attachments: m.attachments,
+        hasOtp: m.hasOtp,
+        bodyTruncated: m.bodyTruncated,
+      })),
+    };
+  }
+
+  async translateMessage(
+    input: import("./types").TranslateMessageInput,
+  ): Promise<import("./types").MessageTranslation> {
+    const lang = input.targetLang?.trim() || "zh-CN";
+    const cacheKey = `${input.messageId}:${lang}`;
+    const existing = this.mockTranslations.get(cacheKey);
+    if (existing && !input.force) {
+      return { ...existing, cached: true };
+    }
+
+    await wait(Math.max(this.delayMs, 260));
+    const all = [...this.messages, ...this.archivedMessages, ...this.sentMessages];
+    const msg = all.find((m) => m.id === input.messageId);
+    const isZh = lang.toLowerCase().startsWith("zh");
+    const subject = msg?.subject ?? "";
+    const body = msg?.bodyText ?? "";
+
+    const translated: import("./types").MessageTranslation = {
+      messageId: input.messageId,
+      targetLang: lang,
+      translatedSubject: isZh
+        ? `【中文译文】${subject}`
+        : `[Translated · ${lang}] ${subject}`,
+      translatedBodyText: isZh
+        ? `（以下为交互演示环境的模拟译文，正式客户端将调用你配置的本地 Qwen3.5 或云端模型完成翻译）\n\n${body}`
+        : `(Interactive demo translation preview — the desktop app translates using your local Qwen3.5 or configured AI model.)\n\n${body}`,
+      hasTranslatedHtml: false,
+      cached: false,
+      provider: "mock-demo",
+      model: "tuulik-demo-translator",
+      updatedAt: new Date().toISOString(),
+    };
+    this.mockTranslations.set(cacheKey, translated);
+    return translated;
+  }
+
+  async getMessageTranslation(
+    input: string | { messageId: string; targetLang?: string },
+    maybeTargetLang?: string,
+  ): Promise<import("./types").MessageTranslation | null> {
+    const messageId = typeof input === "string" ? input : input.messageId;
+    const targetLang =
+      (typeof input === "string" ? maybeTargetLang : input.targetLang)?.trim() || "zh-CN";
+    const found = this.mockTranslations.get(`${messageId}:${targetLang}`);
+    return found ? { ...found, cached: true } : null;
+  }
+
+  async listAssistantThreads(): Promise<import("./types").AssistantThreadSummary[]> {
+    return this.mockAssistantThreads.map((t) => t.thread);
+  }
+
+  async getAssistantThread(threadId: string): Promise<import("./types").AssistantThreadDetail> {
+    const found = this.mockAssistantThreads.find((t) => t.thread.id === threadId);
+
+    if (!found) {
+      throw new Error(`Thread not found: ${threadId}`);
+    }
+
+    return found;
+  }
+
+  async createAssistantThread(
+    input: {
+      title?: string | null;
+      boundMessageId?: string | null;
+      boundThreadId?: string | null;
+    } = {},
+  ): Promise<import("./types").AssistantThreadSummary> {
+    const now = new Date().toISOString();
+
+    const summary: import("./types").AssistantThreadSummary = {
+      id: `athr-${Date.now()}`,
+      title: input.title?.trim() || "新对话",
+      boundMessageId: input.boundMessageId ?? null,
+      boundThreadId: input.boundThreadId ?? null,
+      createdAt: now,
+      updatedAt: now,
+    };
+
+    this.mockAssistantThreads.unshift({ thread: summary, messages: [] });
+
+    return summary;
+  }
+
+  async deleteAssistantThread(threadId: string): Promise<{ deleted: boolean }> {
+    const before = this.mockAssistantThreads.length;
+    this.mockAssistantThreads = this.mockAssistantThreads.filter((t) => t.thread.id !== threadId);
+
+    return { deleted: this.mockAssistantThreads.length < before };
+  }
+
+  async revertAssistantMessage(
+    input: import("./types").RevertAssistantMessageInput,
+  ): Promise<import("./types").RevertAssistantMessageResult> {
+    const entry = this.mockAssistantThreads.find((t) => t.thread.id === input.threadId);
+
+    if (!entry) {
+      throw new Error(`assistant thread \`${input.threadId}\` not found`);
+    }
+
+    const idx = entry.messages.findIndex((m) => m.id === input.messageId);
+
+    if (idx < 0) {
+      throw new Error(`assistant message \`${input.messageId}\` not found`);
+    }
+
+    const target = entry.messages[idx];
+
+    if (!target || target.role !== "user") {
+      throw new Error("only user messages can be reverted");
+    }
+
+    const revertedCount = entry.messages.length - idx;
+    entry.messages = entry.messages.slice(0, idx);
+    entry.thread = {
+      ...entry.thread,
+      updatedAt: new Date().toISOString(),
+    };
+
+    return {
+      threadId: entry.thread.id,
+      revertedCount,
+      restoredPrompt: target.contentText,
+      messages: [...entry.messages],
+    };
+  }
+
+  async sendAssistantMessage(
+    input: import("./types").SendAssistantMessageInput,
+  ): Promise<import("./types").SendAssistantMessageResponse> {
+    const nowIso = new Date().toISOString();
+    let entry = this.mockAssistantThreads.find((t) => t.thread.id === input.threadId);
+    if (!entry) {
+      const created = await this.createAssistantThread({
+        title: input.prompt.slice(0, 32),
+        boundMessageId: input.contextSnapshot?.messageId ?? null,
+        boundThreadId: input.contextSnapshot?.threadId ?? null,
+      });
+      entry = this.mockAssistantThreads.find((t) => t.thread.id === created.id)!;
+    }
+
+    const runId = `arun-${Date.now()}`;
+    const userMessageId = `amsg-u-${Date.now()}`;
+    const assistantMessageId = `amsg-a-${Date.now() + 1}`;
+    const isZh =
+      typeof window !== "undefined" &&
+      (window.localStorage.getItem("tuulik.locale") ?? "zh-CN").startsWith("zh");
+
+    const userMessage: import("./types").AssistantMessage = {
+      id: userMessageId,
+      threadId: entry.thread.id,
+      role: "user",
+      contentText: input.prompt,
+      blocks: [{ type: "text", id: `tx-u-${Date.now()}`, text: input.prompt }],
+      status: "completed",
+      contextSnapshot: input.contextSnapshot ?? null,
+      createdAt: nowIso,
+    };
+    const assistantMessage: import("./types").AssistantMessage = {
+      id: assistantMessageId,
+      threadId: entry.thread.id,
+      role: "assistant",
+      contentText: "",
+      blocks: [],
+      status: "running",
+      contextSnapshot: input.contextSnapshot ?? null,
+      createdAt: nowIso,
+    };
+    entry.messages.push(userMessage, assistantMessage);
+    entry.thread = {
+      ...entry.thread,
+      updatedAt: nowIso,
+    };
+
+    const subjectHint = input.contextSnapshot?.subject?.trim();
+    const messageIdHint = input.contextSnapshot?.messageId ?? null;
+    const contextMsg = messageIdHint
+      ? [...this.messages, ...this.archivedMessages, ...this.sentMessages].find(
+          (m) => m.id === messageIdHint,
+        )
+      : undefined;
+    const senderHint = contextMsg?.fromName
+      ? `${contextMsg.fromName} <${contextMsg.fromEmail}>`
+      : contextMsg?.fromEmail || "demo@tuulik.app";
+    const thinkingText = isZh
+      ? `正在分析你的请求${subjectHint ? `并结合当前邮件「${subjectHint}」` : "与收件箱摘要"}…`
+      : `Analyzing your request${subjectHint ? ` with active email "${subjectHint}"` : " and inbox context"}…`;
+    const replyChunks = isZh
+      ? [
+          subjectHint
+            ? `已结合你正在阅读的邮件 **「${subjectHint}」** 完成梳理：\n\n`
+            : "已为你检索当前演示收件箱并整理重点：\n\n",
+          "- **核心结论**：当前关键邮件均已通过本地 L0 规则优先分流，无遗漏紧急事项。\n",
+          "- **建议动作**：可将低优先级通知归入「摘要」，并为同类发件人沉淀自动规则。\n",
+          "- **安全确认**：涉及归档或删除等写操作时，我会先弹出确认卡片等待你授权。\n",
+        ]
+      : [
+          subjectHint
+            ? `Reviewed active email **"${subjectHint}"**:\n\n`
+            : "Searched your demo inbox and summarized the highlights:\n\n",
+          "- **Summary**: Urgent items were routed through local L0 rules with nothing missed.\n",
+          "- **Suggested next step**: Move low-priority updates to Digest and save a reusable rule.\n",
+          "- **Safety gate**: Write actions always wait for your explicit approval card below.\n",
+        ];
+
+    const surfaceId = `surf-${Date.now()}`;
+    const cardMessages: import("@/lib/utils").DataRecord[] = [
+      {
+        version: "1.0",
+        createSurface: {
+          surfaceId,
+          catalogId: "https://tuulik.app/a2ui/v1/catalog.json",
+        },
+      },
+      {
+        version: "1.0",
+        updateComponents: {
+          surfaceId,
+          components: [
+            {
+              id: "root",
+              component: "Column",
+              children: messageIdHint
+                ? ["email_preview", "confirm_card"]
+                : ["confirm_card"],
+            },
+            ...(messageIdHint
+              ? [
+                  {
+                    id: "email_preview",
+                    component: "EmailCard",
+                    messageId: messageIdHint,
+                    subject: subjectHint || (isZh ? "当前阅读邮件" : "Active email"),
+                    sender: senderHint,
+                    urgency: "instant",
+                    category: isZh ? "工作协同" : "Work",
+                  },
+                ]
+              : []),
+            {
+              id: "confirm_card",
+              component: "ActionConfirm",
+              title: isZh ? "归档同类低优先级通知" : "Archive similar low-priority notices",
+              description: isZh
+                ? "仅作用于交互演示数据，点击后可随时撤回。"
+                : "Runs against demo data only and supports instant undo.",
+              confirmLabel: isZh ? "确认归档" : "Confirm archive",
+              tone: "default",
+              actionName: "archive_messages",
+              actionContext: {
+                messageIds: messageIdHint ? [messageIdHint] : [],
+              },
+            },
+          ],
+        },
+      },
+    ];
+
+    const threadId = entry.thread.id;
+    const timers: ReturnType<typeof setTimeout>[] = [];
+    this.activeAssistantStreams.set(runId, {
+      timers,
+      threadId,
+      messageId: assistantMessageId,
+    });
+
+    const schedule = (delayMs: number, fn: () => void) => {
+      timers.push(setTimeout(fn, delayMs));
+    };
+
+    const emit = async (
+      event: import("./types").AssistantStreamEventPayload["event"],
+    ) => {
+      if (!this.activeAssistantStreams.has(runId) && event.kind !== "done") {
+        return;
+      }
+      const mod = await import("@/hooks/use-daemon-events");
+      mod.emitAssistantStreamEvent({
+        runId,
+        threadId,
+        messageId: assistantMessageId,
+        event,
+      });
+    };
+
+    const toolCallId = `tc-${Date.now()}`;
+    schedule(120, () => {
+      assistantMessage.blocks.push({
+        type: "thinking",
+        id: "th-0",
+        text: thinkingText,
+        running: true,
+      });
+      void emit({ kind: "thinkingDelta", delta: thinkingText });
+    });
+
+    schedule(420, () => {
+      void emit({
+        kind: "toolCall",
+        toolCallId,
+        name: "search_messages",
+        title: isZh ? "检索本地邮件索引" : "Searching local mail index",
+        status: "running",
+      });
+    });
+
+    schedule(780, () => {
+      void emit({
+        kind: "toolCall",
+        toolCallId,
+        name: "search_messages",
+        title: isZh ? "检索本地邮件索引" : "Searching local mail index",
+        status: "completed",
+        summary: isZh ? "命中 3 封相关邮件（FTS5）" : "Matched 3 messages (FTS5)",
+      });
+    });
+
+    let elapsed = 980;
+    for (const chunk of replyChunks) {
+      const at = elapsed;
+      schedule(at, () => {
+        assistantMessage.contentText += chunk;
+        void emit({ kind: "textDelta", delta: chunk });
+      });
+      elapsed += 220;
+    }
+
+    schedule(elapsed + 120, () => {
+      assistantMessage.blocks.push({
+        type: "a2uiSurface",
+        surfaceId,
+        messages: cardMessages,
+      });
+      void emit({
+        kind: "surface",
+        surfaceId,
+        messages: cardMessages,
+      });
+    });
+
+    schedule(elapsed + 260, () => {
+      assistantMessage.status = "completed";
+      assistantMessage.blocks = [
+        { type: "thinking", id: "th-0", text: thinkingText, running: false },
+        {
+          type: "toolCall",
+          toolCallId,
+          name: "search_messages",
+          title: isZh ? "检索本地邮件索引" : "Searching local mail index",
+          status: "completed",
+          summary: isZh ? "命中 3 封相关邮件（FTS5）" : "Matched 3 messages (FTS5)",
+        },
+        { type: "text", id: "tx-2", text: assistantMessage.contentText },
+        { type: "a2uiSurface", surfaceId, messages: cardMessages },
+      ];
+      this.activeAssistantStreams.delete(runId);
+      void emit({ kind: "done", status: "completed" });
+    });
+
+    return { runId, threadId, userMessageId, assistantMessageId };
+  }
+
+  async cancelAssistantRun(runId?: string): Promise<{ cancelled: boolean }> {
+    const active = runId ? this.activeAssistantStreams.get(runId) : undefined;
+    if (active) {
+      for (const timer of active.timers) {
+        clearTimeout(timer);
+      }
+      this.activeAssistantStreams.delete(runId!);
+      const thread = this.mockAssistantThreads.find((t) => t.thread.id === active.threadId);
+      const msg = thread?.messages.find((m) => m.id === active.messageId);
+      if (msg) {
+        msg.status = "cancelled";
+      }
+      const mod = await import("@/hooks/use-daemon-events");
+      mod.emitAssistantStreamEvent({
+        runId: runId!,
+        threadId: active.threadId,
+        messageId: active.messageId,
+        event: { kind: "done", status: "cancelled" },
+      });
+    }
+    return { cancelled: true };
+  }
+
+  async executeAssistantA2uiAction(
+    input: import("./types").ExecuteAssistantA2uiActionInput,
+  ): Promise<import("./types").ExecuteAssistantA2uiActionResponse> {
+    if (
+      input.actionName === "expunge_messages" ||
+      input.actionName === "bulk_cross_category_delete" ||
+      input.actionName === "high_risk_unsubscribe"
+    ) {
+      return {
+        status: "queued_for_approval",
+        message: "高危操作已加入审批队列，等待桌面确认",
+        approvalId: `mock-appr-${Date.now()}`,
+      };
+    }
+
+    return {
+      status: "executed",
+      message: `已执行 ${input.actionName}`,
+      undoToken: `mock-undo-${Date.now()}`,
+    };
+  }
+
+  async getPrivacySettings(): Promise<import("./types").PrivacySettings> {
+    return { ...this.privacySettings };
+  }
+
+  async savePrivacySettings(
+    settings: import("./types").PrivacySettings,
+  ): Promise<import("./types").PrivacySettings> {
+    this.privacySettings = {
+      maskOtpInDisplay: Boolean(settings.maskOtpInDisplay),
+      diagnosticsEnabled:
+        settings.diagnosticsEnabled ?? this.privacySettings.diagnosticsEnabled ?? true,
+    };
+
+    return { ...this.privacySettings };
+  }
+
+  async getMessageOtpDisplay(messageId: string): Promise<import("./types").MessageOtpDisplay> {
+    const all = [...this.messages, ...this.archivedMessages, ...this.sentMessages];
+    const msg = all.find((m) => m.id === messageId);
+    const hasOtp = msg?.hasOtp === true;
+
+    return {
+      messageId,
+      hasOtp,
+      masked: this.privacySettings.maskOtpInDisplay,
+      code: hasOtp && !this.privacySettings.maskOtpInDisplay ? "482910" : null,
+    };
+  }
+
+  async reportDiagnosticEvent(): Promise<import("./types").ReportDiagnosticEventResult> {
+    return { accepted: true, droppedReason: null };
+  }
 }
 
 function normalizeMockAccountId(accountId?: string): string | null {
   const trimmed = accountId?.trim();
+
   if (!trimmed || trimmed.toLowerCase() === "all") {
     return null;
   }
+
   return trimmed;
 }
 
@@ -5796,11 +7231,14 @@ function cloneMockAcpConfig(cfg: AcpConfig): AcpConfig {
 function maskMockSecretPreview(secret: string): string {
   const chars = Array.from(secret);
   const len = chars.length;
+
   if (len <= 6) {
     return "••••";
   }
+
   if (len <= 12) {
     return `${chars.slice(0, 2).join("")}••••${chars.slice(len - 2).join("")}`;
   }
+
   return `${chars.slice(0, 4).join("")}••••${chars.slice(len - 4).join("")}`;
 }

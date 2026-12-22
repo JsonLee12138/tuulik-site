@@ -1,9 +1,12 @@
 import { invoke } from "@tauri-apps/api/core";
+import type { DataValue } from "@/lib/utils";
 import {
   TUULIK_COMMANDS,
   type AccountSummary,
   type AcpConfig,
   type AiEngineConfig,
+  type AppUpdateApplyDto,
+  type AppUpdateCheckDto,
   type AiProbeResult,
   type AiRoutingStatus,
   type AnalysisStats,
@@ -12,17 +15,22 @@ import {
   type ApprovalReviewWakePayload,
   type AuthenticateAcpInput,
   type AuthenticateAcpResult,
+  type LaunchAiCliLoginInput,
+  type LaunchAiCliLoginResult,
   type AutostartStatus,
   type BatchMessageMutationResult,
   type BatchTriageStatus,
   type CancelBatchTriageResult,
   type CancelLayaDownloadResult,
+  type CancelLocalLlmDownloadResult,
   type CancelOAuthLoginInput,
   type CancelOAuthLoginResult,
   type CategorySummary,
+  type CheckForUpdatesInput,
   type CleanupExecutionResult,
   type CleanupPlan,
   type CliInstallStatus,
+  type ComposeAttachment,
   type ComposeDraft,
   type CopyCredentialSecretInput,
   type CopyCredentialSecretResult,
@@ -32,6 +40,7 @@ import {
   type CreateCategoryInput,
   type CredentialSummary,
   type DaemonStatus,
+  type DecisionSlotConfig,
   type DeleteAccountInput,
   type DeleteAccountResult,
   type DeleteCategoryInput,
@@ -41,22 +50,31 @@ import {
   type DeleteCredentialInput,
   type DeleteCredentialResult,
   type DeleteLayaModelResult,
+  type DeleteLocalLlmInput,
+  type DeleteLocalLlmResult,
   type DeleteRuleInput,
   type DeleteRuleResult,
+  type DetectLocalAiToolsResult,
   type DetectMailProviderInput,
   type DistillationRunSummary,
+  type DownloadAppUpdateResultDto,
   type DownloadLayaModelInput,
   type DownloadLayaModelResult,
+  type DownloadLocalLlmInput,
+  type DownloadLocalLlmResult,
   type DownloadMessageAttachmentInput,
   type DownloadMessageAttachmentResult,
   type ExecuteCleanupInput,
   type FailedReplyDraftDto,
   type FolderCounts,
+  type GenerativeSlotConfig,
   type GetAnalysisStatsInput,
   type GetFolderCountsInput,
   type GetMessageDetailInput,
   type GetOutboundReplyInput,
   type LayaRuntimeStatus,
+  type ListAcpModelsInput,
+  type LocalLlmRuntimeStatus,
   type ListAiModelsInput,
   type ListAiModelsResult,
   type ListAuditLogsInput,
@@ -81,6 +99,7 @@ import {
   type NotificationPolicy,
   type OpenOsNotificationSettingsResult,
   type OsNotificationPermissionStatus,
+  type PendingUpdateWakeDto,
   type PlanCleanupInput,
   type ProbeAcpConnectionInput,
   type ProbeAcpConnectionResult,
@@ -90,6 +109,8 @@ import {
   type RecordMessageBehaviorInput,
   type RecordMessageBehaviorResult,
   type ReportSpamInput,
+  type ResetMessageCacheInput,
+  type ResetMessageCacheResult,
   type ResolveApprovalBatchInput,
   type ResolveApprovalBatchResult,
   type RestoreMessagesInput,
@@ -103,7 +124,10 @@ import {
   type SaveComposeDraftInput,
   type SaveCredentialInput,
   type SaveNotificationPolicyInput,
+  type SaveUpdateSettingsInput,
   type SearchMessagesInput,
+  type SendAcpTestEventInput,
+  type SendAcpTestEventResult,
   type SendMailInput,
   type SendMailResult,
   type SendQuickReplyInput,
@@ -127,20 +151,35 @@ import {
   type UnsubscribeSenderResult,
   type UpdateAccountInput,
   type UpdateCategoryInput,
+  type UpdateSettingsDto,
+  type UpdateUserProfilePromptInput,
+  type UpdateUserProfilePromptResult,
 } from "./types";
 
-export type TauriInvoker = <T>(
-  command: string,
-  args?: Record<string, unknown>,
-) => Promise<T>;
+type TauriCommandArgValue =
+  | DataValue
+  | DecisionSlotConfig
+  | GenerativeSlotConfig
+  | AcpConfig
+  | ComposeAttachment[]
+  | TauriCommandArgs
+  | TauriCommandArgs[];
 
-function compactArgs(entries: Record<string, unknown>): Record<string, unknown> {
-  const result: Record<string, unknown> = {};
+export interface TauriCommandArgs {
+  [key: string]: TauriCommandArgValue;
+}
+
+export type TauriInvoker = <T>(command: string, args?: TauriCommandArgs) => Promise<T>;
+
+function compactArgs(entries: TauriCommandArgs): TauriCommandArgs {
+  const result: TauriCommandArgs = {};
+
   for (const [key, value] of Object.entries(entries)) {
     if (value !== undefined) {
       result[key] = value;
     }
   }
+
   return result;
 }
 
@@ -232,21 +271,20 @@ export class TauriTransport implements TuulikTransport {
     });
   }
 
-  copyCredentialSecret(
-    input: CopyCredentialSecretInput,
-  ): Promise<CopyCredentialSecretResult> {
-    return this.invoker<CopyCredentialSecretResult>(
-      TUULIK_COMMANDS.copyCredentialSecret,
-      {
-        id: input.id,
-      },
-    );
+  copyCredentialSecret(input: CopyCredentialSecretInput): Promise<CopyCredentialSecretResult> {
+    return this.invoker<CopyCredentialSecretResult>(TUULIK_COMMANDS.copyCredentialSecret, {
+      id: input.id,
+    });
   }
 
   detectMailProvider(input: DetectMailProviderInput): Promise<ProviderDetection> {
-    return this.invoker<ProviderDetection>(TUULIK_COMMANDS.detectMailProvider, {
-      email: input.email,
-    });
+    return this.invoker<ProviderDetection>(
+      TUULIK_COMMANDS.detectMailProvider,
+      compactArgs({
+        email: input.email,
+        providerId: input.providerId,
+      }),
+    );
   }
 
   createAccount(input: CreateAccountInput): Promise<AccountSummary> {
@@ -266,15 +304,22 @@ export class TauriTransport implements TuulikTransport {
     );
   }
 
-  triggerAccountSync(
-    input: TriggerAccountSyncInput = {},
-  ): Promise<TriggerAccountSyncResult> {
+  triggerAccountSync(input: TriggerAccountSyncInput = {}): Promise<TriggerAccountSyncResult> {
     return this.invoker<TriggerAccountSyncResult>(
       TUULIK_COMMANDS.triggerAccountSync,
       compactArgs({
         accountId: input.accountId,
         folderRole: input.folderRole,
         fetchOlder: input.fetchOlder,
+      }),
+    );
+  }
+
+  resetMessageCache(input: ResetMessageCacheInput = {}): Promise<ResetMessageCacheResult> {
+    return this.invoker<ResetMessageCacheResult>(
+      TUULIK_COMMANDS.resetMessageCache,
+      compactArgs({
+        accountId: input.accountId,
       }),
     );
   }
@@ -290,6 +335,7 @@ export class TauriTransport implements TuulikTransport {
         limit: input.limit,
         offset: input.offset,
         cursor: input.cursor ?? undefined,
+        groupByThread: input.groupByThread,
       }),
     );
   }
@@ -351,13 +397,13 @@ export class TauriTransport implements TuulikTransport {
         endpoint: input.endpoint,
         credentialId: input.credentialId ?? null,
         apiKey: input.apiKey ?? null,
+        cliPreset: input.cliPreset ?? null,
+        cliCommand: input.cliCommand ?? null,
       }),
     );
   }
 
-  triageAllMessages(
-    input: TriageAllMessagesInput = {},
-  ): Promise<TriageAllMessagesResult> {
+  triageAllMessages(input: TriageAllMessagesInput = {}): Promise<TriageAllMessagesResult> {
     return this.invoker<TriageAllMessagesResult>(
       TUULIK_COMMANDS.triageAllMessages,
       compactArgs({
@@ -374,18 +420,14 @@ export class TauriTransport implements TuulikTransport {
   }
 
   cancelBatchTriage(): Promise<CancelBatchTriageResult> {
-    return this.invoker<CancelBatchTriageResult>(
-      TUULIK_COMMANDS.cancelBatchTriage,
-    );
+    return this.invoker<CancelBatchTriageResult>(TUULIK_COMMANDS.cancelBatchTriage);
   }
 
   getLayaRuntimeStatus(): Promise<LayaRuntimeStatus> {
     return this.invoker<LayaRuntimeStatus>(TUULIK_COMMANDS.getLayaRuntimeStatus);
   }
 
-  downloadLayaModel(
-    input: DownloadLayaModelInput = {},
-  ): Promise<DownloadLayaModelResult> {
+  downloadLayaModel(input: DownloadLayaModelInput = {}): Promise<DownloadLayaModelResult> {
     return this.invoker<DownloadLayaModelResult>(
       TUULIK_COMMANDS.downloadLayaModel,
       compactArgs({
@@ -396,13 +438,38 @@ export class TauriTransport implements TuulikTransport {
   }
 
   cancelLayaDownload(): Promise<CancelLayaDownloadResult> {
-    return this.invoker<CancelLayaDownloadResult>(
-      TUULIK_COMMANDS.cancelLayaDownload,
-    );
+    return this.invoker<CancelLayaDownloadResult>(TUULIK_COMMANDS.cancelLayaDownload);
   }
 
   deleteLayaModel(): Promise<DeleteLayaModelResult> {
     return this.invoker<DeleteLayaModelResult>(TUULIK_COMMANDS.deleteLayaModel);
+  }
+
+  getLocalLlmRuntimeStatus(): Promise<LocalLlmRuntimeStatus> {
+    return this.invoker<LocalLlmRuntimeStatus>(TUULIK_COMMANDS.getLocalLlmRuntimeStatus);
+  }
+
+  downloadLocalLlm(input: DownloadLocalLlmInput = {}): Promise<DownloadLocalLlmResult> {
+    return this.invoker<DownloadLocalLlmResult>(
+      TUULIK_COMMANDS.downloadLocalLlm,
+      compactArgs({
+        tier: input.tier,
+        mirror: input.mirror,
+      }),
+    );
+  }
+
+  cancelLocalLlmDownload(): Promise<CancelLocalLlmDownloadResult> {
+    return this.invoker<CancelLocalLlmDownloadResult>(TUULIK_COMMANDS.cancelLocalLlmDownload);
+  }
+
+  deleteLocalLlm(input: DeleteLocalLlmInput = {}): Promise<DeleteLocalLlmResult> {
+    return this.invoker<DeleteLocalLlmResult>(
+      TUULIK_COMMANDS.deleteLocalLlm,
+      compactArgs({
+        tier: input.tier ?? undefined,
+      }),
+    );
   }
 
   getAcpConfig(): Promise<AcpConfig> {
@@ -415,9 +482,7 @@ export class TauriTransport implements TuulikTransport {
     });
   }
 
-  probeAcpConnection(
-    input: ProbeAcpConnectionInput = {},
-  ): Promise<ProbeAcpConnectionResult> {
+  probeAcpConnection(input: ProbeAcpConnectionInput = {}): Promise<ProbeAcpConnectionResult> {
     return this.invoker<ProbeAcpConnectionResult>(
       TUULIK_COMMANDS.probeAcpConnection,
       compactArgs({
@@ -426,14 +491,46 @@ export class TauriTransport implements TuulikTransport {
     );
   }
 
-  authenticateAcpAgent(
-    input: AuthenticateAcpInput,
-  ): Promise<AuthenticateAcpResult> {
+  authenticateAcpAgent(input: AuthenticateAcpInput): Promise<AuthenticateAcpResult> {
     return this.invoker<AuthenticateAcpResult>(
       TUULIK_COMMANDS.authenticateAcpAgent,
       compactArgs({
         methodId: input.methodId,
         config: input.config ?? null,
+      }),
+    );
+  }
+
+  launchAiCliLogin(input: LaunchAiCliLoginInput): Promise<LaunchAiCliLoginResult> {
+    return this.invoker<LaunchAiCliLoginResult>(
+      TUULIK_COMMANDS.launchAiCliLogin,
+      compactArgs({
+        specId: input.specId,
+        commandOverride: input.commandOverride ?? null,
+        authMethodId: input.authMethodId ?? null,
+      }),
+    );
+  }
+
+  detectLocalAiTools(): Promise<DetectLocalAiToolsResult> {
+    return this.invoker<DetectLocalAiToolsResult>(TUULIK_COMMANDS.detectLocalAiTools);
+  }
+
+  listAcpModels(input: ListAcpModelsInput = {}): Promise<ListAiModelsResult> {
+    return this.invoker<ListAiModelsResult>(
+      TUULIK_COMMANDS.listAcpModels,
+      compactArgs({
+        config: input.config ?? null,
+      }),
+    );
+  }
+
+  sendAcpTestEvent(input: SendAcpTestEventInput = {}): Promise<SendAcpTestEventResult> {
+    return this.invoker<SendAcpTestEventResult>(
+      TUULIK_COMMANDS.sendAcpTestEvent,
+      compactArgs({
+        config: input.config ?? null,
+        samplePrompt: input.samplePrompt ?? null,
       }),
     );
   }
@@ -465,9 +562,7 @@ export class TauriTransport implements TuulikTransport {
     return this.invoker<NotificationPolicy>(TUULIK_COMMANDS.getNotificationPolicy);
   }
 
-  saveNotificationPolicy(
-    input: SaveNotificationPolicyInput,
-  ): Promise<NotificationPolicy> {
+  saveNotificationPolicy(input: SaveNotificationPolicyInput): Promise<NotificationPolicy> {
     return this.invoker<NotificationPolicy>(
       TUULIK_COMMANDS.saveNotificationPolicy,
       compactArgs({
@@ -483,16 +578,11 @@ export class TauriTransport implements TuulikTransport {
     );
   }
 
-  recordMessageBehavior(
-    input: RecordMessageBehaviorInput,
-  ): Promise<RecordMessageBehaviorResult> {
-    return this.invoker<RecordMessageBehaviorResult>(
-      TUULIK_COMMANDS.recordMessageBehavior,
-      {
-        messageId: input.messageId,
-        action: input.action,
-      },
-    );
+  recordMessageBehavior(input: RecordMessageBehaviorInput): Promise<RecordMessageBehaviorResult> {
+    return this.invoker<RecordMessageBehaviorResult>(TUULIK_COMMANDS.recordMessageBehavior, {
+      messageId: input.messageId,
+      action: input.action,
+    });
   }
 
   getAnalysisStats(input: GetAnalysisStatsInput = {}): Promise<AnalysisStats> {
@@ -504,9 +594,7 @@ export class TauriTransport implements TuulikTransport {
     );
   }
 
-  listDistillationRuns(
-    input: ListDistillationRunsInput = {},
-  ): Promise<ListDistillationRunsResult> {
+  listDistillationRuns(input: ListDistillationRunsInput = {}): Promise<ListDistillationRunsResult> {
     return this.invoker<ListDistillationRunsResult>(
       TUULIK_COMMANDS.listDistillationRuns,
       compactArgs({
@@ -525,12 +613,17 @@ export class TauriTransport implements TuulikTransport {
   rollbackDistillationRun(
     input: RollbackDistillationRunInput,
   ): Promise<RollbackDistillationRunResult> {
-    return this.invoker<RollbackDistillationRunResult>(
-      TUULIK_COMMANDS.rollbackDistillationRun,
-      {
-        runId: input.runId,
-      },
-    );
+    return this.invoker<RollbackDistillationRunResult>(TUULIK_COMMANDS.rollbackDistillationRun, {
+      runId: input.runId,
+    });
+  }
+
+  updateUserProfilePrompt(
+    input: UpdateUserProfilePromptInput,
+  ): Promise<UpdateUserProfilePromptResult> {
+    return this.invoker<UpdateUserProfilePromptResult>(TUULIK_COMMANDS.updateUserProfilePrompt, {
+      promptText: input.promptText,
+    });
   }
 
   planCleanup(input: PlanCleanupInput): Promise<CleanupPlan> {
@@ -562,32 +655,22 @@ export class TauriTransport implements TuulikTransport {
     );
   }
 
-  resolveApprovalBatch(
-    input: ResolveApprovalBatchInput,
-  ): Promise<ResolveApprovalBatchResult> {
-    return this.invoker<ResolveApprovalBatchResult>(
-      TUULIK_COMMANDS.resolveApprovalBatch,
-      {
-        decisions: input.decisions.map((decision) =>
-          compactArgs({
-            proposalId: decision.proposalId,
-            approved: decision.approved,
-            reviewerNote: decision.reviewerNote,
-          }),
-        ),
-      },
-    );
+  resolveApprovalBatch(input: ResolveApprovalBatchInput): Promise<ResolveApprovalBatchResult> {
+    return this.invoker<ResolveApprovalBatchResult>(TUULIK_COMMANDS.resolveApprovalBatch, {
+      decisions: input.decisions.map((decision) =>
+        compactArgs({
+          proposalId: decision.proposalId,
+          approved: decision.approved,
+          reviewerNote: decision.reviewerNote,
+        }),
+      ),
+    });
   }
 
-  unsubscribeSender(
-    input: UnsubscribeSenderInput,
-  ): Promise<UnsubscribeSenderResult> {
-    return this.invoker<UnsubscribeSenderResult>(
-      TUULIK_COMMANDS.unsubscribeSender,
-      {
-        messageId: input.messageId,
-      },
-    );
+  unsubscribeSender(input: UnsubscribeSenderInput): Promise<UnsubscribeSenderResult> {
+    return this.invoker<UnsubscribeSenderResult>(TUULIK_COMMANDS.unsubscribeSender, {
+      messageId: input.messageId,
+    });
   }
 
   getFolderCounts(input: GetFolderCountsInput = {}): Promise<FolderCounts> {
@@ -599,21 +682,14 @@ export class TauriTransport implements TuulikTransport {
     );
   }
 
-  setMessageStarred(
-    input: SetMessageStarredInput,
-  ): Promise<SetMessageStarredResult> {
-    return this.invoker<SetMessageStarredResult>(
-      TUULIK_COMMANDS.setMessageStarred,
-      {
-        messageIds: input.messageIds,
-        isStarred: input.isStarred,
-      },
-    );
+  setMessageStarred(input: SetMessageStarredInput): Promise<SetMessageStarredResult> {
+    return this.invoker<SetMessageStarredResult>(TUULIK_COMMANDS.setMessageStarred, {
+      messageIds: input.messageIds,
+      isStarred: input.isStarred,
+    });
   }
 
-  restoreMessages(
-    input: RestoreMessagesInput,
-  ): Promise<BatchMessageMutationResult> {
+  restoreMessages(input: RestoreMessagesInput): Promise<BatchMessageMutationResult> {
     return this.invoker<BatchMessageMutationResult>(
       TUULIK_COMMANDS.restoreMessages,
       compactArgs({
@@ -624,26 +700,18 @@ export class TauriTransport implements TuulikTransport {
   }
 
   reportSpam(input: ReportSpamInput): Promise<BatchMessageMutationResult> {
-    return this.invoker<BatchMessageMutationResult>(
-      TUULIK_COMMANDS.reportSpam,
-      {
-        messageIds: input.messageIds,
-      },
-    );
+    return this.invoker<BatchMessageMutationResult>(TUULIK_COMMANDS.reportSpam, {
+      messageIds: input.messageIds,
+    });
   }
 
   markNotSpam(input: MarkNotSpamInput): Promise<BatchMessageMutationResult> {
-    return this.invoker<BatchMessageMutationResult>(
-      TUULIK_COMMANDS.markNotSpam,
-      {
-        messageIds: input.messageIds,
-      },
-    );
+    return this.invoker<BatchMessageMutationResult>(TUULIK_COMMANDS.markNotSpam, {
+      messageIds: input.messageIds,
+    });
   }
 
-  testAccountConnection(
-    input: TestAccountConnectionInput,
-  ): Promise<TestAccountConnectionResult> {
+  testAccountConnection(input: TestAccountConnectionInput): Promise<TestAccountConnectionResult> {
     return this.invoker<TestAccountConnectionResult>(
       TUULIK_COMMANDS.testAccountConnection,
       compactArgs({
@@ -664,6 +732,7 @@ export class TauriTransport implements TuulikTransport {
       TUULIK_COMMANDS.startOAuthLogin,
       compactArgs({
         providerId: input.providerId,
+        accountId: input.accountId,
         emailHint: input.emailHint,
         clientIdOverride: input.clientIdOverride,
         clientSecretOverride: input.clientSecretOverride,
@@ -674,10 +743,9 @@ export class TauriTransport implements TuulikTransport {
   }
 
   cancelOAuthLogin(input: CancelOAuthLoginInput): Promise<CancelOAuthLoginResult> {
-    return this.invoker<CancelOAuthLoginResult>(
-      TUULIK_COMMANDS.cancelOAuthLogin,
-      { sessionId: input.sessionId },
-    );
+    return this.invoker<CancelOAuthLoginResult>(TUULIK_COMMANDS.cancelOAuthLogin, {
+      sessionId: input.sessionId,
+    });
   }
 
   reauthorizeAccount(input: ReauthorizeAccountInput): Promise<AccountSummary> {
@@ -721,9 +789,7 @@ export class TauriTransport implements TuulikTransport {
     return this.invoker<AutostartStatus>(TUULIK_COMMANDS.getAutostartStatus);
   }
 
-  setAutostartEnabled(
-    input: SetAutostartEnabledInput,
-  ): Promise<AutostartStatus> {
+  setAutostartEnabled(input: SetAutostartEnabledInput): Promise<AutostartStatus> {
     return this.invoker<AutostartStatus>(TUULIK_COMMANDS.setAutostartEnabled, {
       enabled: input.enabled,
     });
@@ -785,13 +851,10 @@ export class TauriTransport implements TuulikTransport {
     );
   }
 
-  deleteComposeDraft(
-    input: DeleteComposeDraftInput,
-  ): Promise<DeleteComposeDraftResult> {
-    return this.invoker<DeleteComposeDraftResult>(
-      TUULIK_COMMANDS.deleteComposeDraft,
-      { draftId: input.draftId },
-    );
+  deleteComposeDraft(input: DeleteComposeDraftInput): Promise<DeleteComposeDraftResult> {
+    return this.invoker<DeleteComposeDraftResult>(TUULIK_COMMANDS.deleteComposeDraft, {
+      draftId: input.draftId,
+    });
   }
 
   sendMail(input: SendMailInput): Promise<SendMailResult> {
@@ -823,31 +886,19 @@ export class TauriTransport implements TuulikTransport {
     );
   }
 
-  listDigestBatchMessages(
-    input: ListDigestBatchInput,
-  ): Promise<ListDigestBatchResponseDto> {
-    return this.invoker<ListDigestBatchResponseDto>(
-      TUULIK_COMMANDS.listDigestBatchMessages,
-      {
-        batchId: input.batchId,
-      },
-    );
+  listDigestBatchMessages(input: ListDigestBatchInput): Promise<ListDigestBatchResponseDto> {
+    return this.invoker<ListDigestBatchResponseDto>(TUULIK_COMMANDS.listDigestBatchMessages, {
+      batchId: input.batchId,
+    });
   }
 
-  getOutboundReply(
-    input: GetOutboundReplyInput,
-  ): Promise<FailedReplyDraftDto | null> {
-    return this.invoker<FailedReplyDraftDto | null>(
-      TUULIK_COMMANDS.getOutboundReply,
-      {
-        replyId: input.replyId,
-      },
-    );
+  getOutboundReply(input: GetOutboundReplyInput): Promise<FailedReplyDraftDto | null> {
+    return this.invoker<FailedReplyDraftDto | null>(TUULIK_COMMANDS.getOutboundReply, {
+      replyId: input.replyId,
+    });
   }
 
-  listFolderSyncStates(
-    input: ListFolderSyncStatesInput = {},
-  ): Promise<ListFolderSyncStatesResult> {
+  listFolderSyncStates(input: ListFolderSyncStatesInput = {}): Promise<ListFolderSyncStatesResult> {
     return this.invoker<ListFolderSyncStatesResult>(
       TUULIK_COMMANDS.listFolderSyncStates,
       compactArgs({
@@ -914,26 +965,219 @@ export class TauriTransport implements TuulikTransport {
   }
 
   listMcpIntegrations(): Promise<McpIntegrationsList> {
-    return this.invoker<McpIntegrationsList>(
-      TUULIK_COMMANDS.listMcpIntegrations,
-    );
+    return this.invoker<McpIntegrationsList>(TUULIK_COMMANDS.listMcpIntegrations);
   }
 
   installMcpIntegration(clientId: string): Promise<McpIntegrationItem> {
-    return this.invoker<McpIntegrationItem>(
-      TUULIK_COMMANDS.installMcpIntegration,
-      { clientId },
-    );
+    return this.invoker<McpIntegrationItem>(TUULIK_COMMANDS.installMcpIntegration, { clientId });
   }
 
   uninstallMcpIntegration(clientId: string): Promise<McpIntegrationItem> {
-    return this.invoker<McpIntegrationItem>(
-      TUULIK_COMMANDS.uninstallMcpIntegration,
-      { clientId },
-    );
+    return this.invoker<McpIntegrationItem>(TUULIK_COMMANDS.uninstallMcpIntegration, { clientId });
   }
 
   openExternalUrl(url: string): Promise<void> {
     return this.invoker<void>(TUULIK_COMMANDS.openExternalUrl, { url });
+  }
+
+  copyExternalUrl(url: string): Promise<void> {
+    return this.invoker<void>(TUULIK_COMMANDS.copyExternalUrl, { url });
+  }
+
+  getUpdateSettings(): Promise<UpdateSettingsDto> {
+    return this.invoker<UpdateSettingsDto>(TUULIK_COMMANDS.getUpdateSettings);
+  }
+
+  saveUpdateSettings(input: SaveUpdateSettingsInput): Promise<UpdateSettingsDto> {
+    return this.invoker<UpdateSettingsDto>(
+      TUULIK_COMMANDS.saveUpdateSettings,
+      compactArgs({
+        autoCheck: input.autoCheck,
+        includeBeta: input.includeBeta,
+        skippedVersion: input.skippedVersion ?? undefined,
+        clearSkippedVersion: input.clearSkippedVersion,
+      }),
+    );
+  }
+
+  checkForUpdates(input: CheckForUpdatesInput = {}): Promise<AppUpdateCheckDto> {
+    return this.invoker<AppUpdateCheckDto>(
+      TUULIK_COMMANDS.checkForUpdates,
+      compactArgs({
+        includeBeta: input.includeBeta,
+        lang: input.lang,
+      }),
+    );
+  }
+
+  downloadAppUpdate(): Promise<DownloadAppUpdateResultDto> {
+    return this.invoker<DownloadAppUpdateResultDto>(TUULIK_COMMANDS.downloadAppUpdate);
+  }
+
+  cancelAppUpdateDownload(): Promise<boolean> {
+    return this.invoker<boolean>(TUULIK_COMMANDS.cancelAppUpdateDownload);
+  }
+
+  applyAppUpdate(): Promise<AppUpdateApplyDto> {
+    return this.invoker<AppUpdateApplyDto>(TUULIK_COMMANDS.applyAppUpdate);
+  }
+
+  skipUpdateVersion(version: string): Promise<UpdateSettingsDto> {
+    return this.invoker<UpdateSettingsDto>(TUULIK_COMMANDS.skipUpdateVersion, {
+      version,
+    });
+  }
+
+  consumePendingUpdateEvent(): Promise<PendingUpdateWakeDto> {
+    return this.invoker<PendingUpdateWakeDto>(TUULIK_COMMANDS.consumePendingUpdateEvent);
+  }
+
+  getThreadMessages(
+    input: import("./types").GetThreadMessagesInput,
+  ): Promise<import("./types").ThreadMessagesResponse> {
+    return this.invoker(TUULIK_COMMANDS.getThreadMessages, {
+      req: compactArgs({
+        messageId: input.messageId ?? undefined,
+        threadId: input.threadId ?? undefined,
+        includeTrashedOrSpam: input.includeTrashedOrSpam,
+      }),
+    });
+  }
+
+  translateMessage(
+    input: import("./types").TranslateMessageInput,
+  ): Promise<import("./types").MessageTranslation> {
+    return this.invoker(TUULIK_COMMANDS.translateMessage, {
+      req: compactArgs({
+        messageId: input.messageId,
+        targetLang: input.targetLang ?? undefined,
+        force: input.force,
+      }),
+    });
+  }
+
+  getMessageTranslation(
+    input: import("./types").GetMessageTranslationInput,
+  ): Promise<import("./types").MessageTranslation | null> {
+    return this.invoker(TUULIK_COMMANDS.getMessageTranslation, {
+      req: {
+        messageId: input.messageId,
+        targetLang: input.targetLang,
+      },
+    });
+  }
+
+  listAssistantThreads(
+    input: { limit?: number } = {},
+  ): Promise<import("./types").AssistantThreadSummary[]> {
+    return this.invoker(TUULIK_COMMANDS.listAssistantThreads, {
+      req: compactArgs({ limit: input.limit }),
+    });
+  }
+
+  getAssistantThread(threadId: string): Promise<import("./types").AssistantThreadDetail> {
+    return this.invoker(TUULIK_COMMANDS.getAssistantThread, { threadId });
+  }
+
+  createAssistantThread(
+    input: {
+      title?: string | null;
+      boundMessageId?: string | null;
+      boundThreadId?: string | null;
+    } = {},
+  ): Promise<import("./types").AssistantThreadSummary> {
+    return this.invoker(TUULIK_COMMANDS.createAssistantThread, {
+      req: compactArgs({
+        title: input.title ?? undefined,
+        boundMessageId: input.boundMessageId ?? undefined,
+        boundThreadId: input.boundThreadId ?? undefined,
+      }),
+    });
+  }
+
+  deleteAssistantThread(threadId: string): Promise<{ deleted: boolean }> {
+    return this.invoker(TUULIK_COMMANDS.deleteAssistantThread, { threadId });
+  }
+
+  revertAssistantMessage(
+    input: import("./types").RevertAssistantMessageInput,
+  ): Promise<import("./types").RevertAssistantMessageResult> {
+    return this.invoker(TUULIK_COMMANDS.revertAssistantMessage, {
+      req: {
+        threadId: input.threadId,
+        messageId: input.messageId,
+      },
+    });
+  }
+
+  sendAssistantMessage(
+    input: import("./types").SendAssistantMessageInput,
+  ): Promise<import("./types").SendAssistantMessageResponse> {
+    return this.invoker(TUULIK_COMMANDS.sendAssistantMessage, {
+      req: compactArgs({
+        threadId: input.threadId ?? undefined,
+        prompt: input.prompt,
+        attachCurrentContext: input.attachCurrentContext,
+        contextSnapshot: input.contextSnapshot
+          ? compactArgs({
+              activeFolder: input.contextSnapshot.activeFolder ?? undefined,
+              activeCategoryId: input.contextSnapshot.activeCategoryId ?? undefined,
+              searchQuery: input.contextSnapshot.searchQuery ?? undefined,
+              messageId: input.contextSnapshot.messageId ?? undefined,
+              threadId: input.contextSnapshot.threadId ?? undefined,
+              subject: input.contextSnapshot.subject ?? undefined,
+            })
+          : undefined,
+      }),
+    });
+  }
+
+  cancelAssistantRun(runId: string): Promise<{ cancelled: boolean }> {
+    return this.invoker(TUULIK_COMMANDS.cancelAssistantRun, { runId });
+  }
+
+  executeAssistantA2uiAction(
+    input: import("./types").ExecuteAssistantA2uiActionInput,
+  ): Promise<import("./types").ExecuteAssistantA2uiActionResponse> {
+    return this.invoker(TUULIK_COMMANDS.executeAssistantA2uiAction, {
+      req: {
+        surfaceId: input.surfaceId,
+        actionName: input.actionName,
+        context: input.context,
+      },
+    });
+  }
+
+  getPrivacySettings(): Promise<import("./types").PrivacySettings> {
+    return this.invoker(TUULIK_COMMANDS.getPrivacySettings);
+  }
+
+  savePrivacySettings(
+    settings: import("./types").PrivacySettings,
+  ): Promise<import("./types").PrivacySettings> {
+    return this.invoker(TUULIK_COMMANDS.savePrivacySettings, {
+      settings: {
+        maskOtpInDisplay: settings.maskOtpInDisplay,
+        diagnosticsEnabled: settings.diagnosticsEnabled ?? true,
+      },
+    });
+  }
+
+  getMessageOtpDisplay(messageId: string): Promise<import("./types").MessageOtpDisplay> {
+    return this.invoker(TUULIK_COMMANDS.getMessageOtpDisplay, { messageId });
+  }
+
+  reportDiagnosticEvent(
+    input: import("./types").ReportDiagnosticEventInput,
+  ): Promise<import("./types").ReportDiagnosticEventResult> {
+    return this.invoker(TUULIK_COMMANDS.reportDiagnosticEvent, {
+      req: {
+        code: input.code,
+        level: input.level,
+        message: input.message,
+        fingerprint: input.fingerprint,
+        tags: input.tags,
+      },
+    });
   }
 }

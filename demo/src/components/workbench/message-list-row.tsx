@@ -1,21 +1,22 @@
 import { memo, useMemo, type CSSProperties } from "react";
 import { useTranslation } from "react-i18next";
 import {
-  AlertTriangleIcon,
   ArchiveIcon,
   MailIcon,
   MailOpenIcon,
-  PaperclipIcon,
   ShieldCheckIcon,
-  StarIcon,
+  StarIcon as AnimatedStarIcon,
   TagIcon,
   Trash2Icon,
-  Undo2Icon,
-} from "lucide-react";
+  TriangleAlertIcon,
+  UndoIcon,
+} from "@animateicons/react/lucide";
+import { PaperclipIcon, StarIcon } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { useAnimatedIcon } from "@/hooks/use-animated-icon";
 import {
   formatRelativeTime,
   formatSenderName,
@@ -25,11 +26,7 @@ import {
 } from "@/lib/format";
 import { getLocalizedCategoryName } from "@/lib/i18n-labels";
 import { cn } from "@/lib/utils";
-import type {
-  CategorySummary,
-  FolderFilterRole,
-  MessageSummary,
-} from "@/services/transport";
+import type { CategorySummary, FolderFilterRole, MessageSummary } from "@/services/transport";
 import { MarkTriagePopover } from "./mark-triage-popover";
 
 const OVERLAY_ACTION_BUTTON_CLASS =
@@ -83,16 +80,23 @@ export const MessageListRow = memo(function MessageListRow({
   measureRef,
 }: MessageListRowProps) {
   const { t } = useTranslation("list");
+  const starIcon = useAnimatedIcon({ initial: true, hover: true });
+  const archiveIcon = useAnimatedIcon({ initial: true, hover: true });
+  const restoreIcon = useAnimatedIcon({ initial: true, hover: true });
+  const notSpamIcon = useAnimatedIcon({ initial: true, hover: true });
+  const reportSpamIcon = useAnimatedIcon({ initial: true, hover: true });
+  const trashIcon = useAnimatedIcon({ initial: true, hover: true });
+  const triageIcon = useAnimatedIcon({ initial: true, hover: true });
+  const readToggleIcon = useAnimatedIcon({ initial: true, hover: true });
   const isUnread = !message.isRead;
   const urgency = getUrgencyMeta(message.urgency);
-  const effectiveFolder = resolveEffectiveMessageFolder(
-    message.folderRole,
-    activeFolder,
-  );
+  const effectiveFolder = resolveEffectiveMessageFolder(message.folderRole, activeFolder);
+
   const rowStyle = useMemo<CSSProperties | undefined>(() => {
     if (offsetY === undefined) {
       return style;
     }
+
     return {
       position: "absolute",
       top: 0,
@@ -123,9 +127,7 @@ export const MessageListRow = memo(function MessageListRow({
       >
         <Checkbox
           checked={isChecked}
-          onCheckedChange={(checked) =>
-            onToggleMessageSelection(message.id, Boolean(checked))
-          }
+          onCheckedChange={(checked) => onToggleMessageSelection(message.id, Boolean(checked))}
           aria-label={t("row.selectMessage", { subject: message.subject })}
         />
       </div>
@@ -195,10 +197,7 @@ export const MessageListRow = memo(function MessageListRow({
                 getCategoryDotClass(categoryMeta?.colorToken ?? "slate"),
               )}
             />
-            {getLocalizedCategoryName(
-              categoryMeta?.id ?? message.categoryId,
-              categoryMeta?.name,
-            )}
+            {getLocalizedCategoryName(categoryMeta?.id ?? message.categoryId, categoryMeta?.name)}
           </span>
           <Badge
             variant="outline"
@@ -242,6 +241,7 @@ export const MessageListRow = memo(function MessageListRow({
                       event.stopPropagation();
                       onToggleStar([message.id], !message.isStarred);
                     }}
+                    {...starIcon.triggerProps}
                     className={cn(
                       OVERLAY_ACTION_BUTTON_CLASS,
                       message.isStarred
@@ -251,18 +251,17 @@ export const MessageListRow = memo(function MessageListRow({
                   />
                 }
               >
-                <StarIcon
+                <AnimatedStarIcon
+                  size={14}
                   className={cn(
                     "size-3.5",
-                    message.isStarred && "fill-amber-400 text-amber-500",
+                    message.isStarred && "[&_path]:fill-amber-400 text-amber-500",
                   )}
-                  aria-hidden="true"
+                  {...starIcon.iconProps}
                 />
               </TooltipTrigger>
               <TooltipContent side="top">
-                {message.isStarred
-                  ? t("row.unstarShortcut")
-                  : t("row.starShortcut")}
+                {message.isStarred ? t("row.unstarShortcut") : t("row.starShortcut")}
               </TooltipContent>
             </Tooltip>
           )}
@@ -284,6 +283,7 @@ export const MessageListRow = memo(function MessageListRow({
                         event.stopPropagation();
                         onArchiveMessages([message.id]);
                       }}
+                      {...archiveIcon.triggerProps}
                       className={cn(
                         OVERLAY_ACTION_BUTTON_CLASS,
                         "text-muted-foreground hover:text-foreground",
@@ -291,47 +291,47 @@ export const MessageListRow = memo(function MessageListRow({
                     />
                   }
                 >
-                  <ArchiveIcon className="size-3.5" aria-hidden="true" />
+                  <ArchiveIcon size={14} className="size-3.5" {...archiveIcon.iconProps} />
                 </TooltipTrigger>
                 <TooltipContent side="top">{t("row.archiveShortcut")}</TooltipContent>
               </Tooltip>
             )}
 
-          {(effectiveFolder === "archive" || effectiveFolder === "trash") &&
-            onRestoreMessages && (
-              <Tooltip>
-                <TooltipTrigger
-                  render={
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="icon-xs"
-                      data-row-action="restore"
-                      aria-label={
-                        effectiveFolder === "archive"
-                          ? t("row.unarchive", { subject: message.subject })
-                          : t("row.restoreToInbox", { subject: message.subject })
-                      }
-                      onClick={(event) => {
-                        event.stopPropagation();
-                        onRestoreMessages([message.id], effectiveFolder);
-                      }}
-                      className={cn(
-                        OVERLAY_ACTION_BUTTON_CLASS,
-                        "text-muted-foreground hover:text-foreground",
-                      )}
-                    />
-                  }
-                >
-                  <Undo2Icon className="size-3.5" aria-hidden="true" />
-                </TooltipTrigger>
-                <TooltipContent side="top">
-                  {effectiveFolder === "archive"
-                    ? t("row.unarchiveLabel")
-                    : t("row.restoreToInboxLabel")}
-                </TooltipContent>
-              </Tooltip>
-            )}
+          {(effectiveFolder === "archive" || effectiveFolder === "trash") && onRestoreMessages && (
+            <Tooltip>
+              <TooltipTrigger
+                render={
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon-xs"
+                    data-row-action="restore"
+                    aria-label={
+                      effectiveFolder === "archive"
+                        ? t("row.unarchive", { subject: message.subject })
+                        : t("row.restoreToInbox", { subject: message.subject })
+                    }
+                    onClick={(event) => {
+                      event.stopPropagation();
+                      onRestoreMessages([message.id], effectiveFolder);
+                    }}
+                    {...restoreIcon.triggerProps}
+                    className={cn(
+                      OVERLAY_ACTION_BUTTON_CLASS,
+                      "text-muted-foreground hover:text-foreground",
+                    )}
+                  />
+                }
+              >
+                <UndoIcon size={14} className="size-3.5" {...restoreIcon.iconProps} />
+              </TooltipTrigger>
+              <TooltipContent side="top">
+                {effectiveFolder === "archive"
+                  ? t("row.unarchiveLabel")
+                  : t("row.restoreToInboxLabel")}
+              </TooltipContent>
+            </Tooltip>
+          )}
 
           {effectiveFolder === "spam" && onMarkNotSpam && (
             <Tooltip>
@@ -347,6 +347,7 @@ export const MessageListRow = memo(function MessageListRow({
                       event.stopPropagation();
                       onMarkNotSpam([message.id]);
                     }}
+                    {...notSpamIcon.triggerProps}
                     className={cn(
                       OVERLAY_ACTION_BUTTON_CLASS,
                       "text-muted-foreground hover:text-foreground",
@@ -354,40 +355,39 @@ export const MessageListRow = memo(function MessageListRow({
                   />
                 }
               >
-                <ShieldCheckIcon className="size-3.5" aria-hidden="true" />
+                <ShieldCheckIcon size={14} className="size-3.5" {...notSpamIcon.iconProps} />
               </TooltipTrigger>
               <TooltipContent side="top">{t("row.notSpamLabel")}</TooltipContent>
             </Tooltip>
           )}
 
-          {effectiveFolder !== "spam" &&
-            effectiveFolder !== "trash" &&
-            onReportSpam && (
-              <Tooltip>
-                <TooltipTrigger
-                  render={
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="icon-xs"
-                      data-row-action="report-spam"
-                      aria-label={t("row.reportSpam", { subject: message.subject })}
-                      onClick={(event) => {
-                        event.stopPropagation();
-                        onReportSpam([message.id]);
-                      }}
-                      className={cn(
-                        OVERLAY_ACTION_BUTTON_CLASS,
-                        "text-muted-foreground hover:text-foreground",
-                      )}
-                    />
-                  }
-                >
-                  <AlertTriangleIcon className="size-3.5" aria-hidden="true" />
-                </TooltipTrigger>
-                <TooltipContent side="top">{t("row.reportSpamShortcut")}</TooltipContent>
-              </Tooltip>
-            )}
+          {effectiveFolder !== "spam" && effectiveFolder !== "trash" && onReportSpam && (
+            <Tooltip>
+              <TooltipTrigger
+                render={
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon-xs"
+                    data-row-action="report-spam"
+                    aria-label={t("row.reportSpam", { subject: message.subject })}
+                    onClick={(event) => {
+                      event.stopPropagation();
+                      onReportSpam([message.id]);
+                    }}
+                    {...reportSpamIcon.triggerProps}
+                    className={cn(
+                      OVERLAY_ACTION_BUTTON_CLASS,
+                      "text-muted-foreground hover:text-foreground",
+                    )}
+                  />
+                }
+              >
+                <TriangleAlertIcon size={14} className="size-3.5" {...reportSpamIcon.iconProps} />
+              </TooltipTrigger>
+              <TooltipContent side="top">{t("row.reportSpamShortcut")}</TooltipContent>
+            </Tooltip>
+          )}
 
           {effectiveFolder !== "trash" && onTrashMessages && (
             <Tooltip>
@@ -403,6 +403,7 @@ export const MessageListRow = memo(function MessageListRow({
                       event.stopPropagation();
                       onTrashMessages([message.id]);
                     }}
+                    {...trashIcon.triggerProps}
                     className={cn(
                       OVERLAY_ACTION_BUTTON_CLASS,
                       "text-muted-foreground hover:text-destructive",
@@ -410,7 +411,7 @@ export const MessageListRow = memo(function MessageListRow({
                   />
                 }
               >
-                <Trash2Icon className="size-3.5" aria-hidden="true" />
+                <Trash2Icon size={14} className="size-3.5" {...trashIcon.iconProps} />
               </TooltipTrigger>
               <TooltipContent side="top">{t("row.trashShortcut")}</TooltipContent>
             </Tooltip>
@@ -430,6 +431,7 @@ export const MessageListRow = memo(function MessageListRow({
                       event.stopPropagation();
                       onExpungeMessage(message);
                     }}
+                    {...trashIcon.triggerProps}
                     className={cn(
                       OVERLAY_ACTION_BUTTON_CLASS,
                       "text-destructive/80 hover:text-destructive",
@@ -437,7 +439,7 @@ export const MessageListRow = memo(function MessageListRow({
                   />
                 }
               >
-                <Trash2Icon className="size-3.5" aria-hidden="true" />
+                <Trash2Icon size={14} className="size-3.5" {...trashIcon.iconProps} />
               </TooltipTrigger>
               <TooltipContent side="top">{t("row.expungeLabel")}</TooltipContent>
             </Tooltip>
@@ -464,9 +466,10 @@ export const MessageListRow = memo(function MessageListRow({
               data-row-action="mark-triage"
               aria-label={t("row.markTriage", { subject: message.subject })}
               onClick={(event) => event.stopPropagation()}
+              {...triageIcon.triggerProps}
               className="relative z-10 text-muted-foreground opacity-70 transition-opacity hover:text-foreground focus-visible:opacity-100 group-hover:opacity-100 group-focus-within:opacity-100"
             >
-              <TagIcon className="size-3.5" aria-hidden="true" />
+              <TagIcon size={14} className="size-3.5" {...triageIcon.iconProps} />
             </Button>
           }
         />
@@ -487,14 +490,15 @@ export const MessageListRow = memo(function MessageListRow({
                   event.stopPropagation();
                   onToggleMessageRead(message.id, !message.isRead);
                 }}
+                {...readToggleIcon.triggerProps}
                 className="relative z-10 text-muted-foreground opacity-70 transition-opacity hover:text-foreground focus-visible:opacity-100 group-hover:opacity-100 group-focus-within:opacity-100"
               />
             }
           >
             {message.isRead ? (
-              <MailIcon className="size-3.5" aria-hidden="true" />
+              <MailIcon size={14} className="size-3.5" {...readToggleIcon.iconProps} />
             ) : (
-              <MailOpenIcon className="size-3.5" aria-hidden="true" />
+              <MailOpenIcon size={14} className="size-3.5" {...readToggleIcon.iconProps} />
             )}
           </TooltipTrigger>
           <TooltipContent side="top">
