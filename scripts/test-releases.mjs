@@ -9,6 +9,8 @@ import {
   buildChangelogFromReleases,
   classifyAsset,
   fetchGitHubReleasesPayload,
+  isBetaNewerThanStable,
+  isUserFacingChangelogEntry,
   normalizeRawRelease,
 } from "../src/lib/releases-core.ts";
 import {
@@ -352,4 +354,72 @@ test("sync-releases supports strict mode abort and non-strict fallback preservat
   } finally {
     rmSync(tmpDir, { recursive: true, force: true });
   }
+});
+
+test("isBetaNewerThanStable hides stale betas and surfaces newer prereleases", () => {
+  assert.equal(
+    isBetaNewerThanStable(
+      { tag: "v1.4.0", publishedAt: "2026-12-22T08:23:58Z" },
+      { tag: "v1.3.1-beta.2", publishedAt: "2026-12-19T16:04:13Z" },
+    ),
+    false,
+  );
+  assert.equal(
+    isBetaNewerThanStable(
+      { tag: "v1.4.0", publishedAt: "2026-12-22T08:23:58Z" },
+      { tag: "v1.5.0-beta.1", publishedAt: "2026-12-24T08:00:00Z" },
+    ),
+    true,
+  );
+  assert.equal(
+    isBetaNewerThanStable(
+      { tag: "v1.4.0", publishedAt: "2026-12-22T08:23:58Z" },
+      { tag: "v1.4.0-beta.1", publishedAt: "2026-12-20T08:00:00Z" },
+    ),
+    false,
+  );
+  assert.equal(
+    isBetaNewerThanStable(null, { tag: "v1.0.0-beta.1", publishedAt: "2026-12-01T00:00:00Z" }),
+    true,
+  );
+  assert.equal(
+    isBetaNewerThanStable({ tag: "v1.4.0", publishedAt: "2026-12-22T08:23:58Z" }, null),
+    false,
+  );
+});
+
+test("isUserFacingChangelogEntry keeps stable releases and hides CI-only prereleases", () => {
+  assert.equal(
+    isUserFacingChangelogEntry({
+      version: "1.4.0",
+      tag: "v1.4.0",
+      date: "2026-12-22",
+      prerelease: false,
+      releaseUrl: "https://example.com/1.4.0",
+      sections: { features: [], fixes: [], improvements: ["Bug fixes"] },
+    }),
+    true,
+  );
+  assert.equal(
+    isUserFacingChangelogEntry({
+      version: "1.3.1-beta.2",
+      tag: "v1.3.1-beta.2",
+      date: "2026-12-19",
+      prerelease: true,
+      releaseUrl: "https://example.com/1.3.1-beta.2",
+      sections: { features: [], fixes: [], improvements: ["Pin wrangler in CI"] },
+    }),
+    false,
+  );
+  assert.equal(
+    isUserFacingChangelogEntry({
+      version: "1.5.0-beta.1",
+      tag: "v1.5.0-beta.1",
+      date: "2026-12-24",
+      prerelease: true,
+      releaseUrl: "https://example.com/1.5.0-beta.1",
+      sections: { features: ["Added managed AI opt-in"], fixes: [], improvements: [] },
+    }),
+    true,
+  );
 });

@@ -20,6 +20,22 @@ export default defineConfig({
             provider: "none",
           },
           {
+            name: '"Hiragino Sans"',
+            provider: "none",
+          },
+          {
+            name: '"Yu Gothic"',
+            provider: "none",
+          },
+          {
+            name: '"Apple SD Gothic Neo"',
+            provider: "none",
+          },
+          {
+            name: '"Malgun Gothic"',
+            provider: "none",
+          },
+          {
             name: '"Hiragino Sans GB"',
             provider: "none",
           },
@@ -40,6 +56,22 @@ export default defineConfig({
           },
           {
             name: '"PingFang SC"',
+            provider: "none",
+          },
+          {
+            name: '"Hiragino Sans"',
+            provider: "none",
+          },
+          {
+            name: '"Yu Gothic"',
+            provider: "none",
+          },
+          {
+            name: '"Apple SD Gothic Neo"',
+            provider: "none",
+          },
+          {
+            name: '"Malgun Gothic"',
             provider: "none",
           },
           {

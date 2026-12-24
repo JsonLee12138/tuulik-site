@@ -1,0 +1,80 @@
+{
+  "title": "カテゴリと通知を調整",
+  "closeAria": "カテゴリ振り分けポップオーバーを閉じる",
+  "warning": {
+    "title": "多目的差出人の保護",
+    "switchToSemantic": "「この意味パターンを AI に学習させる」に切り替え",
+    "keepAndClose": "そのまま閉じる"
+  },
+  "submitErrorTitle": "更新に失敗しました",
+  "submitErrorFallback": "カテゴリと通知の設定を更新できませんでした。しばらくしてから再度お試しください",
+  "undoRuleDeleteFallback": "作成したルールの削除に失敗しました。「ルールと AI メモリ」から手動で削除してください",
+  "category": {
+    "legend": "移動先カテゴリ",
+    "empty": "現在利用できるカテゴリはありません。しばらくしてから再度お試しください。",
+    "ariaLabel": "移動先カテゴリを選択"
+  },
+  "urgency": {
+    "legend": "通知の優先度（個別設定）",
+    "defaultBadge": "標準: {{label}}",
+    "ariaLabel": "通知の優先度を選択",
+    "followCategoryDefault": "カテゴリの標準に従う",
+    "followCategoryDefaultWithLabel": "カテゴリの標準に従う ({{label}})",
+    "followCategoryDefaultSub": "移動先カテゴリのポリシーを使用",
+    "display": "{{shortLabel}} · {{zhLabel}}",
+    "choices": {
+      "instantLabel": "即時",
+      "instantSub": "すぐに通知",
+      "instantZh": "即時通知",
+      "digestLabel": "まとめ",
+      "digestSub": "定期的に要約通知",
+      "digestZh": "ダイジェスト",
+      "silentLabel": "サイレント",
+      "silentSub": "完全にミュート",
+      "silentZh": "ミュート",
+      "fallbackZh": "標準"
+    }
+  },
+  "scope": {
+    "legend": "適用範囲",
+    "ariaLabel": "適用範囲を選択",
+    "options": {
+      "singleMessage": {
+        "label": "このメールのみ",
+        "description": "このメールのカテゴリと通知設定のみを調整"
+      },
+      "senderRule": {
+        "label": "差出人ごとに L0 ルールを固定",
+        "description": "今後のこの差出人アドレスからのメールを L0 ルールで自動振り分け"
+      },
+      "domainRule": {
+        "label": "ドメインごとに L0 ルールを固定",
+        "description": "今後のこの送信元ドメインからのメールを L0 ルールで自動振り分け"
+      },
+      "semanticMemory": {
+        "label": "この意味パターンを AI に学習させる",
+        "description": "セマンティック修正メモリを保存し、同じプラットフォーム内のトピックを見分けます"
+      }
+    }
+  },
+  "note": {
+    "label": "セマンティック修正メモ（任意）",
+    "placeholder": "例: 請求書メールは財務、配送通知は注文・配送へ振り分ける"
+  },
+  "actions": {
+    "cancel": "キャンセル",
+    "submitting": "適用中...",
+    "submit": "適用"
+  },
+  "toast": {
+    "updatedTitle": "「{{category}}」へ移動しました",
+    "updatedDescription": "通知: {{urgency}} · 範囲: {{scope}}",
+    "undo": "元に戻す",
+    "undoneTitle": "カテゴリと通知の変更を取り消しました",
+    "undoneRule": "新しい L0 ルールを削除し、メールを元の状態に戻しました。",
+    "undoneMemory": "新しい AI セマンティックメモリを削除し、メールを元の状態に戻しました。",
+    "undoneMessage": "カテゴリと通知設定を元の状態に戻しました。",
+    "undoErrorTitle": "取り消しに失敗しました",
+    "undoErrorFallback": "この変更を取り消せませんでした。しばらくしてから再度お試しください。"
+  }
+}

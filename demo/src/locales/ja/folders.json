@@ -1,0 +1,85 @@
+{
+  "labels": {
+    "inbox": "すべてのメール",
+    "starred": "スター付き",
+    "archive": "アーカイブ",
+    "spam": "迷惑メール",
+    "trash": "ゴミ箱",
+    "sent": "送信済み",
+    "drafts": "下書き",
+    "all": "すべてのメール"
+  },
+  "empty": {
+    "inbox": {
+      "title": "受信トレイは空です",
+      "description": "現在の条件に一致するメールはありません。条件をクリアするか、全アカウントを同期してください。"
+    },
+    "starred": {
+      "title": "スター付きメールはありません",
+      "description": "重要なメールにスターを付けると、ここにまとめて表示されます。"
+    },
+    "archive": {
+      "title": "アーカイブ済みメールはありません",
+      "description": "e キーやアーカイブ操作で整理したメールがここに保存されます。"
+    },
+    "spam": {
+      "title": "迷惑メールはありません",
+      "description": "迷惑メールとして報告したメールがここに表示され、いつでも受信トレイに戻せます。"
+    },
+    "trash": {
+      "title": "ゴミ箱は空です",
+      "description": "ゴミ箱に移動したメールは、受信トレイに復元するか、確認のうえ完全に削除できます。"
+    },
+    "all": {
+      "title": "メールがありません",
+      "description": "現在の条件に一致するメールはありません。"
+    }
+  },
+  "sidebar": {
+    "tagline": "静かなメール",
+    "compose": "新規作成",
+    "composeTooltip": "新規メールを作成",
+    "countModeUnread": "未読件数を表示中（クリックで総件数）",
+    "countModeTotal": "総件数を表示中（クリックで未読件数）",
+    "switchLight": "ライトテーマに切り替え",
+    "switchDark": "ダークテーマに切り替え",
+    "switchSystem": "システムテーマに従う",
+    "switchLightTooltip": "ライトテーマ",
+    "switchDarkTooltip": "ダークテーマ",
+    "switchSystemTooltip": "システムに従う",
+    "commandPalette": "コマンドパレット・検索",
+    "commandPaletteTooltip": "コマンドパレット・検索 (⌘K)",
+    "navLabel": "Tuulik ナビゲーション",
+    "accountsGroup": "メールボックス",
+    "addAccount": "アカウント追加",
+    "unifiedInboxTooltipUnread": "すべてのメール（未読 {{count}} 件）",
+    "unifiedInboxTooltipTotal": "すべてのメール（全 {{count}} 件）",
+    "accountsLoading": "アカウントを読み込み中",
+    "folderTooltipCount": "{{label}} ({{count}})",
+    "expandFolderAria": "{{label}} のアカウントを展開",
+    "collapseFolderAria": "{{label}} のアカウントを折りたたむ",
+    "folderAccountTooltip": "{{account}} ({{email}}) · {{label}} ({{count}})",
+    "emptyFolderAccounts": "連携中のアカウントはありません",
+    "categoriesGroup": "カテゴリ",
+    "addCategoryAria": "AI カテゴリを追加",
+    "addCategoryShort": "追加",
+    "editCategoryAria": "カテゴリ {{name}} を編集",
+    "deleteCategoryAria": "カテゴリ {{name}} を削除",
+    "editCategoryActionAria": "カテゴリを編集",
+    "deleteCategoryActionAria": "カテゴリを削除",
+    "notificationsButtonAria": "通知ポリシーを設定",
+    "notificationsShort": "ポリシー",
+    "categoriesLoading": "カテゴリを読み込み中",
+    "categoryTooltip": "{{name}} · {{urgency}}（未読 {{count}} 件）",
+    "categoryTooltipTotal": "{{name}} · {{urgency}}（全 {{count}} 件）",
+    "categoryUnreadAria": "{{name}} 未読 {{count}} 件",
+    "categoryTotalAria": "{{name}} 全 {{count}} 件",
+    "contextMenu": {
+      "edit": "アカウント設定を編集",
+      "sync": "今すぐ同期",
+      "reauthorize": "再認証",
+      "delete": "アカウントを削除"
+    },
+    "settings": "設定"
+  }
+}

@@ -123,7 +123,7 @@ const communityLinks = [
         <span>{copy.footer.copyright}</span>
       </div>
 
-      <div class="inline-flex items-center rounded-full border border-hairline bg-surface p-0.5 self-start sm:self-auto">
+      <div class="inline-flex flex-wrap items-center rounded-full border border-hairline bg-surface p-0.5 self-start sm:self-auto">
         {
           LOCALES.map((loc) => {
             const locCopy = getCopy(loc);
@@ -138,7 +138,7 @@ const communityLinks = [
                     : 'text-ink-muted hover:text-ink',
                 ]}
               >
-                {locCopy.localeLabel}
+                {locCopy.localeShortLabel}
               </a>
             );
           })

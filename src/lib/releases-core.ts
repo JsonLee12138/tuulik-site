@@ -338,6 +338,63 @@ async function fetchWithTimeout(
   }
 }
 
+function parseSemverParts(tag: string): {
+  major: number;
+  minor: number;
+  patch: number;
+  prerelease: string | null;
+} | null {
+  const match = tag.trim().match(/^v?(\d+)\.(\d+)\.(\d+)(?:-([0-9A-Za-z.-]+))?$/);
+  if (!match) return null;
+  return {
+    major: Number.parseInt(match[1], 10),
+    minor: Number.parseInt(match[2], 10),
+    patch: Number.parseInt(match[3], 10),
+    prerelease: match[4] ?? null,
+  };
+}
+
+function compareSemverTags(aTag: string, bTag: string): number | null {
+  const a = parseSemverParts(aTag);
+  const b = parseSemverParts(bTag);
+  if (!a || !b) return null;
+  if (a.major !== b.major) return a.major - b.major;
+  if (a.minor !== b.minor) return a.minor - b.minor;
+  if (a.patch !== b.patch) return a.patch - b.patch;
+  if (a.prerelease === b.prerelease) return 0;
+  if (a.prerelease === null) return 1;
+  if (b.prerelease === null) return -1;
+  return a.prerelease.localeCompare(b.prerelease, undefined, { numeric: true });
+}
+
+/**
+ * Returns true only when `beta` is strictly newer than `stable` (or `stable` is absent).
+ * Prevents showing stale prerelease toggles once a newer stable build has shipped.
+ */
+export function isBetaNewerThanStable(
+  stable: Pick<NormalizedRelease, "tag" | "publishedAt"> | null | undefined,
+  beta: Pick<NormalizedRelease, "tag" | "publishedAt"> | null | undefined,
+): boolean {
+  if (!beta) return false;
+  if (!stable) return true;
+  const cmp = compareSemverTags(beta.tag, stable.tag);
+  if (cmp !== null) return cmp > 0;
+  const stableTs = Date.parse(stable.publishedAt || "");
+  const betaTs = Date.parse(beta.publishedAt || "");
+  if (Number.isFinite(stableTs) && Number.isFinite(betaTs)) {
+    return betaTs > stableTs;
+  }
+  return false;
+}
+
+/**
+ * Filters out pure CI/maintenance prereleases without user-facing features by default.
+ */
+export function isUserFacingChangelogEntry(entry: ChangelogEntry): boolean {
+  if (!entry.prerelease) return true;
+  return entry.sections.features.length > 0;
+}
+
 export async function fetchGitHubReleasesPayload(
   options: FetchGitHubReleasesOptions = {},
 ): Promise<ReleasesPayload> {

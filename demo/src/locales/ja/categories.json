@@ -1,0 +1,12 @@
+{
+  "builtIn": {
+    "verification": "認証・セキュリティ",
+    "work": "業務・重要",
+    "finance": "財務・請求",
+    "collab": "チーム連携",
+    "order": "注文・配送",
+    "newsletter": "ニュースレター",
+    "promo": "プロモーション",
+    "spam": "迷惑メール"
+  }
+}

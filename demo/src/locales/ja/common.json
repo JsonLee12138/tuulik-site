@@ -1,0 +1,50 @@
+{
+  "app": {
+    "title": "Tuulik メール"
+  },
+  "language": {
+    "cardTitle": "表示言語",
+    "cardDescription": "Tuulik の表示言語を選択します。変更は即座に適用され、自動保存されます。",
+    "options": {
+      "system": {
+        "label": "システムに従う",
+        "description": "OS の優先言語に合わせて自動的に切り替えます。"
+      },
+      "zhCN": {
+        "label": "简体中文",
+        "description": "ワークスペースと設定を簡体字中国語で表示します。"
+      },
+      "en": {
+        "label": "English",
+        "description": "ワークスペースと設定を英語で表示します。"
+      }
+    }
+  },
+  "time": {
+    "justNow": "たった今",
+    "minutesAgo": "{{count}}分前",
+    "hoursAgo": "{{count}}時間前",
+    "yesterday": "昨日"
+  },
+  "providerRegion": {
+    "china": "中国",
+    "overseas": "海外",
+    "custom": "カスタム"
+  },
+  "authModes": {
+    "oauth2Pkce": "ブラウザでサインイン",
+    "appPassword": "アプリ専用認証コード",
+    "basicTls": "基本 TLS パスワード"
+  },
+  "providers": {
+    "netease_163": "NetEase 163",
+    "netease_126": "NetEase 126",
+    "netease_yeah": "NetEase Yeah",
+    "qq": "QQメール",
+    "exmail": "Tencent Exmail",
+    "alimail": "Alibaba Mail",
+    "feishu": "Feishu Mail",
+    "sina": "Sina Mail",
+    "custom": "カスタムメール"
+  }
+}

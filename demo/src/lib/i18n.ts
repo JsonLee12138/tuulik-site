@@ -2,13 +2,13 @@ import i18next, { type Resource } from "i18next";
 import { initReactI18next } from "react-i18next";
 import { isDataRecord, type DataRecord } from "@/lib/utils";
 
-const SUPPORTED_LOCALES = ["zh-CN", "en"] as const;
+const SUPPORTED_LOCALES = ["zh-CN", "en", "ja", "ko"] as const;
 
 export type SupportedLocale = (typeof SUPPORTED_LOCALES)[number];
 
 export type LanguagePreference = SupportedLocale | "system";
 
-export const DEFAULT_LOCALE: SupportedLocale = "zh-CN";
+export const DEFAULT_LOCALE: SupportedLocale = "en";
 const DEFAULT_LANGUAGE_PREFERENCE: LanguagePreference = "system";
 const LANGUAGE_STORAGE_KEY = "tuulik.locale";
 
@@ -60,13 +60,22 @@ export function normalizeSupportedLocale(raw: string | null | undefined): Suppor
   }
 
   const trimmed = raw.trim();
+  const lower = trimmed.toLowerCase();
 
-  if (trimmed === "en" || trimmed.toLowerCase().startsWith("en-")) {
+  if (lower === "en" || lower.startsWith("en-") || lower.startsWith("en_")) {
     return "en";
   }
 
-  if (trimmed === "zh-CN" || trimmed.toLowerCase().startsWith("zh")) {
+  if (lower === "zh-cn" || lower.startsWith("zh")) {
     return "zh-CN";
+  }
+
+  if (lower === "ja" || lower.startsWith("ja-") || lower.startsWith("ja_")) {
+    return "ja";
+  }
+
+  if (lower === "ko" || lower.startsWith("ko-") || lower.startsWith("ko_")) {
+    return "ko";
   }
 
   return DEFAULT_LOCALE;

@@ -7,9 +7,8 @@ import Header from './Header.astro';
 import Footer from './Footer.astro';
 import SmartDownloadButton from './SmartDownloadButton';
 import DemoStage from './DemoStage';
-import ProviderOrbit3D from './ProviderOrbit3D';
+import ProviderStrip from './ProviderStrip.astro';
 import FeatureShowcase from './FeatureShowcase';
-import InstallCommand from './InstallCommand';
 import SupportSection from './SupportSection.astro';
 
 interface Props {
@@ -21,8 +20,6 @@ const copy = getCopy(locale);
 const initialReleases = releasesData as unknown as ReleasesPayload;
 
 const downloadHref = localePath(locale, 'download');
-const privacyHref = localePath(locale, 'privacy');
-const termsHref = localePath(locale, 'terms');
 
 function formatFaqAnswer(text: string): string {
   return text.replace(
@@ -78,18 +75,12 @@ const faqJsonLd = {
               initialData={initialReleases}
               downloadHref={downloadHref}
               size="lg"
+              showMacosNotice={true}
+              align="right"
             />
             <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] text-ink-secondary">
               <a href={downloadHref} class="btn-link no-underline text-ink-secondary hover:text-ink">
-                {copy.home.titleStrip.otherPlatforms}
-              </a>
-              <span class="text-ink-muted" aria-hidden="true">·</span>
-              <a href={privacyHref} class="btn-link no-underline text-ink-secondary hover:text-ink">
-                {copy.hero.privacyCta}
-              </a>
-              <span class="text-ink-muted" aria-hidden="true">·</span>
-              <a href={termsHref} class="btn-link no-underline text-ink-secondary hover:text-ink">
-                {copy.hero.termsCta}
+                {copy.home.titleStrip.otherPlatforms} →
               </a>
             </div>
           </div>
@@ -104,39 +95,55 @@ const faqJsonLd = {
       </div>
     </section>
 
-    <!-- 3D ORBITAL SUPPORTED PROVIDERS -->
-    <ProviderOrbit3D client:visible copy={copy.home.providers} />
+    <!-- CALM SUPPORTED PROVIDERS STRIP -->
+    <ProviderStrip copy={copy.home.providers} />
 
-    <!-- EDITORIAL INTERACTIVE FEATURE SHOWCASE -->
+    <!-- 4 OPEN INTERACTIVE FEATURE PILLARS -->
     <FeatureShowcase client:visible copy={copy.home.features} />
 
-    <!-- SIMPLE DOWNLOAD & INSTALL -->
+    <!-- CLEAN DOWNLOAD CTA -->
     <section id="install" class="border-t border-hairline bg-canvas py-20 sm:py-24">
-      <div class="mx-auto max-w-[820px] px-4 sm:px-6 text-center flex flex-col gap-8">
-        <div class="space-y-4">
+      <div class="mx-auto max-w-[780px] px-4 sm:px-6 text-center flex flex-col gap-6">
+        <div class="space-y-3">
           <h2 class="h-section">{copy.home.install.title}</h2>
           <p class="text-[17px] text-ink-secondary">{copy.home.install.subtitle}</p>
         </div>
 
-        <div class="flex justify-center">
+        <div class="flex justify-center pt-1">
           <SmartDownloadButton
             client:load
             copy={copy.smartDownload}
             initialData={initialReleases}
             downloadHref={downloadHref}
             size="lg"
+            showMacosNotice={true}
+            align="center"
           />
         </div>
 
-        <div class="flex flex-col gap-3 pt-2">
-          <p class="text-[14px] text-ink-secondary">{copy.home.install.commandLabel}</p>
-          <InstallCommand
-            client:visible
-            copy={copy.home.install}
-            initialData={initialReleases}
-            downloadHref={downloadHref}
-          />
+        <p class="text-[13.5px] text-ink-muted">
+          {copy.home.install.cliHint}{' '}
+          <a
+            href={`${downloadHref}#cli`}
+            class="text-ink-secondary hover:text-ink underline underline-offset-4 transition-colors"
+          >
+            {copy.home.install.cliLinkLabel}
+          </a>
+        </p>
+      </div>
+    </section>
+
+    <!-- FOUNDER SUSTAINABILITY NOTE -->
+    <section class="border-t border-hairline bg-canvas py-16 sm:py-20">
+      <div class="mx-auto max-w-[760px] px-4 sm:px-6 space-y-5">
+        <div class="eyebrow">{copy.home.founderNote.eyebrow}</div>
+        <h2 class="text-[28px] sm:text-[34px] font-semibold tracking-[-0.03em] leading-[1.2] text-ink">
+          {copy.home.founderNote.title}
+        </h2>
+        <div class="space-y-4 text-[16px] leading-[1.75] text-ink-secondary">
+          {copy.home.founderNote.paragraphs.map((paragraph) => <p>{paragraph}</p>)}
         </div>
+        <p class="text-[14px] font-medium text-ink pt-1">{copy.home.founderNote.signature}</p>
       </div>
     </section>
 

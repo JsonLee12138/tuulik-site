@@ -1,11 +1,22 @@
 import { useEffect, useMemo } from "react";
 import { CompassIcon } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { setAppLanguage } from "@/lib/i18n";
+import { normalizeSupportedLocale, setAppLanguage, type SupportedLocale } from "@/lib/i18n";
 import { requestOnboardingTourReplay } from "@/lib/onboarding-tour";
 import { useTheme } from "@/lib/theme";
 
-export function DemoTourBridge() {
+interface DemoTourBridgeProps {
+  onLocaleChange?: (locale: SupportedLocale) => void;
+}
+
+function getTourLabel(language: string): string {
+  if (language.startsWith("zh")) return "开始交互导览";
+  if (language.startsWith("ja")) return "インタラクティブガイド";
+  if (language.startsWith("ko")) return "인터랙티브 가이드";
+  return "Interactive Tour";
+}
+
+export function DemoTourBridge({ onLocaleChange }: DemoTourBridgeProps) {
   const { i18n } = useTranslation();
   const { setPreference } = useTheme();
 
@@ -27,10 +38,10 @@ export function DemoTourBridge() {
           setPreference(payload.theme);
         }
       } else if (payload.type === "tuulik-demo:set-lang") {
-        if (payload.lang === "en") {
-          setAppLanguage("en");
-        } else if (payload.lang === "zh" || payload.lang === "zh-CN") {
-          setAppLanguage("zh-CN");
+        if (payload.lang) {
+          const next = normalizeSupportedLocale(payload.lang);
+          setAppLanguage(next);
+          onLocaleChange?.(next);
         }
       } else if (payload.type === "tuulik-demo:start-tour") {
         requestOnboardingTourReplay();
@@ -41,13 +52,13 @@ export function DemoTourBridge() {
     return () => {
       window.removeEventListener("message", handleMessage);
     };
-  }, [setPreference]);
+  }, [onLocaleChange, setPreference]);
 
   if (isEmbedded) {
     return null;
   }
 
-  const label = i18n.language.startsWith("zh") ? "开始交互导览" : "Interactive Tour";
+  const label = getTourLabel(i18n.resolvedLanguage ?? i18n.language ?? "en");
 
   return (
     <button

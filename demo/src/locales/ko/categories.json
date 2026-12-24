@@ -1,0 +1,12 @@
+{
+  "builtIn": {
+    "verification": "인증 및 보안",
+    "work": "업무 및 중요",
+    "finance": "금융 및 결제",
+    "collab": "협업",
+    "order": "주문 및 배송",
+    "newsletter": "뉴스레터",
+    "promo": "프로모션",
+    "spam": "스팸 및 광고"
+  }
+}

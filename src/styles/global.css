@@ -5,8 +5,8 @@
     background-color: var(--bg-canvas);
     color: var(--text-primary);
     font-family:
-      "Inter", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", -apple-system, "Segoe UI",
-      sans-serif;
+      "Inter", "PingFang SC", "Hiragino Sans", "Yu Gothic", "Apple SD Gothic Neo", "Malgun Gothic",
+      "Hiragino Sans GB", "Microsoft YaHei", -apple-system, "Segoe UI", sans-serif;
     font-size: 17px;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;

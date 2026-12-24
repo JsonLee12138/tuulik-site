@@ -3,6 +3,7 @@ import { ExternalLink } from "lucide-react";
 import type { SiteCopy } from "../i18n";
 import { renderInlineMarkdown } from "../lib/inline-markdown";
 import { refreshLatestChangelog, type ChangelogEntry } from "../lib/releases-client";
+import { isUserFacingChangelogEntry } from "../lib/releases-core";
 
 interface ChangelogListProps {
   copy: SiteCopy["changelogPage"];
@@ -11,6 +12,7 @@ interface ChangelogListProps {
 
 export default function ChangelogList({ copy, initialEntries }: ChangelogListProps) {
   const [entries, setEntries] = useState<ChangelogEntry[]>(initialEntries);
+  const [showAll, setShowAll] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -24,15 +26,33 @@ export default function ChangelogList({ copy, initialEntries }: ChangelogListPro
     };
   }, [initialEntries]);
 
+  const userFacingEntries = entries.filter(isUserFacingChangelogEntry);
+  const hiddenCount = entries.length - userFacingEntries.length;
+  const visibleEntries = showAll || userFacingEntries.length === 0 ? entries : userFacingEntries;
+
   return (
-    <>
-      {entries.length === 0 ? (
+    <div className="space-y-6">
+      {hiddenCount > 0 && userFacingEntries.length > 0 && (
+        <div className="flex justify-end">
+          <button
+            type="button"
+            onClick={() => setShowAll((prev) => !prev)}
+            className="inline-flex items-center rounded-full border border-hairline bg-surface px-3.5 py-1.5 text-[12.5px] font-medium text-ink-secondary hover:border-strong hover:text-ink transition-colors cursor-pointer"
+          >
+            {showAll
+              ? copy.hideAllLabel
+              : copy.showAllLabel.replace("{count}", String(hiddenCount))}
+          </button>
+        </div>
+      )}
+
+      {visibleEntries.length === 0 ? (
         <div className="card p-6 text-[15px] text-ink-secondary border border-hairline">
           {copy.emptyState}
         </div>
       ) : (
         <div className="space-y-8">
-          {entries.map((entry) => {
+          {visibleEntries.map((entry) => {
             const hasSections =
               entry.sections.features.length > 0 ||
               entry.sections.fixes.length > 0 ||
@@ -120,6 +140,6 @@ export default function ChangelogList({ copy, initialEntries }: ChangelogListPro
           })}
         </div>
       )}
-    </>
+    </div>
   );
 }

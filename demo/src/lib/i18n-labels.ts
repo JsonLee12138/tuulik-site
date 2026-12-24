@@ -10,14 +10,40 @@ export interface LocalizedFolderMeta {
 
 const KNOWN_BUILTIN_CATEGORY_NAMES = new Map<string, ReadonlySet<string>>(
   Object.entries({
-    verification: new Set(["验证码与安全告警", "Verification & Security"]),
-    work: new Set(["核心工作往来", "核心工作", "Work & Priority"]),
-    finance: new Set(["账单与云资源", "Finance & Billing"]),
-    collab: new Set(["代码与协作动态", "Collaboration"]),
-    order: new Set(["订单与物流", "Orders & Shipping"]),
-    newsletter: new Set(["订阅与技术周刊", "Newsletters"]),
-    promo: new Set(["营销推广", "Promotions"]),
-    spam: new Set(["垃圾与欺诈", "垃圾邮件", "Spam & Junk"]),
+    verification: new Set([
+      "验证码与安全告警",
+      "Verification & Security",
+      "認証・セキュリティ",
+      "인증 및 보안",
+    ]),
+    work: new Set([
+      "核心工作往来",
+      "核心工作",
+      "Work & Priority",
+      "重要な業務連絡",
+      "주요 업무",
+    ]),
+    finance: new Set([
+      "账单与云资源",
+      "Finance & Billing",
+      "請求・領収書",
+      "청구 및 영수증",
+    ]),
+    collab: new Set([
+      "代码与协作动态",
+      "Collaboration",
+      "プロジェクト・共同作業",
+      "협업 알림",
+    ]),
+    order: new Set(["订单与物流", "Orders & Shipping", "注文・配送", "주문 및 배송"]),
+    newsletter: new Set([
+      "订阅与技术周刊",
+      "Newsletters",
+      "ニュースレター",
+      "뉴스레터",
+    ]),
+    promo: new Set(["营销推广", "Promotions", "プロモーション・案内", "프로모션"]),
+    spam: new Set(["垃圾与欺诈", "垃圾邮件", "Spam & Junk", "迷惑メール", "스팸"]),
   }),
 );
 

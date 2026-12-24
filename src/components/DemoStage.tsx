@@ -148,8 +148,8 @@ export default function DemoStage({ copy, locale }: DemoStageProps) {
           </button>
         </div>
 
-        {/* Stage Viewport (16:9) */}
-        <div className="relative aspect-[16/9] w-full bg-canvas overflow-hidden">
+        {/* Stage Viewport */}
+        <div className="relative aspect-[16/10] sm:aspect-[16/9] w-full bg-canvas overflow-hidden">
           <img
             src={`/demo/poster-${locale}-light.jpg`}
             alt={copy.posterAlt}

@@ -1,4 +1,4 @@
-export type Locale = "en" | "zh";
+export type Locale = "en" | "zh" | "ja" | "ko";
 
 export interface PrivacySectionCopy {
   id: string;
@@ -27,6 +27,7 @@ export interface InstallGuideStep {
 export interface SiteCopy {
   locale: Locale;
   localeLabel: string;
+  localeShortLabel: string;
   htmlLang: string;
   meta: {
     homeTitle: string;
@@ -53,8 +54,8 @@ export interface SiteCopy {
     download: string;
     changelog: string;
     privacy: string;
-    support: string;
     installCta: string;
+    languageLabel: string;
     themeToDark: string;
     themeToLight: string;
     menu: string;
@@ -62,8 +63,6 @@ export interface SiteCopy {
   hero: {
     headline: string;
     subcopy: string;
-    privacyCta: string;
-    termsCta: string;
   };
   smartDownload: {
     defaultLabel: string;
@@ -72,6 +71,15 @@ export interface SiteCopy {
       macos: Record<"aarch64" | "x86_64", string>;
       windows: Record<"aarch64" | "x86_64", string>;
       linux: Record<"aarch64" | "x86_64", string>;
+    };
+    macosNotice: {
+      title: string;
+      body: string;
+      command: string;
+      copyLabel: string;
+      copiedLabel: string;
+      guideLabel: string;
+      dismissLabel: string;
     };
   };
   home: {
@@ -88,20 +96,18 @@ export interface SiteCopy {
     providers: {
       title: string;
       subtitle: string;
-      pauseLabel: string;
-      playLabel: string;
+      moreNote: string;
       items: Array<{ id: string; label: string }>;
     };
     features: {
       title: string;
+      subtitle: string;
       interactiveBadge: string;
-      items: Array<{
-        key: "tiers" | "learns" | "cleanup" | "local" | "assistant";
-        title: string;
-        body: string;
-      }>;
-      showcase: {
-        tiers: {
+      pillars: {
+        triage: {
+          index: string;
+          title: string;
+          body: string;
           allTab: string;
           labels: Record<"instant" | "digest" | "silent", string>;
           messages: Array<{
@@ -111,16 +117,40 @@ export interface SiteCopy {
             time: string;
             verdict: string;
           }>;
-        };
-        learns: {
-          from: string;
-          senderEmail: string;
-          subject: string;
-          promptLabel: string;
-          defaultTier: "instant" | "digest" | "silent";
+          learnPrompt: string;
+          learnSender: string;
+          learnDefaultTier: "instant" | "digest" | "silent";
           learnedTemplate: string;
         };
-        cleanup: {
+        language: {
+          index: string;
+          title: string;
+          body: string;
+          tabs: {
+            original: string;
+            translated: string;
+            reply: string;
+          };
+          sender: string;
+          senderEmail: string;
+          time: string;
+          originalLangBadge: string;
+          originalSubject: string;
+          originalBody: string;
+          translatedLangBadge: string;
+          translatedSubject: string;
+          translatedBody: string;
+          summaryTitle: string;
+          summaryBullets: string[];
+          replyBadge: string;
+          replyToLabel: string;
+          replyDraft: string;
+          replySendNote: string;
+        };
+        approval: {
+          index: string;
+          title: string;
+          body: string;
           batches: Array<{
             id: string;
             label: string;
@@ -133,18 +163,7 @@ export interface SiteCopy {
           emptyAction: string;
           confirmedTitle: string;
           confirmedNote: string;
-          resetBtn: string;
-        };
-        local: {
-          deviceLabel: string;
-          deviceSub: string;
-          badge: string;
-          providers: Array<{ id: string; label: string }>;
-        };
-        assistant: {
-          prompt: string;
-          readResultTitle: string;
-          readResultBadge: string;
+          assistantPrompt: string;
           pendingTitle: string;
           pendingBadge: string;
           confirmBtn: string;
@@ -153,11 +172,30 @@ export interface SiteCopy {
           rejectedMsg: string;
           resetBtn: string;
         };
+        privacy: {
+          index: string;
+          title: string;
+          body: string;
+          deviceLabel: string;
+          deviceSub: string;
+          badge: string;
+          providers: Array<{ id: string; label: string }>;
+          tiers: {
+            freeTitle: string;
+            freeBadge: string;
+            freeBody: string;
+            managedTitle: string;
+            managedBadge: string;
+            managedBody: string;
+          };
+        };
       };
     };
     install: {
       title: string;
       subtitle: string;
+      cliHint: string;
+      cliLinkLabel: string;
       commandLabel: string;
       tabs: {
         unix: string;
@@ -167,6 +205,12 @@ export interface SiteCopy {
       copy: string;
       copied: string;
       allPackages: string;
+    };
+    founderNote: {
+      eyebrow: string;
+      title: string;
+      paragraphs: string[];
+      signature: string;
     };
     faq: {
       title: string;
@@ -203,6 +247,7 @@ export interface SiteCopy {
     detectedLabel: string;
     downloadBtn: string;
     otherFormatsLabel: string;
+    cliToggleLabel: string;
     allPlatformsToggleShow: string;
     allPlatformsToggleHide: string;
     verifyTitle: string;
@@ -231,6 +276,8 @@ export interface SiteCopy {
     bundledBadge: string;
     prereleaseBadge: string;
     stableBadge: string;
+    showAllLabel: string;
+    hideAllLabel: string;
     viewOnGithub: string;
     emptyState: string;
     sectionLabels: {

@@ -1,0 +1,85 @@
+{
+  "labels": {
+    "inbox": "전체 메일",
+    "starred": "별표 표시됨",
+    "archive": "보관함",
+    "spam": "스팸함",
+    "trash": "휴지통",
+    "sent": "보낸편지함",
+    "drafts": "임시보관함",
+    "all": "전체 메일"
+  },
+  "empty": {
+    "inbox": {
+      "title": "받은편지함이 비어 있습니다",
+      "description": "현재 필터와 일치하는 메일이 없습니다. 필터를 지우거나 모든 계정을 동기화하세요."
+    },
+    "starred": {
+      "title": "별표 표시된 메일이 없습니다",
+      "description": "중요한 메일에 별표를 표시하면 이곳에서 빠르게 찾을 수 있습니다."
+    },
+    "archive": {
+      "title": "보관된 메일이 없습니다",
+      "description": "e 키나 보관 작업으로 정리한 메일이 이곳에 저장됩니다."
+    },
+    "spam": {
+      "title": "스팸함이 비어 있습니다",
+      "description": "스팸으로 표시된 메일이 이곳에 나타나며 언제든지 받은편지함으로 복원할 수 있습니다."
+    },
+    "trash": {
+      "title": "휴지통이 비어 있습니다",
+      "description": "휴지통으로 이동한 메일은 받은편지함으로 복원하거나 검토 후 영구 삭제할 수 있습니다."
+    },
+    "all": {
+      "title": "메일이 없습니다",
+      "description": "현재 필터와 일치하는 메일이 없습니다."
+    }
+  },
+  "sidebar": {
+    "tagline": "조용한 메일",
+    "compose": "메일 쓰기",
+    "composeTooltip": "새 메일 쓰기",
+    "countModeUnread": "읽지 않은 메일 수 표시 중 (클릭하여 전체 수 보기)",
+    "countModeTotal": "전체 메일 수 표시 중 (클릭하여 읽지 않은 수 보기)",
+    "switchLight": "라이트 테마로 전환",
+    "switchDark": "다크 테마로 전환",
+    "switchSystem": "시스템 테마 따르기",
+    "switchLightTooltip": "라이트 테마",
+    "switchDarkTooltip": "다크 테마",
+    "switchSystemTooltip": "시스템 테마 따르기",
+    "commandPalette": "명령어 팔레트 및 검색",
+    "commandPaletteTooltip": "명령어 팔레트 및 검색 (⌘K)",
+    "navLabel": "Tuulik 탐색",
+    "accountsGroup": "메일함",
+    "addAccount": "계정 추가",
+    "unifiedInboxTooltipUnread": "전체 메일 (안 읽음 {{count}})",
+    "unifiedInboxTooltipTotal": "전체 메일 (전체 {{count}})",
+    "accountsLoading": "계정 불러오는 중",
+    "folderTooltipCount": "{{label}} ({{count}})",
+    "expandFolderAria": "{{label}} 계정 펼치기",
+    "collapseFolderAria": "{{label}} 계정 접기",
+    "folderAccountTooltip": "{{account}} ({{email}}) · {{label}} ({{count}})",
+    "emptyFolderAccounts": "연결된 계정 없음",
+    "categoriesGroup": "카테고리",
+    "addCategoryAria": "AI 카테고리 추가",
+    "addCategoryShort": "추가",
+    "editCategoryAria": "카테고리 편집: {{name}}",
+    "deleteCategoryAria": "카테고리 삭제: {{name}}",
+    "editCategoryActionAria": "카테고리 편집",
+    "deleteCategoryActionAria": "카테고리 삭제",
+    "notificationsButtonAria": "알림 정책 설정",
+    "notificationsShort": "정책",
+    "categoriesLoading": "카테고리 불러오는 중",
+    "categoryTooltip": "{{name}} · {{urgency}} (안 읽음 {{count}})",
+    "categoryTooltipTotal": "{{name}} · {{urgency}} (전체 {{count}})",
+    "categoryUnreadAria": "{{name}} 안 읽음 {{count}}",
+    "categoryTotalAria": "{{name}} 전체 {{count}}",
+    "contextMenu": {
+      "edit": "계정 설정 편집",
+      "sync": "지금 동기화",
+      "reauthorize": "재인증",
+      "delete": "계정 삭제"
+    },
+    "settings": "설정"
+  }
+}

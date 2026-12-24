@@ -2,9 +2,11 @@ import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import test from "node:test";
 import { en } from "../src/i18n/en.ts";
+import { ja } from "../src/i18n/ja.ts";
+import { ko } from "../src/i18n/ko.ts";
 import { zh } from "../src/i18n/zh.ts";
 
-const LOCALES = { en, zh };
+const LOCALES = { en, zh, ja, ko };
 
 function readRepoFile(relativePath) {
   return readFileSync(new URL(`../${relativePath}`, import.meta.url), "utf8");
@@ -15,7 +17,7 @@ function assertNonEmptyString(value, label) {
   assert.ok(value.trim().length > 0, `${label} must be non-empty`);
 }
 
-test("2-locale SEO and Privacy Policy metadata fields are non-empty", () => {
+test("4-locale SEO, Privacy Policy, and business-model metadata fields are valid", () => {
   for (const [locale, copy] of Object.entries(LOCALES)) {
     assertNonEmptyString(copy.meta.homeTitle, `${locale}.meta.homeTitle`);
     assertNonEmptyString(copy.meta.privacyTitle, `${locale}.meta.privacyTitle`);
@@ -23,10 +25,19 @@ test("2-locale SEO and Privacy Policy metadata fields are non-empty", () => {
     assertNonEmptyString(copy.meta.downloadTitle, `${locale}.meta.downloadTitle`);
     assertNonEmptyString(copy.meta.changelogTitle, `${locale}.meta.changelogTitle`);
     assert.ok(copy.privacyPage.sections.length >= 6, `${locale} privacy sections >= 6`);
+    const privacyJson = JSON.stringify(copy.privacyPage);
+    assert.ok(
+      privacyJson.includes("Sentry"),
+      `${locale} privacy policy must disclose Sentry diagnostics`,
+    );
+    assert.ok(
+      privacyJson.includes("https://mail.google.com/"),
+      `${locale} privacy policy must disclose mail.google.com scope`,
+    );
   }
 });
 
-test("Built dist/ outputs include llms.txt, sitemap, FAQPage JSON-LD, redirects, and Google Limited Use disclosure", () => {
+test("Built dist/ outputs include llms.txt, 4-locale sitemap, FAQPage JSON-LD, redirects, and Google Limited Use disclosure", () => {
   const builtDir = existsSync(new URL("../dist/client/index.html", import.meta.url))
     ? "dist/client"
     : null;
@@ -34,17 +45,17 @@ test("Built dist/ outputs include llms.txt, sitemap, FAQPage JSON-LD, redirects,
 
   const llms = readRepoFile(`${builtDir}/llms.txt`);
   assert.ok(llms.startsWith("# Tuulik"), "llms.txt must start with # Tuulik");
+  assert.ok(llms.includes("Sentry"), "llms.txt must disclose Sentry diagnostics");
+  assert.ok(llms.includes("/ja/"), "llms.txt must list /ja/");
+  assert.ok(llms.includes("/ko/"), "llms.txt must list /ko/");
 
   const sitemap = readRepoFile(`${builtDir}/sitemap.xml`);
-  assert.ok(
-    sitemap.includes("https://tuulik.jsonlee12138.com/privacy/"),
-    "sitemap must include /privacy/",
-  );
-  assert.ok(
-    sitemap.includes("https://tuulik.jsonlee12138.com/terms/"),
-    "sitemap must include /terms/",
-  );
-  assert.ok(sitemap.includes("https://tuulik.jsonlee12138.com/zh/"), "sitemap must include /zh/");
+  for (const route of ["/privacy/", "/terms/", "/zh/", "/ja/", "/ko/"]) {
+    assert.ok(
+      sitemap.includes(`https://tuulik.jsonlee12138.com${route}`),
+      `sitemap must include ${route}`,
+    );
+  }
   assert.ok(!sitemap.includes("/demo/"), "sitemap must not include /demo/");
 
   assert.ok(
@@ -63,6 +74,7 @@ test("Built dist/ outputs include llms.txt, sitemap, FAQPage JSON-LD, redirects,
     enPrivacy.includes("https://mail.google.com/"),
     "privacy/index.html must disclose mail.google.com scope",
   );
+  assert.ok(enPrivacy.includes("Sentry"), "privacy/index.html must disclose Sentry diagnostics");
 
   const enHome = readRepoFile(`${builtDir}/index.html`);
   assert.ok(
@@ -80,4 +92,7 @@ test("Built dist/ outputs include llms.txt, sitemap, FAQPage JSON-LD, redirects,
     zhHome.includes("wechat-reward.jpg") || zhHome.includes("data-wechat-open"),
     "zh/index.html must include WeChat reward QR or dialog trigger",
   );
+
+  assert.ok(existsSync(new URL(`../${builtDir}/ja/index.html`, import.meta.url)));
+  assert.ok(existsSync(new URL(`../${builtDir}/ko/index.html`, import.meta.url)));
 });

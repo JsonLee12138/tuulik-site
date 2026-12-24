@@ -1,3 +1,5 @@
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { QueryClient } from "@tanstack/react-query";
 import {
   Outlet,
   createMemoryHistory,
@@ -9,10 +11,7 @@ import {
 import { DemoTourBridge } from "@/components/demo/demo-tour-bridge";
 import { AppProviders } from "@/components/providers";
 import { SettingsPage } from "@/components/settings/settings-page";
-import {
-  parseSettingsTab,
-  type SettingsTab,
-} from "@/components/settings/settings-tabs";
+import { parseSettingsTab, type SettingsTab } from "@/components/settings/settings-tabs";
 import { GlobalAppUpdateDialogHost } from "@/components/workbench/app-update-dialog";
 import { GlobalApprovalDialogHost } from "@/components/workbench/approval-confirm-dialog";
 import { GlobalExternalLinkDialogHost } from "@/components/workbench/external-link-confirm-dialog";
@@ -21,24 +20,28 @@ import { GlobalReauthorizeDialogHost } from "@/components/workbench/reauthorize-
 import { TuulikWorkbench } from "@/components/workbench/tuulik-workbench";
 import { NotificationNavigationProvider } from "@/contexts/notification-navigation";
 import { useDaemonEvents } from "@/hooks/use-daemon-events";
+import { i18n, normalizeSupportedLocale, type SupportedLocale } from "@/lib/i18n";
+import { BrowserMockTransport } from "@/services/transport/browser-mock-transport";
+import { createLocalizedDemoMockOptions } from "@/services/transport/demo-mock-presets";
 
 function DaemonEventsBridge() {
   useDaemonEvents();
   return null;
 }
 
-function resolveInitialLocale(): "zh-CN" | "en" {
+function resolveInitialLocale(): SupportedLocale {
   if (typeof window === "undefined") {
-    return "zh-CN";
-  }
-  const param = new URLSearchParams(window.location.search).get("lang");
-  if (param === "en") {
     return "en";
   }
-  if (param === "zh" || param === "zh-CN") {
-    return "zh-CN";
+  const param = new URLSearchParams(window.location.search).get("lang");
+  if (param) {
+    return normalizeSupportedLocale(param);
   }
-  return window.localStorage.getItem("tuulik.locale") === "en" ? "en" : "zh-CN";
+  const saved = window.localStorage.getItem("tuulik.locale");
+  if (saved && saved !== "system") {
+    return normalizeSupportedLocale(saved);
+  }
+  return "en";
 }
 
 function resolveInitialTheme(): "light" | "dark" | "system" {
@@ -60,9 +63,47 @@ function isTourSuppressedFromUrl(): boolean {
 }
 
 function RootLayout() {
+  const [activeLocale, setActiveLocale] = useState<SupportedLocale>(resolveInitialLocale);
+
+  useEffect(() => {
+    const handleLanguageChanged = (lng: string) => {
+      const normalized = normalizeSupportedLocale(lng);
+      setActiveLocale((prev) => (prev === normalized ? prev : normalized));
+    };
+    i18n.on("languageChanged", handleLanguageChanged);
+    return () => {
+      i18n.off("languageChanged", handleLanguageChanged);
+    };
+  }, []);
+
+  const transport = useMemo(
+    () => new BrowserMockTransport(createLocalizedDemoMockOptions(activeLocale)),
+    [activeLocale],
+  );
+
+  const queryClient = useMemo(
+    () =>
+      new QueryClient({
+        defaultOptions: {
+          queries: {
+            retry: 1,
+            refetchOnWindowFocus: false,
+          },
+        },
+      }),
+    [activeLocale],
+  );
+
+  const handleLocaleChange = useCallback((next: SupportedLocale) => {
+    setActiveLocale(next);
+  }, []);
+
   return (
     <AppProviders
-      defaultLanguage={resolveInitialLocale()}
+      key={activeLocale}
+      queryClient={queryClient}
+      transport={transport}
+      defaultLanguage={activeLocale}
       defaultThemePreference={resolveInitialTheme()}
     >
       <DaemonEventsBridge />
@@ -73,7 +114,7 @@ function RootLayout() {
         <GlobalExternalLinkDialogHost />
         <GlobalAppUpdateDialogHost />
         <OnboardingTourController autoStartEnabled={!isTourSuppressedFromUrl()} />
-        <DemoTourBridge />
+        <DemoTourBridge onLocaleChange={handleLocaleChange} />
       </NotificationNavigationProvider>
     </AppProviders>
   );
@@ -146,11 +187,7 @@ const credentialsRoute = createRoute({
   component: CredentialsRedirectRoute,
 });
 
-const routeTree = rootRoute.addChildren([
-  indexRoute,
-  settingsRoute,
-  credentialsRoute,
-]);
+const routeTree = rootRoute.addChildren([indexRoute, settingsRoute, credentialsRoute]);
 
 export const demoRouter = createRouter({
   routeTree,

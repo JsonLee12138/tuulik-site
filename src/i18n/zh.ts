@@ -2,12 +2,13 @@ import type { SiteCopy } from "./types";
 
 export const zh: SiteCopy = {
   locale: "zh",
-  localeLabel: "中文",
+  localeLabel: "简体中文",
+  localeShortLabel: "中文",
   htmlLang: "zh-CN",
   meta: {
-    homeTitle: "Tuulik (风铃) — 只在重要时响起的开源桌面邮箱",
+    homeTitle: "Tuulik (风铃) — 安静的邮箱，懂你的本地 AI",
     homeDescription:
-      "免费开源的桌面邮件客户端，支持 macOS、Windows 与 Linux，直连 Gmail、Outlook、iCloud、QQ 邮箱与网易 163/126。重要邮件即时提醒，其余自动归类，邮件和账号凭据只保存在你的电脑上。",
+      "免费开源的桌面邮件客户端，内置本地 AI，支持 Gmail、Outlook、iCloud、QQ 邮箱、网易 163/126 与任意 IMAP。自动归类重要与杂音、摘要与跨语翻译、起草回复，写操作先经你确认；邮件只保存在你的电脑上。",
     downloadTitle: "下载 Tuulik — macOS、Windows 与 Linux 桌面端安装包",
     downloadDescription:
       "下载 Tuulik 最新桌面端安装包（macOS Apple 芯片 / Intel、Windows、Linux）并查看安装步骤与 SHA-256 校验文件；移动端正在规划中。",
@@ -15,20 +16,20 @@ export const zh: SiteCopy = {
     changelogDescription: "Tuulik 桌面端版本发布历史与功能更新记录，同步自 GitHub。",
     privacyTitle: "隐私权政策 — Tuulik",
     privacyDescription:
-      "Tuulik 隐私权政策与 Google API Services User Data Policy（Limited Use 受限使用）合规声明：本地优先存储、系统钥匙串加密、零云端中转。",
+      "Tuulik 隐私权政策与 Google API Services User Data Policy（Limited Use 受限使用）合规声明：本地优先存储、系统钥匙串加密、零邮件中转、可关闭的脱敏崩溃诊断。",
     termsTitle: "服务条款 — Tuulik",
     termsDescription: "Tuulik 桌面端邮件客户端开源许可（GPL-3.0）与服务条款说明。",
     keywords:
-      "Tuulik, tuulik, 风铃邮箱, Gmail 客户端, QQ 邮箱电脑版, 163 邮箱客户端, Outlook 客户端, 免费邮件客户端, 隐私邮箱, 桌面邮件客户端, Mac 邮件客户端, Windows 邮件客户端",
-    ogImageAlt: "Tuulik (风铃) — 只在重要时响起的邮箱",
+      "Tuulik, tuulik, 风铃邮箱, AI 邮件客户端, 本地 AI 邮箱, 邮件翻译, Gmail 客户端, QQ 邮箱电脑版, 163 邮箱客户端, Outlook 客户端, 免费邮件客户端, 隐私邮箱, 桌面邮件客户端",
+    ogImageAlt: "Tuulik (风铃) — 安静的邮箱，懂你的本地 AI",
     applicationSubCategory: "电子邮件与效率客户端",
     alternateNames: ["tuulik", "Tuulik Mail", "风铃"],
     featureList: [
-      "三档风铃通知：即时提醒、平静摘要、静默归档",
-      "把 Gmail、Outlook、iCloud、QQ、网易 163、飞书等邮箱收进一个应用",
-      "越用越懂你：每次调整分类都会在本地记住",
-      "按发件人批量预览并清理旧邮件，白名单发件人始终受保护",
-      "邮件与账号凭据只保存在你的电脑上，由系统钥匙串保护",
+      "三档风铃通知：即时提醒、平静摘要、静默归档，点一次就在本地记住",
+      "跨语邮件摘要、对照翻译与可编辑回复草稿",
+      "批量清理与归档删除必须先经过你的确认卡片",
+      "支持 Gmail、Outlook、iCloud、QQ、网易 163、飞书等邮箱",
+      "桌面端免费开源，自带本地 AI 与系统钥匙串加密",
     ],
   },
   nav: {
@@ -39,18 +40,16 @@ export const zh: SiteCopy = {
     download: "下载",
     changelog: "更新日志",
     privacy: "隐私政策",
-    support: "打赏",
     installCta: "下载",
+    languageLabel: "语言",
     themeToDark: "切换深色模式",
     themeToLight: "切换浅色模式",
     menu: "切换导航菜单",
   },
   hero: {
-    headline: "只在重要时响起的邮箱。",
+    headline: "安静的邮箱，懂你的本地 AI。",
     subcopy:
-      "Tuulik 是免费开源的桌面邮件客户端，把 Gmail、Outlook、QQ、163 等邮箱收进一个安静的应用。重要邮件即时提醒，其余自动归类；邮件和账号凭据只保存在你的电脑上。",
-    privacyCta: "隐私权政策",
-    termsCta: "服务条款",
+      "把 Gmail、Outlook、iCloud、QQ、163 等邮箱收进一个安静的桌面应用。自动分辨重要邮件与杂音，帮你摘要、翻译外语长信并起草回复；归档和删除永远先经你确认。客户端免费开源，支持本地 AI 免费使用，邮件只保存在你的电脑上。",
   },
   smartDownload: {
     defaultLabel: "下载 Tuulik",
@@ -73,23 +72,31 @@ export const zh: SiteCopy = {
         x86_64: "x64",
       },
     },
+    macosNotice: {
+      title: "macOS 首次打开小提示",
+      body: "macOS 版暂未经过 Apple 公证。拖进「应用程序」后如提示无法打开，在终端运行一次即可：",
+      command: "xattr -dr com.apple.quarantine /Applications/Tuulik.app",
+      copyLabel: "复制命令",
+      copiedLabel: "已复制",
+      guideLabel: "安装说明",
+      dismissLabel: "关闭",
+    },
   },
   home: {
     titleStrip: {
-      otherPlatforms: "其他平台",
+      otherPlatforms: "其他平台与安装说明",
     },
     demo: {
       windowTitle: "Tuulik · 风铃邮箱",
       sampleBadge: "交互演示 · 示例数据",
       restartTour: "重新开始引导",
-      desktopOnlyNote: "在电脑上打开即可交互体验",
-      posterAlt: "Tuulik 桌面客户端界面：左侧为邮箱目录，中间为分级邮件列表，右侧为阅读窗口",
+      desktopOnlyNote: "在电脑上打开即可体验完整交互演示",
+      posterAlt: "Tuulik 桌面客户端界面：左侧为邮箱目录，中间为智能分级邮件列表，右侧为阅读窗口",
     },
     providers: {
-      title: "支持你常用的邮箱",
-      subtitle: "直连官方服务器，把多个邮箱收进一个安静的应用",
-      pauseLabel: "暂停旋转动画",
-      playLabel: "继续旋转动画",
+      title: "直连你常用的邮箱",
+      subtitle: "官方协议加密直连，不转发、不经手第三方服务器。",
+      moreNote: "同时支持 Yahoo Mail、Naver Mail、新浪邮箱、139 邮箱及任意标准 IMAP 邮箱。",
       items: [
         { id: "gmail", label: "Gmail" },
         { id: "outlook", label: "Outlook" },
@@ -99,43 +106,18 @@ export const zh: SiteCopy = {
         { id: "feishu", label: "飞书" },
         { id: "alimail_qiye", label: "阿里邮箱" },
         { id: "fastmail", label: "Fastmail" },
-        { id: "sina", label: "新浪" },
-        { id: "mail_139", label: "139 邮箱" },
-        { id: "custom", label: "任意 IMAP 邮箱" },
+        { id: "custom", label: "任意 IMAP" },
       ],
     },
     features: {
-      title: "安静，但不错过任何重要的事。",
-      interactiveBadge: "可交互预览",
-      items: [
-        {
-          key: "tiers",
-          title: "只有重要的邮件才会响铃",
-          body: "验证码、安全提醒和重要联系人即时提醒你；工作动态汇总成摘要；广告和订阅静默归档。",
-        },
-        {
-          key: "learns",
-          title: "越用越懂你",
-          body: "把一封邮件换个分类，Tuulik 就会记住，下次同类邮件自动归好——全部在你的电脑上完成。",
-        },
-        {
-          key: "cleanup",
-          title: "一次清掉成堆的旧邮件",
-          body: "按发件人或类型筛出促销和通知，先预览再清理；加入白名单的发件人始终受保护。",
-        },
-        {
-          key: "local",
-          title: "邮件只存在你的电脑上",
-          body: "Tuulik 直接连接你的邮箱，没有中转服务器。账号凭据加密保存在本机，由系统钥匙串保护。",
-        },
-        {
-          key: "assistant",
-          title: "内置 AI 小助手与 A2UI 卡片，但由你做主",
-          body: "右下角悬浮小助手自动感知当前邮件或整串会话，支持总结、翻译、起草回复与生成分类规则；归档、删除等写操作必须经过你的确认卡片授权。",
-        },
-      ],
-      showcase: {
-        tiers: {
+      title: "真正帮上忙的 AI，没有多余的打扰。",
+      subtitle: "为每天处理大量邮件的人设计——不用折腾复杂规则，也不用反复复制粘贴到对话框。",
+      interactiveBadge: "可试玩",
+      pillars: {
+        triage: {
+          index: "01",
+          title: "只有重要的邮件才会响铃，点一下就懂你",
+          body: "验证码、安全提醒和重要联系人即时提醒你；工作动态汇总成摘要；广告和订阅静默归档。换一次分类，Tuulik 就会在本地记住同类邮件。",
           allTab: "全部",
           labels: {
             instant: "即时响铃",
@@ -145,8 +127,8 @@ export const zh: SiteCopy = {
           messages: [
             {
               tier: "instant",
-              from: "Alice Chen",
-              subject: "Re: Q1 桌面端发布清单确认",
+              from: "林致远",
+              subject: "Re: Q1 客户方案与合同最终确认",
               time: "2 分钟前",
               verdict: "立即响铃",
             },
@@ -179,16 +161,46 @@ export const zh: SiteCopy = {
               verdict: "静默归档",
             },
           ],
-        },
-        learns: {
-          from: "云服务账单与活动",
-          senderEmail: "billing@cloud.example",
-          subject: "本月账单明细与优惠推荐",
-          promptLabel: "点一下调整此类邮件今后的提醒方式",
-          defaultTier: "silent",
+          learnPrompt: "点一下调整此类邮件今后的提醒方式：",
+          learnSender: "billing@cloud.example",
+          learnDefaultTier: "silent",
           learnedTemplate: "已记住 · 今后来自 {sender} 的邮件将自动归入「{tier}」",
         },
-        cleanup: {
+        language: {
+          index: "02",
+          title: "外语邮件直接看懂、提炼要点、一键起草回复",
+          body: "打开一封英文或日韩商务长信，立刻看到中文摘要与对照翻译，并生成可编辑的回复草稿——不用在翻译工具和邮箱之间来回切换。",
+          tabs: {
+            original: "原文（英文）",
+            translated: "摘要与译文",
+            reply: "回复草稿",
+          },
+          sender: "Sarah Jenkins · Northstar",
+          senderEmail: "sarah@northstar.example",
+          time: "14 分钟前",
+          originalLangBadge: "English",
+          originalSubject: "Updated Q1 timeline & contract sign-off for the joint launch",
+          originalBody:
+            "Hi Alex,\n\nThanks again for the productive call earlier this week. I've attached the revised Q1 launch timeline and cost estimate. If everything looks good on your side, we can finalize the agreement by Friday.",
+          translatedLangBadge: "已译为中文",
+          translatedSubject: "联合发布项目 Q1 最新排期与合同确认",
+          translatedBody:
+            "Hi Alex，\n\n感谢本周早些时候的高效沟通。附件是我们修订后的 Q1 发布排期与费用估算。如果贵方确认无误，我们可以在本周五前完成最终协议签署。",
+          summaryTitle: "关键要点",
+          summaryBullets: [
+            "请确认附件中的 Q1 修订排期与费用估算",
+            "周五前确认即可推进最终协议签署",
+          ],
+          replyBadge: "草稿已就绪 · 发送前由你审核",
+          replyToLabel: "收件人：Sarah Jenkins <sarah@northstar.example>",
+          replyDraft:
+            "Hi Sarah,\n\nThanks for sending over the revised timeline and estimate. I'll review the details today and confirm with you by Thursday so we can stay on schedule for Friday.\n\nBest,\nAlex",
+          replySendNote: "Tuulik 绝不会擅自发信——你可以修改后再点击发送。",
+        },
+        approval: {
+          index: "03",
+          title: "AI 帮你清理杂物，但永远先问过你",
+          body: "无论是汇总未读发票，还是清理成百上千封旧促销：只读整理立刻完成，白名单发件人始终受保护，任何归档、退订或删除都必须经过你的确认卡片。",
           batches: [
             {
               id: "promos",
@@ -209,36 +221,46 @@ export const zh: SiteCopy = {
           emptyAction: "请选择要清理的批次",
           confirmedTitle: "已进入安全清理确认",
           confirmedNote: "所有清理都会先给你预览确认，白名单发件人始终受保护。",
+          assistantPrompt: "把上周那 14 封促销周刊归档掉",
+          pendingTitle: "归档这 14 封促销邮件",
+          pendingBadge: "待你确认",
+          confirmBtn: "确认执行",
+          rejectBtn: "取消",
+          approvedMsg: "已执行 · 14 封促销邮件已归档。",
+          rejectedMsg: "已取消 · 你的邮箱未做任何改动。",
           resetBtn: "重置",
         },
-        local: {
+        privacy: {
+          index: "04",
+          title: "隐私留在本地。软件免费，AI 随你选。",
+          body: "Tuulik 通过加密 TLS/SSL 直连你的邮箱服务商，没有任何邮件中转服务器。内置本地 AI 或自配 API Key 免费使用；不想折腾配置的用户，也可以期待即将推出的可选官方托管 AI 服务。",
           deviceLabel: "你的电脑",
-          deviceSub: "本地邮件库 · 系统钥匙串保护",
-          badge: "直连加密 · 零中转服务器",
+          deviceSub: "本地邮件库 · 系统钥匙串加密",
+          badge: "直连加密 · 零邮件中转服务器",
           providers: [
             { id: "gmail", label: "Gmail" },
             { id: "outlook", label: "Outlook" },
             { id: "qq", label: "QQ 邮箱" },
             { id: "netease_163", label: "网易 163" },
           ],
-        },
-        assistant: {
-          prompt: "总结当前会话中的报销与发票邮件，并翻译英文附件说明",
-          readResultTitle: "已整理 3 封未读发票（共 ¥2,840）并生成中文译文",
-          readResultBadge: "A2UI 摘要 · 只读完成",
-          pendingTitle: "归档这 14 封促销邮件",
-          pendingBadge: "确认卡片 · 待授权",
-          confirmBtn: "确认执行",
-          rejectBtn: "取消",
-          approvedMsg: "已执行 · 14 封促销邮件已归档。",
-          rejectedMsg: "已取消 · 你的邮箱未做任何改动。",
-          resetBtn: "再试一次",
+          tiers: {
+            freeTitle: "桌面客户端 + 本地 AI / 自配 Key",
+            freeBadge: "免费开源",
+            freeBody:
+              "全部核心邮箱功能、内置本地模型与自配 API Key 均可基于 GPL-3.0 协议免费使用。",
+            managedTitle: "官方托管 AI 服务（可选）",
+            managedBadge: "即将推出",
+            managedBody:
+              "面向不想下载模型或管理 Key 的用户，开箱即用享受摘要、翻译与草稿生成（按需付费）。",
+          },
         },
       },
     },
     install: {
-      title: "下载 Tuulik",
-      subtitle: "免费 · 开源 · 支持 macOS、Windows 与 Linux",
+      title: "让收件箱安静下来",
+      subtitle: "免费桌面客户端，支持 macOS、Windows 与 Linux，一分钟连上你的第一个邮箱。",
+      cliHint: "习惯用命令行安装？",
+      cliLinkLabel: "前往下载页查看命令与校验文件",
       commandLabel: "或者用一行命令安装（自动选择适合你电脑的版本）",
       tabs: {
         unix: "macOS · Linux",
@@ -249,61 +271,71 @@ export const zh: SiteCopy = {
       copied: "已复制",
       allPackages: "全部安装包与安装说明",
     },
+    founderNote: {
+      eyebrow: "为什么做 Tuulik",
+      title: "你的邮箱，不该绑架在一家公司能不能活下去上。",
+      paragraphs: [
+        "大多数 AI 邮箱都会要求你把全部邮件托管到第三方云端，再收一笔不低的月费来覆盖服务器账单。我想要的是相反的体验：一个在自己电脑上安静又好用的客户端，没有我的允许，邮件哪儿都不去。",
+        "因为 Tuulik 直连你的邮箱服务商、没有需要维持的邮件中转服务器，哪怕未来某一天我不再更新，你电脑上的客户端依然能正常收发邮件、不会“关服停用”。桌面端始终免费开源；后续推出的可选官方托管 AI 服务，会帮助项目长期稳定地做下去。",
+      ],
+      signature: "— JsonLee12138，Tuulik 开发者",
+    },
     faq: {
       title: "常见问题",
       items: [
         {
-          q: "Tuulik 免费吗？",
-          a: "完全免费，并以 GPL-3.0 协议开源，源代码在 GitHub 公开。没有订阅，也没有内购。",
+          q: "Tuulik 免费吗？怎么收费？",
+          a: "Tuulik 桌面端完全免费，并以 GPL-3.0 协议开源；你可以使用内置的本地 AI 或自行配置 API Key，同样免费。面向不想折腾模型下载与 Key 配置的用户，我们后续会推出可选的付费官方托管 AI 服务。",
+        },
+        {
+          q: "目前没有手机版怎么办？",
+          a: "iOS 与 Android 原生客户端正在规划中。在此期间，因为 Tuulik 在电脑上通过标准 IMAP 协议整理、归档和清理邮件，你在手机上继续打开 Gmail 或 Apple Mail 时，收件箱也会清爽很多。",
         },
         {
           q: "支持哪些邮箱？",
-          a: "Gmail / Google Workspace、Outlook / Microsoft 365、iCloud、Fastmail、QQ 邮箱、网易 163 / 126、阿里邮箱、钉钉与飞书邮箱、新浪邮箱、139 邮箱，以及其他支持 IMAP 的邮箱。",
-        },
-        {
-          q: "支持哪些系统？",
-          a: "macOS（Apple 芯片与 Intel）、Windows（x64 与 ARM64）、Linux（x64 与 ARM64，提供 .deb、.rpm、AppImage）。手机版正在规划中。",
+          a: "Gmail / Google Workspace、Outlook / Microsoft 365、iCloud、Fastmail、Yahoo Mail、Naver Mail、QQ 邮箱、网易 163 / 126、阿里邮箱、钉钉与飞书邮箱、新浪邮箱、139 邮箱，以及其他支持 IMAP 的邮箱。",
         },
         {
           q: "我的邮件存在哪里？",
-          a: "只存在你自己的电脑上。Tuulik 直接连接你的邮箱服务商，没有任何中转服务器；账号凭据加密后保存在本机，并由系统钥匙串保护。",
+          a: "只存在你自己的电脑上。Tuulik 直接连接你的邮箱服务商，没有任何邮件中转服务器；账号凭据加密后保存在本机，并由系统钥匙串保护。",
         },
         {
           q: "连接 Gmail 时申请的权限用来做什么？",
-          a: "只用于在你的电脑上收发、同步、搜索和整理邮件，以及显示你的账号邮箱地址。Tuulik 不读取你的通讯录、日历或云端硬盘，不会把 Google 数据用于广告或 AI 模型训练，也不会出售或分享给任何人。只有当你自己在设置里接入第三方 AI 服务并手动请求摘要或草稿时，那一封邮件的内容才会从你的电脑直接发送给你选择的服务。详见隐私政策。",
+          a: "只用于在你的电脑上收发、同步、搜索和整理邮件，以及显示你的账号邮箱地址。Tuulik 不读取你的通讯录、日历或云端硬盘，不会把 Google 数据用于广告或 AI 模型训练，也不会出售或分享给任何人。只有当你主动配置第三方 AI 服务并手动请求摘要、翻译或草稿时，那一封邮件的内容才会发往你选择的服务。详见隐私权政策。",
           link: {
             label: "隐私权政策",
             href: "/zh/privacy/",
           },
         },
         {
-          q: "会不停地弹通知吗？",
-          a: "不会。只有验证码、重要联系人等即时邮件会提醒你，其余汇总进摘要或静默归档，你也可以随时调整。",
+          q: "会收集统计数据或崩溃报告吗？",
+          a: "Tuulik 不收集任何行为分析、广告数据或邮件内容。为了排查崩溃与稳定性问题，客户端包含可选且严格脱敏的错误诊断（Sentry），仅发送白名单事件码，不含邮件内容与凭据，可随时在「设置 → 隐私」中关闭。",
         },
         {
           q: "macOS 提示「已损坏」或「无法验证开发者」怎么办？",
-          a: "Tuulik 的 macOS 版暂未经过 Apple 公证。把 Tuulik 拖进「应用程序」后，在终端运行 `xattr -dr com.apple.quarantine /Applications/Tuulik.app` 再打开即可；使用一行命令安装则不需要这一步。",
+          a: "Tuulik 的 macOS 版暂未经过 Apple 公证。把 Tuulik 拖进「应用程序」后，在终端运行 `xattr -dr com.apple.quarantine /Applications/Tuulik.app` 再打开即可；使用下载页的一行命令安装则不需要这一步。",
         },
       ],
     },
   },
   support: {
     eyebrow: "开源项目 · GPL-3.0",
-    title: "请我喝杯咖啡",
+    title: "支持 Tuulik",
     description:
-      "如果 Tuulik 让你的收件箱安静了一些，欢迎请我喝杯咖啡，你的支持是我持续维护的动力。",
+      "桌面端始终免费开源。如果 Tuulik 让你的收件箱安静了一些，欢迎请我喝杯咖啡，支持项目持续迭代。",
     kofiCta: "",
     kofiNote: "",
     wechatTrigger: "微信赞赏码",
     wechatModalTitle: "微信扫码 · 请我喝杯咖啡",
-    wechatHint: "使用微信扫一扫赞赏支持 · Tuulik 始终免费开源。",
+    wechatHint: "使用微信扫一扫自愿赞赏 · 后续官方托管 AI 将作为独立可选服务提供。",
     wechatAlt: "JsonLee 的微信赞赏码",
     closeLabel: "关闭",
   },
   downloadPage: {
     eyebrow: "桌面端发行版",
     title: "下载 Tuulik",
-    subtitle: "提供 macOS、Windows 与 Linux 原生桌面安装包。手机版（iOS / Android）正在规划中。",
+    subtitle:
+      "提供 macOS、Windows 与 Linux 免费开源桌面安装包。官方托管 AI 服务即将推出，移动端（iOS / Android）正在规划中。",
     channelStable: "正式版",
     channelBeta: "Beta 预览版",
     publishedLabel: "发布于",
@@ -311,6 +343,7 @@ export const zh: SiteCopy = {
     detectedLabel: "识别结果",
     downloadBtn: "立即下载",
     otherFormatsLabel: "同架构其他安装包格式",
+    cliToggleLabel: "习惯使用命令行安装？（macOS / Linux / Windows）",
     allPlatformsToggleShow: "展开全部平台与架构矩阵",
     allPlatformsToggleHide: "收起全部平台矩阵",
     verifyTitle: "校验安装包完整性",
@@ -322,7 +355,7 @@ export const zh: SiteCopy = {
     mobileRoadmapTitle: "移动端应用（iOS & Android）",
     mobileRoadmapBadge: "规划中",
     mobileRoadmapBody:
-      "Tuulik 当前仅发布桌面端，后续将推出 iOS 与 Android 客户端，延续本地优先、数据只存本机的体验。",
+      "Tuulik 当前发布桌面端。由于整理与清理结果会通过标准 IMAP 同步回邮箱，你现有的手机邮件应用现在就能更清爽；原生 iOS 与 Android 客户端将在后续推出。",
     mobileTargets: ["iOS（iPhone / iPad）— 规划中", "Android — 规划中"],
     sourceLabels: {
       "client-hints": "浏览器 Client Hints",
@@ -351,7 +384,7 @@ export const zh: SiteCopy = {
           },
           {
             title: "首次打开前解除隔离",
-            body: "Tuulik 暂未经过 Apple 公证，首次打开前请在「终端」运行下面这行命令，然后双击打开。使用一行命令安装则无需这一步。",
+            body: "Tuulik 暂未经过 Apple 公证，首次打开前请在「终端」运行下面这行命令，然后双击打开。使用上方命令行安装则无需这一步。",
             commands: ["xattr -dr com.apple.quarantine /Applications/Tuulik.app"],
           },
         ],
@@ -399,6 +432,8 @@ export const zh: SiteCopy = {
     bundledBadge: "构建快照数据",
     prereleaseBadge: "Beta",
     stableBadge: "正式版",
+    showAllLabel: "显示 Beta 与工程维护记录（{count}）",
+    hideAllLabel: "收起 Beta 与工程维护记录",
     viewOnGithub: "在 GitHub 查看发行页",
     emptyState: "暂无更新记录。",
     sectionLabels: {
@@ -412,7 +447,7 @@ export const zh: SiteCopy = {
     title: "隐私权政策",
     subtitle:
       "详细说明 Tuulik 桌面邮件客户端如何在你的本地设备上访问、使用、存储、保留和删除邮箱与 Google 账号数据。",
-    effectiveDate: "最近更新：2026 年 12 月 10 日",
+    effectiveDate: "最近更新：2026 年 12 月 24 日",
     limitedUseBadge: "遵守 Google API Services User Data Policy（Limited Use）",
     tocTitle: "目录",
     overview: {
@@ -431,8 +466,8 @@ export const zh: SiteCopy = {
           body: "Gmail 权限只用于在你的电脑上同步、阅读、搜索、整理和发送邮件，遵守 Google API 服务用户数据政策（含有限使用要求）；不用于广告或 AI 模型训练，不出售也不分享。",
         },
         {
-          title: "重要操作需要你确认",
-          body: "写信、归档、批量清理和删除账号数据等操作，都严格按你的明确指令或人工确认后执行，不会擅自改动你的邮箱。",
+          title: "透明且可关闭的崩溃诊断",
+          body: "零广告与行为追踪。脱敏崩溃诊断（Sentry）仅上报白名单错误码，绝不包含邮件内容与令牌，可随时在「设置 → 隐私」关闭。",
         },
       ],
     },
@@ -442,7 +477,7 @@ export const zh: SiteCopy = {
         heading: "1. 概述、应用主体与本地优先架构",
         paragraphs: [
           "本隐私权政策适用于开源桌面邮件客户端 Tuulik 及其官方网站 https://tuulik.jsonlee12138.com/（服务条款：https://tuulik.jsonlee12138.com/terms/），由开发者 JsonLee12138（联系邮箱：lijunsong2@gmail.com）维护。Tuulik 当前向 macOS、Windows 与 Linux 桌面端用户公开提供下载（iOS / Android 移动端正在规划中），访问本官网查看产品功能、下载安装包与阅读隐私政策完全公开，无需登录账号。",
-          "Tuulik 在你的本地计算机直接运行，并通过加密 TLS/SSL 连接直连你的邮箱服务商。Tuulik 不运营任何云端邮箱代理服务器、统计分析服务、广告追踪网络或存储你邮件与授权凭据的远程数据库。",
+          "Tuulik 在你的本地计算机直接运行，并通过加密 TLS/SSL 连接直连你的邮箱服务商。Tuulik 不运营任何云端邮箱代理服务器、行为统计分析服务、广告追踪网络或存储你邮件与授权凭据的远程数据库。为修复崩溃与稳定性问题，客户端包含可选且严格脱敏的错误诊断功能（Sentry，详见第 5 节），可随时在「设置 → 隐私」中关闭。",
         ],
       },
       {
@@ -481,10 +516,11 @@ export const zh: SiteCopy = {
       },
       {
         id: "sharing-ai",
-        heading: "5. 数据共享、第三方传输与可选 AI 服务说明",
+        heading: "5. 数据共享、崩溃诊断与可选 AI 服务说明",
         paragraphs: [
           "Tuulik 绝不向广告商、数据经纪商、分析服务商或任何第三方出售、出租、披露或共享你的邮件内容与 Google 用户数据。",
-          "默认启用的端侧规则过滤（L0）与本地 ONNX 决策模型（L1 Laya）完全离线运行于你的本机。仅当你主动在设置中配置外部生成式 AI 接口或本地 AI CLI 并显式触发某封邮件的摘要/草稿辅助时，该单次请求所需内容才会从你的设备直接发往你自选的端点。Tuulik 从不在开发者服务器留存 Google 用户数据，也不将其用于训练任何 AI 或机器学习模型。",
+          "可选崩溃与错误诊断（Sentry）：自 v1.4.0 起，Tuulik 通过单点限流的 Rust 出口向 Sentry 发送经过 PII 脱敏的诊断事件，仅包含白名单事件码、软件版本与操作系统信息。邮件主题、正文、附件、发件人/收件人地址与 OAuth 令牌会被严格剔除，绝不上传。你可以随时在「设置 → 隐私」中关闭此项（默认开启）。",
+          "默认启用的端侧规则过滤（L0）与本地推理模型（L1 Laya ONNX / 内置 llama-server Qwen 模型）完全离线运行于你的本机。仅当你主动配置外部生成式 AI 接口、本地 AI CLI 或未来可选的官方托管 AI 服务，并显式触发某封邮件的摘要、翻译或草稿辅助时，该单次请求所需内容才会被发送用于处理。Tuulik 从不将 Google 用户数据用于训练任何 AI 或机器学习模型。",
         ],
       },
       {
@@ -502,7 +538,7 @@ export const zh: SiteCopy = {
         id: "retention-deletion",
         heading: "7. 数据保留期限、本地删除与撤销授权",
         paragraphs: [
-          "数据保留政策：由于全部邮件缓存与令牌仅保存在用户本机，Tuulik 在开发者服务器上不保留任何用户数据（零云端留存）。本地数据仅在账号仍保留于客户端期间保存于你的电脑，一旦移除账号或清除本地目录即彻底删除。",
+          "数据保留政策：由于全部邮件缓存与令牌仅保存在用户本机，Tuulik 在开发者服务器上不保留任何用户邮件数据（零云端留存）。本地数据仅在账号仍保留于客户端期间保存于你的电脑，一旦移除账号或清除本地目录即彻底删除。",
           "你随时可以通过以下任意方式彻底删除数据或撤销授权：",
         ],
         bullets: [
@@ -546,7 +582,7 @@ export const zh: SiteCopy = {
         id: "user-responsibility",
         heading: "2. 本地运行与用户责任",
         paragraphs: [
-          "Tuulik 在你的本地设备运行，并由你的设备直接连接第三方邮箱服务商（如 Gmail、Outlook、iCloud、网易邮箱、QQ 邮箱等）及你自行配置的 AI 服务。",
+          "Tuulik 在你的本地设备运行，并由你的设备直接连接第三方邮箱服务商（如 Gmail、Outlook、iCloud、Fastmail、Yahoo、Naver、网易邮箱、QQ 邮箱等）及你自行配置的 AI 服务。",
           "你有责任妥善保管本地设备安全、遵守所连接邮箱服务商的使用规范，并在执行永久删除或发送邮件等不可逆操作前进行核对确认。",
         ],
       },
@@ -554,7 +590,7 @@ export const zh: SiteCopy = {
         id: "beta-disclaimer",
         heading: "3. 预览版与免责声明",
         paragraphs: [
-          "本软件按「现状」（AS IS）提供，不附带任何明示或暗示的担保。早期 Beta 版本迭代较快，重要往来邮件建议始终在邮箱服务商服务端保留备份。",
+          "本软件按「现状」（AS IS）提供，不附带任何明示或暗示的担保。早期版本迭代较快，重要往来邮件建议始终在邮箱服务商服务端保留备份。",
         ],
       },
       {
@@ -570,7 +606,7 @@ export const zh: SiteCopy = {
     logoAlt: "Tuulik 标志",
     etymologyTitle: "Tuulik · 风铃",
     etymologyBody:
-      "灵感源自爱沙尼亚语“风车 / 风铃”——风起时只在真正重要的时刻清脆响起，其余时间留给安静与专注。",
+      "源自爱沙尼亚语“风车”，中文取意“风铃”——风起时只在真正重要的时刻清脆响起，其余时间留给安静与专注。",
     groups: {
       product: "产品",
       legal: "隐私与条款",

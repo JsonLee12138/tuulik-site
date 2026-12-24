@@ -223,10 +223,10 @@ export interface BrowserMockTransportOptions {
 
 export const DEFAULT_MOCK_DAEMON_STATUS: DaemonStatus = {
   connected: true,
-  daemonVersion: "0.2.0-phase2",
+  daemonVersion: "1.4.0",
   rssBytes: 29_779_558,
   activeAccounts: 4,
-  nextDistillationAt: "2026-12-04T03:00:00+08:00",
+  nextDistillationAt: "2026-12-25T03:00:00+08:00",
   pendingApprovalCount: 3,
 };
 
@@ -6783,7 +6783,10 @@ export class BrowserMockTransport implements TuulikTransport {
     await wait(Math.max(this.delayMs, 260));
     const all = [...this.messages, ...this.archivedMessages, ...this.sentMessages];
     const msg = all.find((m) => m.id === input.messageId);
-    const isZh = lang.toLowerCase().startsWith("zh");
+    const lowerLang = lang.toLowerCase();
+    const isZh = lowerLang.startsWith("zh");
+    const isJa = lowerLang.startsWith("ja");
+    const isKo = lowerLang.startsWith("ko");
     const subject = msg?.subject ?? "";
     const body = msg?.bodyText ?? "";
 
@@ -6792,10 +6795,18 @@ export class BrowserMockTransport implements TuulikTransport {
       targetLang: lang,
       translatedSubject: isZh
         ? `【中文译文】${subject}`
-        : `[Translated · ${lang}] ${subject}`,
+        : isJa
+          ? `【日本語訳】${subject}`
+          : isKo
+            ? `[한국어 번역] ${subject}`
+            : `[Translated · ${lang}] ${subject}`,
       translatedBodyText: isZh
         ? `（以下为交互演示环境的模拟译文，正式客户端将调用你配置的本地 Qwen3.5 或云端模型完成翻译）\n\n${body}`
-        : `(Interactive demo translation preview — the desktop app translates using your local Qwen3.5 or configured AI model.)\n\n${body}`,
+        : isJa
+          ? `（こちらはデモ環境でのプレビュー翻訳です。デスクトップ版ではローカルの Qwen3.5 または設定した AI モデルで翻訳します）\n\n${body}`
+          : isKo
+            ? `(인터랙티브 데모 미리보기 번역입니다. 데스크톱 앱에서는 로컬 Qwen3.5 또는 설정한 AI 모델로 번역합니다.)\n\n${body}`
+            : `(Interactive demo translation preview — the desktop app translates using your local Qwen3.5 or configured AI model.)\n\n${body}`,
       hasTranslatedHtml: false,
       cached: false,
       provider: "mock-demo",

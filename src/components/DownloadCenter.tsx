@@ -25,6 +25,7 @@ import {
   type NormalizedRelease,
   type ReleasesPayload,
 } from "../lib/releases-client";
+import { isBetaNewerThanStable } from "../lib/releases-core";
 import InstallCommand from "./InstallCommand";
 
 interface DownloadCenterProps {
@@ -110,8 +111,11 @@ export default function DownloadCenter({
     };
   }, [initialData]);
 
+  const showBetaChannel = isBetaNewerThanStable(data.stable, data.beta);
+  const effectiveChannel: "stable" | "beta" =
+    channel === "beta" && showBetaChannel ? "beta" : data.stable ? "stable" : "beta";
   const activeRelease: NormalizedRelease | null =
-    channel === "beta" ? (data.beta ?? data.stable) : (data.stable ?? data.beta);
+    effectiveChannel === "beta" ? (data.beta ?? data.stable) : (data.stable ?? data.beta);
   const artifacts = activeRelease?.downloads[osTab] ?? [];
   const recommended = pickRecommendedArtifact(artifacts, osTab, selectedArch);
   const siblings = pickSiblingArtifacts(artifacts, recommended, selectedArch);
@@ -142,7 +146,7 @@ export default function DownloadCenter({
               type="button"
               onClick={() => setChannel("stable")}
               className={`px-4 py-1.5 rounded-full font-mono text-[12.5px] font-medium cursor-pointer transition-colors ${
-                channel === "stable"
+                effectiveChannel === "stable"
                   ? "bg-brand-fill text-brand-on"
                   : "text-ink-secondary hover:text-ink"
               }`}
@@ -150,12 +154,12 @@ export default function DownloadCenter({
               {copy.channelStable} ({data.stable.tag})
             </button>
           )}
-          {data.beta && (
+          {showBetaChannel && data.beta && (
             <button
               type="button"
               onClick={() => setChannel("beta")}
               className={`px-4 py-1.5 rounded-full font-mono text-[12.5px] font-medium cursor-pointer transition-colors ${
-                channel === "beta"
+                effectiveChannel === "beta"
                   ? "bg-brand-fill text-brand-on"
                   : "text-ink-secondary hover:text-ink"
               }`}
@@ -300,18 +304,25 @@ export default function DownloadCenter({
             </div>
           )}
 
-          {/* One-line command */}
-          <div className="space-y-2.5 pt-2">
-            <div className="text-[13px] font-medium text-ink-secondary">
-              {installCopy.commandLabel}
+          {/* Collapsible CLI installer for power users */}
+          <details id="cli" className="group pt-2 scroll-mt-24">
+            <summary className="inline-flex cursor-pointer list-none items-center gap-1.5 text-[13.5px] font-medium text-ink-secondary hover:text-ink select-none [&::-webkit-details-marker]:hidden">
+              <ChevronDown
+                className="h-4 w-4 transition-transform group-open:rotate-180"
+                aria-hidden="true"
+              />
+              <span>{copy.cliToggleLabel}</span>
+            </summary>
+            <div className="pt-3 space-y-2.5">
+              <div className="text-[13px] text-ink-secondary">{installCopy.commandLabel}</div>
+              <InstallCommand
+                copy={installCopy}
+                initialData={data}
+                downloadHref={downloadHref}
+                showAllPackagesLink={false}
+              />
             </div>
-            <InstallCommand
-              copy={installCopy}
-              initialData={data}
-              downloadHref={downloadHref}
-              showAllPackagesLink={false}
-            />
-          </div>
+          </details>
 
           {/* Toggle full platform matrix */}
           {activeRelease && (

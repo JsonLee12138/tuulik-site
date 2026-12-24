@@ -49,7 +49,13 @@ function formatEpochTime(epochSeconds: number, justNowLabel: string, locale: str
   }
 
   const date = new Date(epochSeconds * 1000);
-  const timeLocale = locale.startsWith("en") ? "en-US" : "zh-CN";
+  const timeLocale = locale.startsWith("en")
+    ? "en-US"
+    : locale.startsWith("ja")
+      ? "ja-JP"
+      : locale.startsWith("ko")
+        ? "ko-KR"
+        : "zh-CN";
 
   return date.toLocaleTimeString(timeLocale, {
     hour: "2-digit",

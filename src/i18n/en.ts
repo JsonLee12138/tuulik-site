@@ -2,12 +2,13 @@ import type { SiteCopy } from "./types";
 
 export const en: SiteCopy = {
   locale: "en",
-  localeLabel: "EN",
+  localeLabel: "English",
+  localeShortLabel: "EN",
   htmlLang: "en",
   meta: {
-    homeTitle: "Tuulik — Email that only rings when it matters",
+    homeTitle: "Tuulik — Quiet email, powered by private AI",
     homeDescription:
-      "Free, open-source desktop email client for Gmail, Outlook, iCloud, QQ Mail, NetEase 163, and IMAP mailboxes on macOS, Windows, and Linux. Important mail rings right away, the rest is sorted quietly on your computer.",
+      "Free, open-source desktop email client with private AI for Gmail, Outlook, iCloud, Fastmail, Yahoo, and IMAP mailboxes. Smart triage, summaries, cross-language translation, and reply drafts — while your mail stays on your computer.",
     downloadTitle: "Download Tuulik — Desktop Builds for macOS, Windows & Linux",
     downloadDescription:
       "Download Tuulik desktop installers for macOS (Apple Silicon & Intel), Windows, and Linux with SHA-256 checksums. Mobile apps for iOS & Android are planned.",
@@ -15,21 +16,21 @@ export const en: SiteCopy = {
     changelogDescription: "Release history and desktop updates for Tuulik, synced from GitHub.",
     privacyTitle: "Privacy Policy — Tuulik",
     privacyDescription:
-      "Tuulik Privacy Policy and Google API Services User Data Policy (Limited Use) disclosure. Local-first storage, OS Keychain encryption, and zero cloud relay.",
+      "Tuulik Privacy Policy and Google API Services User Data Policy (Limited Use) disclosure. Local-first storage, OS Keychain encryption, zero mail relay, and toggleable crash diagnostics.",
     termsTitle: "Terms of Service — Tuulik",
     termsDescription:
       "Terms of Service and open-source GPL-3.0 licensing terms for the Tuulik desktop email client.",
     keywords:
-      "Tuulik, tuulik, Gmail desktop client, free email client, privacy email client, IMAP client for Mac, Windows email client, Linux email client, Outlook desktop client, open source email client",
-    ogImageAlt: "Tuulik — Email that only rings when it matters",
+      "Tuulik, private AI email client, Gmail desktop client, Outlook desktop client, free email client, local AI email, email translation, privacy email client, IMAP client for Mac, Windows email client, open source email client",
+    ogImageAlt: "Tuulik — Quiet email, powered by private AI",
     applicationSubCategory: "Email & Productivity Client",
     alternateNames: ["tuulik", "Tuulik Mail", "风铃"],
     featureList: [
       "Three-tier notifications: Instant alerts, calm Digest summaries, and Silent filing",
-      "Connects Gmail, Outlook, iCloud, Fastmail, and any IMAP inbox in one place",
-      "Learns from your sorting locally on your computer",
-      "Preview-first bulk cleanup with whitelisted sender protection",
-      "Local-only mail storage and system-keychain credential protection",
+      "Cross-language summaries, inline AI translation, and context-aware reply drafts",
+      "Approval cards before bulk cleanup, archive, or delete operations",
+      "Connects Gmail, Outlook, iCloud, Fastmail, Yahoo, and any IMAP inbox",
+      "Free open-source desktop app with built-in local AI and OS keychain encryption",
     ],
   },
   nav: {
@@ -40,18 +41,16 @@ export const en: SiteCopy = {
     download: "Download",
     changelog: "Changelog",
     privacy: "Privacy",
-    support: "Support",
     installCta: "Download",
+    languageLabel: "Language",
     themeToDark: "Switch to dark theme",
     themeToLight: "Switch to light theme",
     menu: "Toggle navigation menu",
   },
   hero: {
-    headline: "Email that only rings when it matters.",
+    headline: "Quiet email, powered by private AI.",
     subcopy:
-      "Tuulik is a free, open-source desktop email client for Gmail and IMAP mailboxes. Important mail rings right away, the rest is sorted quietly — and your mail and sign-in credentials stay on your computer.",
-    privacyCta: "Privacy Policy",
-    termsCta: "Terms of Service",
+      "Bring Gmail, Outlook, iCloud, and IMAP into one calm desktop app. Tuulik sorts urgent mail from noise, summarizes and translates threads, and drafts replies — always asking before it archives or deletes. Free app, built-in local AI included, and your mail stays on your computer.",
   },
   smartDownload: {
     defaultLabel: "Download Tuulik",
@@ -74,70 +73,52 @@ export const en: SiteCopy = {
         x86_64: "x64",
       },
     },
+    macosNotice: {
+      title: "One quick step on first launch (macOS)",
+      body: "Tuulik isn't Apple-notarized yet. After dragging it into Applications, run this once in Terminal if macOS blocks opening:",
+      command: "xattr -dr com.apple.quarantine /Applications/Tuulik.app",
+      copyLabel: "Copy command",
+      copiedLabel: "Copied",
+      guideLabel: "Install guide",
+      dismissLabel: "Dismiss",
+    },
   },
   home: {
     titleStrip: {
-      otherPlatforms: "Other platforms",
+      otherPlatforms: "Other platforms & install guide",
     },
     demo: {
       windowTitle: "Tuulik",
       sampleBadge: "Interactive demo · sample data",
       restartTour: "Restart tour",
-      desktopOnlyNote: "Open on a computer to try it live",
+      desktopOnlyNote: "Open on a desktop to try the full interactive app",
       posterAlt:
-        "Tuulik desktop app showing connected mailboxes on the left, sorted message list in the center, and email reading pane on the right",
+        "Tuulik desktop app showing connected mailboxes on the left, smart sorted inbox in the center, and email reading pane on the right",
     },
     providers: {
       title: "Works with the inboxes you already use",
-      subtitle: "Connect straight to your mail servers in one quiet app",
-      pauseLabel: "Pause orbit animation",
-      playLabel: "Resume orbit animation",
+      subtitle: "Connect directly to your mail servers — no forwarding, no middleman.",
+      moreNote:
+        "Also supports QQ Mail, NetEase 163 / 126, Naver Mail, Feishu, Alimail, and any standard IMAP server.",
       items: [
         { id: "gmail", label: "Gmail" },
-        { id: "outlook", label: "Outlook" },
+        { id: "outlook", label: "Outlook / 365" },
         { id: "icloud", label: "iCloud" },
-        { id: "qq", label: "QQ Mail" },
-        { id: "netease_163", label: "NetEase 163 / 126" },
-        { id: "feishu", label: "Feishu" },
-        { id: "alimail_qiye", label: "Alimail" },
         { id: "fastmail", label: "Fastmail" },
-        { id: "sina", label: "Sina" },
-        { id: "mail_139", label: "139 Mail" },
-        { id: "custom", label: "Any IMAP mailbox" },
+        { id: "yahoo", label: "Yahoo Mail" },
+        { id: "custom", label: "Any IMAP" },
       ],
     },
     features: {
-      title: "Quiet by default. Never miss what matters.",
-      interactiveBadge: "Interactive preview",
-      items: [
-        {
-          key: "tiers",
-          title: "Only important mail rings",
-          body: "Codes, security alerts and key contacts ring instantly. Work updates wait in a Digest. Promotions and newsletters are filed away silently.",
-        },
-        {
-          key: "learns",
-          title: "Gets smarter as you use it",
-          body: "Move a message to another tier once and Tuulik remembers, filing similar mail for you next time — all on your computer.",
-        },
-        {
-          key: "cleanup",
-          title: "Clear out the clutter in one go",
-          body: "Filter old promotions and notifications by sender or type, preview before anything is removed, and keep whitelisted senders protected.",
-        },
-        {
-          key: "local",
-          title: "Your mail stays on your computer",
-          body: "Tuulik connects straight to your mail provider — no relay servers. Sign-in credentials are encrypted on your machine and protected by your system keychain.",
-        },
-        {
-          key: "assistant",
-          title: "Built-in AI assistant with A2UI cards — you stay in charge",
-          body: "The floating dock reads your active email or full reply thread to summarize, translate, draft replies, and propose rules. Any archive or delete waits for your approval card.",
-        },
-      ],
-      showcase: {
-        tiers: {
+      title: "All the help of AI. None of the noise or guesswork.",
+      subtitle:
+        "Designed for people who live in their inbox — not for tweaking filters or copying text into a chatbot.",
+      interactiveBadge: "Try it",
+      pillars: {
+        triage: {
+          index: "01",
+          title: "Only important mail rings — and it learns from one click",
+          body: "Codes, security alerts, and key people ring right away. Work updates wait in a calm Digest. Newsletters and promos file away silently. Move any message once and Tuulik remembers similar mail locally.",
           allTab: "All",
           labels: {
             instant: "Instant",
@@ -147,102 +128,143 @@ export const en: SiteCopy = {
           messages: [
             {
               tier: "instant",
-              from: "Alice Chen",
-              subject: "Re: Q1 Desktop Release Checklist",
+              from: "Sarah Jenkins",
+              subject: "Re: Q1 client proposal — final sign-off",
               time: "2m ago",
               verdict: "Ring right away",
             },
             {
               tier: "instant",
               from: "Security Alert",
-              subject: "Your sign-in verification code: 849216",
+              subject: "Your verification code: 849216",
               time: "5m ago",
               verdict: "Ring right away",
             },
             {
               tier: "digest",
               from: "Linear",
-              subject: "4 issues moved to Ready for Review",
+              subject: "4 tasks moved to Ready for Review",
               time: "28m ago",
               verdict: "18:00 Digest",
             },
             {
               tier: "digest",
-              from: "Cloudflare Billing",
-              subject: "Monthly statement #CF-2026-12",
+              from: "Stripe Billing",
+              subject: "Receipt for Invoice #INV-2026-1204",
               time: "1h ago",
               verdict: "18:00 Digest",
             },
             {
               tier: "silent",
-              from: "Weekend Newsletter",
+              from: "Weekend Briefing",
               subject: "Issue #590 — Weekly roundup & partner offers",
               time: "3h ago",
               verdict: "Filed silently",
             },
           ],
+          learnPrompt: "Click once to change how future mail from this sender behaves:",
+          learnSender: "billing@cloudservice.example",
+          learnDefaultTier: "silent",
+          learnedTemplate: "Saved locally · Future mail from {sender} goes straight to {tier}",
         },
-        learns: {
-          from: "Cloud Billing Notice",
-          senderEmail: "billing@cloud.example",
-          subject: "Monthly statement & partner offers",
-          promptLabel: "Pick how future messages from this sender should notify you",
-          defaultTier: "silent",
-          learnedTemplate: "Remembered · Future mail from {sender} goes straight to {tier}",
+        language: {
+          index: "02",
+          title: "Read, summarize & reply across languages",
+          body: "Open a long foreign-language thread and see the key takeaways, a natural translation right alongside the original, and a ready-to-edit reply draft — without leaving your inbox.",
+          tabs: {
+            original: "Original (JA)",
+            translated: "Summary & translation",
+            reply: "Reply draft",
+          },
+          sender: "Kenji Sato · Kaze Partners",
+          senderEmail: "k.sato@kaze-partners.jp",
+          time: "14m ago",
+          originalLangBadge: "Japanese",
+          originalSubject: "Q1共同プロジェクトのスケジュールおよび見積もり確認のお願い",
+          originalBody:
+            "Alex様\n\nいつもお世話になっております。Kaze Partnersの佐藤です。来月開始予定のQ1共同プロジェクトについて、添付のスケジュール案と概算見積もりをご確認いただけますでしょうか。問題なければ今週金曜までに合意書を送付いたします。",
+          translatedLangBadge: "Translated to English",
+          translatedSubject: "Q1 joint project schedule and estimate review",
+          translatedBody:
+            "Hi Alex,\n\nThanks for your continued partnership. Could you review the attached timeline and preliminary estimate for the Q1 joint project starting next month? If everything looks good, we will send over the final agreement by this Friday.",
+          summaryTitle: "Key points",
+          summaryBullets: [
+            "Review attached Q1 timeline and cost estimate",
+            "Confirm by Friday so they can send the final agreement",
+          ],
+          replyBadge: "Draft ready · Review before sending",
+          replyToLabel: "To: Kenji Sato <k.sato@kaze-partners.jp>",
+          replyDraft:
+            "Hi Kenji,\n\nThanks for sending these over. I'll review the timeline and estimate today and get back to you before Thursday so we stay on track for Friday's agreement.\n\nBest,\nAlex",
+          replySendNote: "Tuulik never sends mail on its own — edit or confirm when ready.",
         },
-        cleanup: {
+        approval: {
+          index: "03",
+          title: "AI clears the clutter. Nothing changes without your okay.",
+          body: "Ask Tuulik to summarize invoices or clear out months of promotions. Read-only work happens immediately, whitelisted contacts stay locked, and every archive or delete waits for your confirmation card.",
           batches: [
             {
               id: "promos",
               label: "Promotions & sales",
-              sender: "store-news@deals.example",
+              sender: "offers@retail-weekly.example",
               count: 128,
             },
             {
               id: "digests",
               label: "Expired event notices",
-              sender: "events@meetup.example",
+              sender: "events@summit.example",
               count: 43,
             },
           ],
-          protectedSender: "Alice Chen · Payroll & Legal",
-          protectedBadge: "Whitelisted",
+          protectedSender: "Sarah Jenkins · Payroll & Legal",
+          protectedBadge: "Protected",
           actionTemplate: "Preview & clean {count}",
           emptyAction: "Select a batch",
           confirmedTitle: "Queued for your final confirmation",
           confirmedNote:
-            "Nothing is deleted until you confirm. Whitelisted senders stay protected.",
+            "Nothing is deleted until you approve. Protected senders are never touched.",
+          assistantPrompt: "Archive those 14 promotional newsletters from last week",
+          pendingTitle: "Archive 14 promotional messages",
+          pendingBadge: "Needs approval",
+          confirmBtn: "Approve",
+          rejectBtn: "Decline",
+          approvedMsg: "Done — 14 promotional messages archived.",
+          rejectedMsg: "Cancelled — your mailbox was left untouched.",
           resetBtn: "Reset",
         },
-        local: {
+        privacy: {
+          index: "04",
+          title: "Private by design. Free app, your choice of AI.",
+          body: "Tuulik connects straight to your mailbox over encrypted TLS/SSL with no email relay servers. Run built-in local AI or your own API key for free — and when you'd rather skip setup, an optional Managed AI service is on the way.",
           deviceLabel: "Your computer",
-          deviceSub: "Local mail store · System keychain",
-          badge: "Direct encrypted link · 0 relay servers",
+          deviceSub: "Local mail store · OS keychain encryption",
+          badge: "Direct encrypted link · 0 mail relay servers",
           providers: [
             { id: "gmail", label: "Gmail" },
             { id: "outlook", label: "Outlook" },
-            { id: "qq", label: "QQ Mail" },
-            { id: "netease_163", label: "NetEase 163" },
+            { id: "icloud", label: "iCloud" },
+            { id: "fastmail", label: "Fastmail" },
           ],
-        },
-        assistant: {
-          prompt: "Summarize this week's unread invoices and translate the attached notes",
-          readResultTitle: "Summarized 3 unread invoices ($418 total) with inline translation",
-          readResultBadge: "A2UI summary · Read-only",
-          pendingTitle: "Archive 14 promotional messages",
-          pendingBadge: "Action card · Needs approval",
-          confirmBtn: "Confirm",
-          rejectBtn: "Decline",
-          approvedMsg: "Confirmed — 14 promotional messages archived.",
-          rejectedMsg: "Declined — your mailbox was left untouched.",
-          resetBtn: "Try again",
+          tiers: {
+            freeTitle: "Desktop app + Local / BYOK AI",
+            freeBadge: "Free · Open source",
+            freeBody:
+              "Every core email feature, built-in local models, and bring-your-own API keys are free to use under GPL-3.0.",
+            managedTitle: "Optional Managed AI Service",
+            managedBadge: "Coming soon",
+            managedBody:
+              "Paid zero-setup cloud AI for anyone who wants instant summaries, translation, and drafting without configuring models or keys.",
+          },
         },
       },
     },
     install: {
-      title: "Download Tuulik",
-      subtitle: "Free · Open source · For macOS, Windows & Linux",
-      commandLabel: "Or install with one command (automatically picks the build for your computer)",
+      title: "Ready for a calmer inbox?",
+      subtitle:
+        "Free desktop app for macOS, Windows & Linux. Set up your first inbox in under a minute.",
+      cliHint: "Prefer installing from the terminal?",
+      cliLinkLabel: "View CLI & checksums on the Download page",
+      commandLabel: "Or install with one command (automatically picks the right build)",
       tabs: {
         unix: "macOS · Linux",
         windows: "Windows",
@@ -252,51 +274,61 @@ export const en: SiteCopy = {
       copied: "Copied",
       allPackages: "All installers & install guide",
     },
+    founderNote: {
+      eyebrow: "Why I built Tuulik",
+      title: "Your inbox shouldn't depend on a startup staying alive.",
+      paragraphs: [
+        "Most AI email apps ask you to hand over your entire correspondence to a third-party cloud, then charge a steep monthly fee to cover their server bills. I wanted the opposite: an app that feels calm and genuinely helpful on my own laptop, where my mail never leaves my computer unless I ask.",
+        "Because Tuulik runs directly against your mail provider with no mail-relay servers to keep alive, it won't shut down on your inbox even if I ever stopped updating it. The desktop app stays free and open source; optional paid Managed AI will help fund long-term development for people who prefer zero setup.",
+      ],
+      signature: "— JsonLee12138, creator of Tuulik",
+    },
     faq: {
       title: "Frequently asked questions",
       items: [
         {
           q: "Is Tuulik free?",
-          a: "Yes. Tuulik is completely free and open source under GPL-3.0, with source code published on GitHub. There are no subscriptions or in-app purchases.",
+          a: "Yes. The Tuulik desktop app is completely free and open source under GPL-3.0, and you can use built-in local AI or connect your own API key at no cost. For people who want zero-setup AI without downloading models or managing keys, an optional paid Managed AI service is coming soon.",
+        },
+        {
+          q: "What about my phone — is there a mobile app?",
+          a: "Native iOS and Android apps are on the roadmap. In the meantime, because Tuulik organizes, archives, and cleans up your inbox over standard IMAP, your phone's existing Gmail or Apple Mail app stays noticeably cleaner too.",
         },
         {
           q: "Which email providers are supported?",
-          a: "Gmail / Google Workspace, Outlook / Microsoft 365, iCloud, Fastmail, QQ Mail, NetEase 163 / 126, Alimail, DingTalk & Feishu Mail, Sina, 139 Mail, and any standard IMAP mailbox.",
-        },
-        {
-          q: "Which operating systems are supported?",
-          a: "macOS (Apple Silicon & Intel), Windows (x64 & ARM64), and Linux (x64 & ARM64, with .deb, .rpm, and AppImage). Mobile apps are planned.",
+          a: "Gmail / Google Workspace, Outlook / Microsoft 365, iCloud, Fastmail, Yahoo Mail, Naver Mail, QQ Mail, NetEase 163 / 126, Feishu, Alimail, and any standard IMAP mailbox.",
         },
         {
           q: "Where is my email stored?",
-          a: "Only on your own computer. Tuulik connects straight to your email provider with no relay server; sign-in credentials are encrypted on your machine and protected by your system keychain.",
+          a: "Only on your own computer. Tuulik connects straight to your email provider with no mail relay servers; sign-in credentials are encrypted on your machine and protected by your system keychain.",
         },
         {
           q: "What are the Gmail permissions used for?",
-          a: "Only to send, receive, sync, search, and organize email on your computer and show your account address. Tuulik never reads your contacts, calendar, or Drive, never uses Google data for ads or AI model training, and never sells or shares it with anyone. Content from a single message is sent directly from your device only if you configure a third-party AI service in Settings and manually ask for a summary or draft. See the Privacy Policy for full details.",
+          a: "Only to send, receive, sync, search, and organize email on your computer and show your account address. Tuulik never reads your contacts, calendar, or Drive, never uses Google data for ads or AI model training, and never sells or shares it with anyone. Content from a single message is sent directly from your device only if you configure a third-party AI service and manually ask for a summary or draft. See the Privacy Policy for full details.",
           link: {
             label: "Privacy Policy",
             href: "/privacy/",
           },
         },
         {
-          q: "Will it spam me with notifications?",
-          a: "No. Only urgent items like verification codes and key contacts ring right away. Everything else goes into a calm Digest or is filed silently, and you can adjust the rules anytime.",
+          q: "Does Tuulik collect analytics or crash reports?",
+          a: "Tuulik does not collect behavioral analytics, ads, or email content. It includes optional, PII-scrubbed crash and error diagnostics (Sentry) that send only allowlisted event codes so bugs can be fixed — you can turn this off anytime in Settings → Privacy.",
         },
         {
           q: "What if macOS says Tuulik is damaged or from an unidentified developer?",
-          a: "The macOS build is not yet notarized by Apple. After dragging Tuulik into Applications, run `xattr -dr com.apple.quarantine /Applications/Tuulik.app` in Terminal once before opening — or use the one-line installer, which avoids this step.",
+          a: "The macOS build is not yet notarized by Apple. After dragging Tuulik into Applications, run `xattr -dr com.apple.quarantine /Applications/Tuulik.app` in Terminal once before opening — or use the one-line installer on the Download page, which avoids this step.",
         },
       ],
     },
   },
   support: {
     eyebrow: "Open Source · GPL-3.0",
-    title: "Buy Me a Coffee",
+    title: "Support Tuulik",
     description:
-      "If Tuulik made your inbox a little calmer, consider buying me a coffee — your support keeps the project going.",
-    kofiCta: "Buy me a coffee on Ko-fi",
-    kofiNote: "One-time tip via Ko-fi · Tuulik stays free and open source.",
+      "Tuulik's desktop app is free and open source. If it brought a little calm to your day, you're welcome to buy me a coffee to support ongoing development.",
+    kofiCta: "Support on Ko-fi",
+    kofiNote:
+      "Optional one-time tip via Ko-fi. Managed AI will arrive separately as an optional service.",
     wechatTrigger: "",
     wechatModalTitle: "",
     wechatHint: "",
@@ -307,7 +339,7 @@ export const en: SiteCopy = {
     eyebrow: "Desktop Releases",
     title: "Download Tuulik",
     subtitle:
-      "Native desktop installers for macOS, Windows, and Linux. Mobile apps for iOS and Android are planned.",
+      "Free, open-source desktop installers for macOS, Windows, and Linux. Optional Managed AI is coming soon; mobile apps for iOS and Android are planned.",
     channelStable: "Stable",
     channelBeta: "Beta Preview",
     publishedLabel: "Published",
@@ -315,6 +347,7 @@ export const en: SiteCopy = {
     detectedLabel: "Detected",
     downloadBtn: "Download",
     otherFormatsLabel: "Other formats for this architecture",
+    cliToggleLabel: "Prefer command-line install? (macOS / Linux / Windows)",
     allPlatformsToggleShow: "Show all platforms & architectures",
     allPlatformsToggleHide: "Hide full platform matrix",
     verifyTitle: "Verify your download",
@@ -326,7 +359,7 @@ export const en: SiteCopy = {
     mobileRoadmapTitle: "Mobile Apps (iOS & Android)",
     mobileRoadmapBadge: "Planned",
     mobileRoadmapBody:
-      "Tuulik currently ships for Desktop only, with iOS and Android apps planned next using the same local-first design.",
+      "Tuulik currently ships for Desktop only. Because sorting and cleanup sync back via standard IMAP, your existing mobile mail app stays cleaner today while native iOS and Android apps are built next.",
     mobileTargets: ["iOS (iPhone & iPad) — Planned", "Android — Planned"],
     sourceLabels: {
       "client-hints": "Client Hints",
@@ -355,7 +388,7 @@ export const en: SiteCopy = {
           },
           {
             title: "Clear quarantine before first launch",
-            body: "Tuulik is not yet notarized by Apple. Run this command once in Terminal before opening, or use the one-line installer instead (which skips this step).",
+            body: "Tuulik is not yet notarized by Apple. Run this command once in Terminal before opening, or use the command-line installer above (which skips this step).",
             commands: ["xattr -dr com.apple.quarantine /Applications/Tuulik.app"],
           },
         ],
@@ -398,11 +431,13 @@ export const en: SiteCopy = {
   changelogPage: {
     eyebrow: "Release History",
     title: "Changelog",
-    subtitle: "Desktop releases, fixes, and improvements synced directly from GitHub.",
+    subtitle: "Desktop releases, fixes, and improvements synced from GitHub.",
     liveSyncedBadge: "Live from GitHub Releases",
     bundledBadge: "Snapshot bundled at build",
     prereleaseBadge: "Beta",
     stableBadge: "Stable",
+    showAllLabel: "Show beta & maintenance releases ({count})",
+    hideAllLabel: "Hide beta & maintenance releases",
     viewOnGithub: "View release on GitHub",
     emptyState: "No release notes available yet.",
     sectionLabels: {
@@ -416,7 +451,7 @@ export const en: SiteCopy = {
     title: "Privacy Policy",
     subtitle:
       "How the Tuulik desktop email client accesses, uses, stores, retains, and deletes your email and Google Account data on your local device.",
-    effectiveDate: "Last updated: December 10, 2026",
+    effectiveDate: "Last updated: December 24, 2026",
     limitedUseBadge: "Google API Services User Data Policy (Limited Use) Compliant",
     tocTitle: "Contents",
     overview: {
@@ -435,8 +470,8 @@ export const en: SiteCopy = {
           body: "Gmail permissions are used solely to sync, read, search, organize, and send your email locally under the Google API Services User Data Policy (including Limited Use). Never used for ads or AI training, and never sold or shared.",
         },
         {
-          title: "Important actions wait for your confirmation",
-          body: "Sending, archiving, batch cleanup reviews, and removing account data only run under your explicit command or confirmation — never silently.",
+          title: "Transparent, toggleable diagnostics",
+          body: "Zero ads or behavioral analytics. PII-scrubbed crash diagnostics (Sentry) send only allowlisted error codes — never email content or tokens — and can be turned off anytime in Settings → Privacy.",
         },
       ],
     },
@@ -446,7 +481,7 @@ export const en: SiteCopy = {
         heading: "1. Overview, Application Identity & Local-First Architecture",
         paragraphs: [
           "This Privacy Policy applies to the Tuulik desktop email client and its official website at https://tuulik.jsonlee12138.com/, developed and maintained by JsonLee12138 (contact: lijunsong2@gmail.com). Tuulik is publicly downloadable desktop software for macOS, Windows, and Linux (mobile apps for iOS and Android are planned for future release) with no website login required to browse product information, documentation, downloads, Privacy Policy, or Terms of Service (https://tuulik.jsonlee12138.com/terms/).",
-          "Tuulik operates directly on your local computer and connects straight to your email providers over encrypted TLS/SSL connections. Tuulik does not run any cloud email proxy, telemetry collector, advertising tracker, or remote database containing your emails or OAuth credentials.",
+          "Tuulik operates directly on your local computer and connects straight to your email providers over encrypted TLS/SSL connections. Tuulik does not run any cloud email proxy, behavioral analytics service, advertising tracker, or remote database containing your emails or OAuth credentials. To fix crashes and reliability issues, Tuulik includes optional, PII-scrubbed error diagnostics via Sentry (described in Section 5), which you can disable at any time in Settings → Privacy.",
         ],
       },
       {
@@ -458,7 +493,7 @@ export const en: SiteCopy = {
         bullets: [
           "`openid` and `email` (`https://www.googleapis.com/auth/userinfo.email`): reads your primary Google Account email address and account identifier so Tuulik can label your connected mailbox.",
           "`https://mail.google.com/`: standard IMAP and SMTP XOAUTH2 permission required for an offline-capable desktop mail client to synchronize mailbox folders and labels, download message headers/bodies/attachments, search mail locally, and send or organize email at your command.",
-          "Data NOT collected: Tuulik does not request access to Google Contacts, Google Calendar, Google Drive, Google Photos, browser history, device contacts, or background usage analytics.",
+          "Data NOT collected: Tuulik does not request access to Google Contacts, Google Calendar, Google Drive, Google Photos, browser history, device contacts, or advertising identifiers.",
         ],
       },
       {
@@ -485,10 +520,11 @@ export const en: SiteCopy = {
       },
       {
         id: "sharing-ai",
-        heading: "5. Data Sharing, Third Parties & Optional AI Providers",
+        heading: "5. Data Sharing, Crash Diagnostics & Optional AI Services",
         paragraphs: [
           "Tuulik never sells, rents, discloses, or transfers your email content or Google user data to advertisers, data brokers, analytics vendors, or third parties.",
-          "Default on-device triage (L0 deterministic rules and optional local Laya ONNX classifier) executes completely offline on your hardware. Only if you explicitly configure an external generative AI API endpoint or local CLI inside Tuulik Settings and manually invoke summarization or draft assistance is the specific selected message sent directly from your device to your chosen endpoint. Tuulik never transmits Google user data to developer servers and never uses Google user data to train AI/ML models.",
+          "Optional Crash & Error Diagnostics (Sentry): Starting in v1.4.0, Tuulik sends PII-scrubbed diagnostic events via a single rate-limited Rust egress using Sentry. Events contain only allowlisted error codes, application version, and operating system metadata. Email subjects, bodies, attachments, sender/recipient addresses, and OAuth tokens are strictly stripped and never transmitted. You can disable diagnostics at any time in Settings → Privacy (default enabled).",
+          "Default on-device triage (L0 deterministic rules and optional local Laya ONNX classifier / local Qwen model via llama-server) executes completely offline on your hardware. Only if you explicitly configure an external generative AI API endpoint, local CLI, or future optional Managed AI service and manually invoke summarization, translation, or draft assistance is the specific selected message sent for that request. Tuulik never uses Google user data to train AI or machine learning models.",
         ],
       },
       {
@@ -506,7 +542,7 @@ export const en: SiteCopy = {
         id: "retention-deletion",
         heading: "7. Data Retention, Deletion & Revoking Access",
         paragraphs: [
-          "Retention Schedule: Because Tuulik stores all synchronized messages and tokens strictly on your local computer and operates no remote storage servers, Tuulik retains zero copies of your Google user data on developer infrastructure. Local cached data remains on your device only until you remove the account or uninstall/delete the local application database.",
+          "Retention Schedule: Because Tuulik stores all synchronized messages and tokens strictly on your local computer and operates no remote mail storage servers, Tuulik retains zero copies of your Google user data on developer infrastructure. Local cached data remains on your device only until you remove the account or uninstall/delete the local application database.",
           "You can delete your data or revoke access at any time using any of the following steps:",
         ],
         bullets: [
@@ -550,7 +586,7 @@ export const en: SiteCopy = {
         id: "user-responsibility",
         heading: "2. Local Operation & User Responsibility",
         paragraphs: [
-          "Tuulik operates locally on your computer and connects directly to third-party email providers (such as Gmail, Outlook, iCloud, NetEase, and QQ Mail) and optional AI providers configured by you.",
+          "Tuulik operates locally on your computer and connects directly to third-party email providers (such as Gmail, Outlook, iCloud, Fastmail, Yahoo, Naver, NetEase, and QQ Mail) and optional AI providers configured by you.",
           "You are responsible for maintaining the security of your device, complying with the acceptable use terms of your email providers, and reviewing any destructive actions (such as permanent deletion or sending messages) before confirming them.",
         ],
       },
@@ -558,7 +594,7 @@ export const en: SiteCopy = {
         id: "beta-disclaimer",
         heading: "3. Pre-Release & Warranty Disclaimer",
         paragraphs: [
-          'Tuulik is provided "as is" without warranty of any kind, express or implied, including merchantability or fitness for a particular purpose. Early beta releases may evolve rapidly; always back up critical correspondence on your mail provider.',
+          'Tuulik is provided "as is" without warranty of any kind, express or implied, including merchantability or fitness for a particular purpose. Early releases may evolve rapidly; always back up critical correspondence on your mail provider.',
         ],
       },
       {
@@ -574,7 +610,7 @@ export const en: SiteCopy = {
     logoAlt: "Tuulik mark",
     etymologyTitle: "Tuulik · 风铃",
     etymologyBody:
-      "Named after the Estonian word for windmill / wind chime — email notifications that ring crisply only when it matters, leaving the rest in calm silence.",
+      "Named after the Estonian word for windmill (and adapted in Chinese as 风铃, wind chime) — turning email back into calm motion that only rings when it matters.",
     groups: {
       product: "Product",
       legal: "Privacy & Legal",

@@ -144,7 +144,29 @@ export function ReadingPane({
   } = useTargetUnsubscribe(messageId);
 
   const [viewMode, setViewMode] = useState<ReadingViewMode>("html");
-  const [targetLang, setTargetLang] = useState<string>("zh-CN");
+  const initialLang = i18n.resolvedLanguage ?? i18n.language ?? "en";
+  const [targetLang, setTargetLang] = useState<string>(() =>
+    initialLang.startsWith("ja")
+      ? "ja"
+      : initialLang.startsWith("ko")
+        ? "ko"
+        : initialLang.startsWith("zh")
+          ? "zh-CN"
+          : "en",
+  );
+
+  useEffect(() => {
+    const resolved = i18n.resolvedLanguage ?? i18n.language ?? "en";
+    setTargetLang(
+      resolved.startsWith("ja")
+        ? "ja"
+        : resolved.startsWith("ko")
+          ? "ko"
+          : resolved.startsWith("zh")
+            ? "zh-CN"
+            : "en",
+    );
+  }, [i18n.resolvedLanguage, i18n.language]);
 
   const [expandedThreadState, setExpandedThreadState] = useState<{
     scopeKey: string | null;

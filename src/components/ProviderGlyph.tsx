@@ -293,6 +293,25 @@ export default function ProviderGlyph({ id, size = 20 }: ProviderGlyphProps) {
           <circle cx="15.1" cy="15.7" r="1.25" fill="#FFFFFF" />
         </>
       )}
+      {id === "yahoo" && (
+        <>
+          <rect x="2.5" y="2.5" width="19" height="19" rx="5.5" fill="#6001D2" />
+          <path
+            d="M7.2 7.2h2.4l2.15 5.1 2.15-5.1h2.4l-3.45 7.45v2.9h-2.2v-2.9L7.2 7.2Z"
+            fill="#FFFFFF"
+          />
+          <circle cx="17.2" cy="15.9" r="1.35" fill="#FFFFFF" />
+        </>
+      )}
+      {id === "naver" && (
+        <>
+          <rect x="2.5" y="2.5" width="19" height="19" rx="5.5" fill="#03C75A" />
+          <path
+            d="M14.15 12.6 9.85 6.8H6.8v10.4h3.05v-5.8l4.3 5.8h3.05V6.8h-3.05v5.8Z"
+            fill="#FFFFFF"
+          />
+        </>
+      )}
       {id === "custom" && (
         <>
           <rect

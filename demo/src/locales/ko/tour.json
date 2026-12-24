@@ -1,0 +1,74 @@
+{
+  "actions": {
+    "next": "다음",
+    "prev": "이전",
+    "done": "완료",
+    "skip": "건너뛰기",
+    "closeAria": "가이드 닫기",
+    "goToAiEngine": "AI 엔진으로 이동",
+    "backToWorkbench": "워크벤치로 돌아가기"
+  },
+  "resumeBar": {
+    "pausedLabel": "가이드 일시정지 ({{current}} / {{total}})",
+    "assistantLabel": "AI 어시스턴트 체험 중 ({{current}} / {{total}})",
+    "resume": "계속하기",
+    "continueNext": "계속",
+    "exit": "종료"
+  },
+  "steps": {
+    "welcome": {
+      "title": "Tuulik에 오신 것을 환영합니다",
+      "description": "개인정보 보호를 최우선으로 하는 다중 계정 스마트 이메일 워크벤치입니다. 약 1분 동안 계정 연결, AI 모델 설정, 핵심 생산성 도구를 안내해 드리며 강조된 영역은 직접 눌러 체험할 수 있습니다."
+    },
+    "mailboxes": {
+      "title": "메일 계정 연결",
+      "description": "\"계정 추가\"를 눌러 Gmail, Outlook, QQ, NetEase 163, iCloud 또는 사용자 지정 IMAP/SMTP 메일함을 연결하세요. 먼저 연결해 두면 다음 단계에서 AI 모델을 설정하는 동안 백그라운드에서 동기화가 진행됩니다.",
+      "tryHint": "\"계정 추가\"를 눌러 체험해 보세요. 대화상자를 닫으면 가이드가 이어집니다"
+    },
+    "aiDecisionModel": {
+      "title": "AI 모델 1: 의사결정 모델",
+      "badge": "선택 가속기",
+      "description": "선택 사항인 밀리초 단위 사전 분류기입니다. 내장 로컬 Laya ONNX 모델(INT8 약 326 MB, HF-Mirror 지원, 메일은 기기 밖으로 나가지 않음)이 메일을 빠르게 거르고 불확실한 항목만 아래 사고 모델로 넘깁니다. 꺼 두어도 모든 기능이 정상 작동합니다.",
+      "tryHint": "스위치를 켜거나 미러를 선택해 바로 다운로드를 시작해 보세요"
+    },
+    "aiGenerativeModel": {
+      "title": "AI 모델 2: 사고 모델 (LLM)",
+      "badge": "핵심 필수",
+      "description": "심층 분류, 메일 번역, AI 어시스턴트를 담당합니다. ModelScope에서 Qwen3.5를 원클릭으로 받는 \"내장 로컬 모델\"(5분 유휴 시 0 MB 자동 해제)을 선택하거나 클라우드 API, Ollama, 로컬 AI CLI를 사용하세요. 준비되면 아래 \"AI 설정 저장\"을 누르세요.",
+      "compareThinkingLabel": "사고 모델 (LLM)",
+      "compareThinkingDesc": "필수 핵심 · 심층 분류, 번역 및 어시스턴트 대화",
+      "compareDecisionLabel": "의사결정 모델 (Laya / Jev)",
+      "compareDecisionDesc": "선택 가속 · 빠른 사전 필터링, 불확실 시 위임",
+      "tryHint": "모델을 다운로드하거나 키를 입력한 뒤 아래 \"AI 설정 저장\"을 누르세요"
+    },
+    "categories": {
+      "title": "AI 카테고리 추가 및 편집",
+      "description": "\"추가\"를 눌러 분류 프롬프트와 알림 수준(즉시, 요약, 무음)이 있는 사용자 지정 카테고리를 만드세요. 각 행에 마우스를 올리면 편집하거나 삭제할 수 있으며, 직접 재분류하면 향후 규칙에도 학습됩니다.",
+      "tryHint": "\"추가\"를 누르거나 카테고리를 편집해 보세요. 완료하면 가이드가 이어집니다"
+    },
+    "batchTriage": {
+      "title": "원클릭 AI 분류",
+      "description": "계정과 사고 모델이 준비되면 여기를 펼쳐 미분류, 안 읽음 또는 전체 메일을 한 번에 분류하고 받은편지함을 빠르게 정리하세요.",
+      "tryHint": "클릭해서 펼치고 세 가지 정리 범위를 확인해 보세요"
+    },
+    "translation": {
+      "title": "메일 및 스레드 번역",
+      "description": "대상 언어를 고르고 \"번역\"을 눌러 현재 메일이나 전체 스레드를 번역하세요. 백그라운드에서 번역되는 동안 언제든 원문과 번역본을 전환할 수 있습니다.",
+      "emptyDescription": "메일을 연 뒤 읽기 창 오른쪽 상단에서 대상 언어를 선택하고 \"번역\"을 누르면 메일 또는 전체 스레드를 백그라운드에서 번역하며 원문/번역본을 전환할 수 있습니다.",
+      "previewLocation": "미리보기 · 읽기 창 오른쪽 상단",
+      "previewLang": "한국어 ▾",
+      "previewAction": "번역",
+      "tryHint": "언어를 선택하거나 \"번역\"을 눌러 지금 체험해 보세요"
+    },
+    "assistant": {
+      "title": "AI 어시스턴트",
+      "description": "이 플로팅 버튼을 오른쪽 가장자리를 따라 위아래로 끌어 위치를 조정할 수 있습니다. 현재 메일 맥락을 읽어 핵심 요약, 답장 초안, 할 일 추출, 기록 검색, 규칙 제안을 수행하며 최소화해도 계속 실행됩니다.",
+      "tryHint": "클릭하여 어시스턴트를 열어 보세요. 최소화하면 가이드로 돌아옵니다"
+    },
+    "commandPalette": {
+      "title": "전역 명령어 팔레트 ⌘K",
+      "description": "언제든 ⌘K(Windows / Linux는 Ctrl+K)를 눌러 전체 계정 검색, 보기·카테고리 전환, 동기화·AI 분류 실행, 설정 이동을 할 수 있습니다. 여기서 \"시작 가이드\"를 검색하거나 설정 → 일반에서 언제든 다시 볼 수 있습니다.",
+      "tryHint": "클릭하여 ⌘K를 열어 보세요. 닫으면 이 단계로 돌아옵니다"
+    }
+  }
+}

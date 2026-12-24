@@ -1,0 +1,40 @@
+{
+  "trashScope": {
+    "account": "{{account}} · ゴミ箱",
+    "all": "全アカウントのゴミ箱"
+  },
+  "deepLinkMissing": {
+    "title": "通知元のメールが見つかりません",
+    "description": "このメールは移動されたか、完全に削除された可能性があります。代わりに対象メールボックスの一覧を開きました。"
+  },
+  "osNotificationPermission": {
+    "title": "システム通知の許可がオフです",
+    "notDeterminedDescription": "デスクトップ通知から直接メールを開くには、「システム設定 → 通知 → Tuulik」で通知を許可してください。",
+    "deniedDescription": "デスクトップ通知から直接メールを開けるよう、「システム設定 → 通知 → Tuulik」で通知を有効にしてください。",
+    "openSettings": "設定を開く"
+  },
+  "unsupportedBanner": {
+    "regionLabel": "システム通知環境の案内",
+    "title": "システム通知バッジとクリック起動を利用できません",
+    "description": "パッケージ済みのデスクトップアプリとして起動されていません。インストール済みの Tuulik アプリから起動するとすべての通知機能を利用できます。",
+    "openSettings": "通知設定",
+    "dismiss": "通知バナーを閉じる"
+  },
+  "splitHandle": {
+    "ariaLabel": "メール一覧の幅を調整"
+  },
+  "digestSheet": {
+    "justNow": "たった今",
+    "title": "未読メールまとめ",
+    "description": "このまとめ通知に含まれるメールの一覧です。クリックして全文の確認や返信ができます。",
+    "loadingLabel": "メールのまとめを読み込み中",
+    "errorTitle": "メールまとめの読み込みに失敗しました",
+    "errorFallback": "このまとめ通知のメールを読み込めませんでした。しばらくしてから再度お試しください。",
+    "retry": "再読み込み",
+    "emptyTitle": "表示できるメールはありません",
+    "emptyDescription": "この通知バッチのメールは移動・アーカイブ・整理された可能性があります。",
+    "noSubject": "（件名なし）",
+    "openMessage": "メールを表示",
+    "quickReply": "表示して返信"
+  }
+}

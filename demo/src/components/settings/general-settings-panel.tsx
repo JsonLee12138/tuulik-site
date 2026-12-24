@@ -202,6 +202,16 @@ export function GeneralSettingsPanel({ onStartOnboardingTour }: GeneralSettingsP
       label: t("common:language.options.en.label"),
       description: t("common:language.options.en.description"),
     },
+    {
+      value: "ja",
+      label: "日本語",
+      description: "Japanese",
+    },
+    {
+      value: "ko",
+      label: "한국어",
+      description: "Korean",
+    },
   ];
 
   const [breezeSoundEnabled, setBreezeSoundEnabled] = useBreezePullSoundPreference();
