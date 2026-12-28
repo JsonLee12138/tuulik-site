@@ -14,6 +14,7 @@ const featuresHref = subpath ? `${homeUrl}#features` : '#features';
 
 const productLinks = [
   { label: copy.footer.links.features, href: featuresHref },
+  { label: copy.footer.links.pricing, href: localePath(locale, 'pricing') },
   { label: copy.footer.links.download, href: localePath(locale, 'download') },
   { label: copy.footer.links.changelog, href: localePath(locale, 'changelog') },
 ];
@@ -21,6 +22,7 @@ const productLinks = [
 const legalLinks = [
   { label: copy.footer.links.privacy, href: localePath(locale, 'privacy'), external: false },
   { label: copy.footer.links.terms, href: localePath(locale, 'terms'), external: false },
+  { label: copy.footer.links.refund, href: localePath(locale, 'refund'), external: false },
   { label: copy.footer.links.email, href: 'mailto:lijunsong2@gmail.com', external: false },
 ];
 
@@ -28,6 +30,7 @@ const communityLinks = [
   { label: copy.footer.links.github, href: 'https://github.com/JsonLee12138/Tuulik', external: true },
   { label: copy.footer.links.releases, href: 'https://github.com/JsonLee12138/Tuulik/releases', external: true },
   { label: copy.footer.links.issues, href: 'https://github.com/JsonLee12138/Tuulik/issues', external: true },
+  { label: copy.footer.links.sponsor, href: localePath(locale, 'sponsor'), external: false },
 ];
 ---
 
@@ -117,10 +120,13 @@ const communityLinks = [
     </div>
 
     <div class="mt-12 pt-6 border-t border-hairline flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-      <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-[13px] text-ink-muted">
-        <span>{copy.footer.license}</span>
-        <span aria-hidden="true">·</span>
-        <span>{copy.footer.copyright}</span>
+      <div class="space-y-1.5 text-[13px] text-ink-muted">
+        <div class="flex flex-wrap items-center gap-x-4 gap-y-1">
+          <span>{copy.footer.license}</span>
+          <span aria-hidden="true">·</span>
+          <span>{copy.footer.copyright}</span>
+        </div>
+        <p class="m-0 text-[12px] text-ink-muted">{copy.footer.morNotice}</p>
       </div>
 
       <div class="inline-flex flex-wrap items-center rounded-full border border-hairline bg-surface p-0.5 self-start sm:self-auto">

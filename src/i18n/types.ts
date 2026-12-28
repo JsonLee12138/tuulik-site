@@ -1,5 +1,23 @@
 export type Locale = "en" | "zh" | "ja" | "ko";
 
+export interface LegalFact {
+  label: string;
+  value: string;
+  href?: string;
+}
+
+export interface LegalLink {
+  label: string;
+  href: string;
+  external?: boolean;
+}
+
+export interface LegalCallout {
+  title: string;
+  body: string;
+  links?: LegalLink[];
+}
+
 export interface PrivacySectionCopy {
   id: string;
   heading: string;
@@ -9,6 +27,7 @@ export interface PrivacySectionCopy {
     label: string;
     href: string;
   };
+  links?: LegalLink[];
 }
 
 export interface TermsSectionCopy {
@@ -16,6 +35,7 @@ export interface TermsSectionCopy {
   heading: string;
   paragraphs: string[];
   bullets?: string[];
+  links?: LegalLink[];
 }
 
 export interface InstallGuideStep {
@@ -40,6 +60,10 @@ export interface SiteCopy {
     privacyDescription: string;
     termsTitle: string;
     termsDescription: string;
+    refundTitle: string;
+    refundDescription: string;
+    sponsorTitle: string;
+    sponsorDescription: string;
     keywords: string;
     ogImageAlt: string;
     applicationSubCategory: string;
@@ -50,6 +74,7 @@ export interface SiteCopy {
     logoAlt: string;
     home: string;
     features: string;
+    pricing: string;
     safety: string;
     download: string;
     changelog: string;
@@ -187,6 +212,7 @@ export interface SiteCopy {
             managedTitle: string;
             managedBadge: string;
             managedBody: string;
+            managedLinkLabel: string;
           };
         };
       };
@@ -224,17 +250,22 @@ export interface SiteCopy {
       }>;
     };
   };
-  support: {
+  sponsorPage: {
     eyebrow: string;
     title: string;
-    description: string;
+    subtitle: string;
+    separationTitle: string;
+    separationBody: string;
+    pricingRedirectLabel: string;
+    pricingRedirectCta: string;
+    channelsTitle: string;
+    kofiTitle: string;
+    kofiBody: string;
     kofiCta: string;
-    kofiNote: string;
-    wechatTrigger: string;
-    wechatModalTitle: string;
-    wechatHint: string;
+    wechatTitle: string;
+    wechatBody: string;
     wechatAlt: string;
-    closeLabel: string;
+    wechatCaption: string;
   };
   downloadPage: {
     eyebrow: string;
@@ -293,6 +324,7 @@ export interface SiteCopy {
     effectiveDate: string;
     limitedUseBadge: string;
     tocTitle: string;
+    facts: LegalFact[];
     overview: {
       title: string;
       items: Array<{
@@ -301,13 +333,29 @@ export interface SiteCopy {
       }>;
     };
     sections: PrivacySectionCopy[];
+    relatedLinksHeading: string;
   };
   termsPage: {
     eyebrow: string;
     title: string;
     subtitle: string;
     effectiveDate: string;
+    tocTitle: string;
+    facts: LegalFact[];
+    callout: LegalCallout;
     sections: TermsSectionCopy[];
+    relatedLinksHeading: string;
+  };
+  refundPage: {
+    eyebrow: string;
+    title: string;
+    subtitle: string;
+    effectiveDate: string;
+    tocTitle: string;
+    facts: LegalFact[];
+    callout: LegalCallout;
+    sections: TermsSectionCopy[];
+    relatedLinksHeading: string;
   };
   footer: {
     logoAlt: string;
@@ -320,15 +368,19 @@ export interface SiteCopy {
     };
     links: {
       features: string;
+      pricing: string;
       download: string;
       changelog: string;
       privacy: string;
       terms: string;
+      refund: string;
+      sponsor: string;
       github: string;
       releases: string;
       issues: string;
       email: string;
     };
+    morNotice: string;
     license: string;
     copyright: string;
   };

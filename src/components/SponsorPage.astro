@@ -1,0 +1,127 @@
+---
+import { getCopy, localePath, type Locale } from '../i18n';
+import { KOFI_URL } from '../lib/support';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Header from './Header.astro';
+import Footer from './Footer.astro';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const copy = getCopy(locale);
+const page = copy.sponsorPage;
+const isZh = locale === 'zh';
+const pricingHref = localePath(locale, 'pricing');
+---
+
+<BaseLayout
+  locale={locale}
+  title={copy.meta.sponsorTitle}
+  description={copy.meta.sponsorDescription}
+  subpath="sponsor"
+>
+  <Header locale={locale} subpath="sponsor" />
+
+  <main class="min-h-[75vh] bg-canvas">
+    <div class="mx-auto max-w-[920px] px-4 py-14 sm:px-6 sm:py-20 flex flex-col gap-12">
+      <header class="flex flex-col gap-4 max-w-[720px]">
+        <div class="eyebrow">{page.eyebrow}</div>
+        <h1 class="text-[40px] sm:text-[52px] font-semibold tracking-[-0.035em] leading-[1.1] text-ink m-0">
+          {page.title}
+        </h1>
+        <p class="text-[17px] leading-[1.65] text-ink-secondary m-0">
+          {page.subtitle}
+        </p>
+      </header>
+
+      <!-- Explicit separation notice from Paddle & commercial plans -->
+      <aside class="card border border-strong p-6 sm:p-7 flex flex-col gap-3">
+        <h2 class="text-[16px] font-semibold text-ink m-0 flex items-center gap-2">
+          <span class="h-2 w-2 rounded-full bg-ink shrink-0" aria-hidden="true" />
+          <span>{page.separationTitle}</span>
+        </h2>
+        <p class="text-[14.5px] leading-[1.7] text-ink-secondary m-0">
+          {page.separationBody}
+        </p>
+        <p class="text-[14px] leading-[1.6] text-ink-secondary m-0 pt-2 border-t border-hairline">
+          <span>{page.pricingRedirectLabel} </span>
+          <a
+            href={pricingHref}
+            class="text-ink font-medium underline underline-offset-4 hover:opacity-75"
+          >
+            {page.pricingRedirectCta} →
+          </a>
+        </p>
+      </aside>
+
+      <!-- Sponsorship channels -->
+      <section class="flex flex-col gap-5">
+        <h2 class="text-[20px] font-semibold tracking-[-0.02em] text-ink m-0">
+          {page.channelsTitle}
+        </h2>
+
+        <div class:list={['grid gap-5', isZh ? 'md:grid-cols-2' : 'grid-cols-1 max-w-[520px]']}>
+          {isZh && (
+            <div class="card border border-hairline p-6 sm:p-7 flex flex-col justify-between gap-5">
+              <div class="flex flex-col gap-2">
+                <h3 class="text-[18px] font-semibold text-ink m-0">{page.wechatTitle}</h3>
+                <p class="text-[14px] leading-[1.65] text-ink-secondary m-0">{page.wechatBody}</p>
+              </div>
+              <div class="flex flex-col items-start gap-2.5">
+                <div class="rounded-2xl border border-hairline bg-white p-3 shadow-sm">
+                  <img
+                    src="/wechat-reward.jpg"
+                    alt={page.wechatAlt}
+                    width="180"
+                    height="180"
+                    loading="lazy"
+                    decoding="async"
+                    class="h-[180px] w-[180px] object-contain block"
+                  />
+                </div>
+                <span class="text-[12.5px] text-ink-muted">{page.wechatCaption}</span>
+              </div>
+            </div>
+          )}
+
+          <div class="card border border-hairline p-6 sm:p-7 flex flex-col justify-between gap-6">
+            <div class="flex flex-col gap-2">
+              <h3 class="text-[18px] font-semibold text-ink m-0">{page.kofiTitle}</h3>
+              <p class="text-[14px] leading-[1.65] text-ink-secondary m-0">{page.kofiBody}</p>
+            </div>
+            <div>
+              <a
+                href={KOFI_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="btn-primary no-underline"
+              >
+                <svg
+                  class="h-4 w-4 shrink-0"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M10 2v2" />
+                  <path d="M14 2v2" />
+                  <path d="M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1" />
+                  <path d="M6 2v2" />
+                </svg>
+                <span>{page.kofiCta}</span>
+                <span aria-hidden="true">↗</span>
+              </a>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <Footer locale={locale} subpath="sponsor" />
+</BaseLayout>

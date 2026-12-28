@@ -1,5 +1,5 @@
 ---
-import { getCopy, type Locale } from '../i18n';
+import { getCopy, localePath, type Locale } from '../i18n';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Header from './Header.astro';
 import Footer from './Footer.astro';
@@ -8,9 +8,22 @@ interface Props {
   locale: Locale;
 }
 
+function formatInlineCode(text: string): string {
+  return text.replace(
+    /`([^`]+)`/g,
+    '<code class="rounded border border-hairline bg-surface px-1.5 py-0.5 font-mono text-[13px] text-ink">$1</code>',
+  );
+}
+
 const { locale } = Astro.props;
 const copy = getCopy(locale);
 const page = copy.termsPage;
+
+const relatedItems = [
+  { label: copy.nav.pricing, href: localePath(locale, 'pricing') },
+  { label: copy.footer.links.privacy, href: localePath(locale, 'privacy') },
+  { label: copy.footer.links.refund, href: localePath(locale, 'refund') },
+];
 ---
 
 <BaseLayout
@@ -22,38 +35,161 @@ const page = copy.termsPage;
   <Header locale={locale} subpath="terms" />
 
   <main class="min-h-[75vh] bg-canvas">
-    <div class="mx-auto max-w-[820px] px-4 py-14 sm:px-6 sm:py-20 space-y-12">
-      <header class="space-y-4 border-b border-hairline pb-10">
+    <div class="mx-auto max-w-[1120px] px-4 py-14 sm:px-6 sm:py-20 flex flex-col gap-12">
+      <header class="max-w-[780px] flex flex-col gap-4">
         <div class="eyebrow">{page.eyebrow}</div>
-        <h1 class="text-[44px] sm:text-[56px] font-semibold tracking-[-0.035em] leading-[1.1] text-ink">
+        <h1 class="text-[44px] sm:text-[56px] font-semibold tracking-[-0.035em] leading-[1.1] text-ink m-0">
           {page.title}
         </h1>
-        <p class="text-[17.5px] leading-[1.6] text-ink-secondary">
+        <p class="text-[17.5px] leading-[1.6] text-ink-secondary m-0">
           {page.subtitle}
         </p>
-        <p class="font-mono text-[13px] text-ink-muted pt-1">{page.effectiveDate}</p>
+        <p class="font-mono text-[13px] text-ink-muted pt-1 m-0">{page.effectiveDate}</p>
       </header>
 
-      <article class="space-y-10">
+      <!-- Operator facts strip -->
+      <div class="grid sm:grid-cols-2 lg:grid-cols-4 border-y border-hairline divide-y sm:divide-y-0 lg:divide-x divide-hairline">
         {
-          page.sections.map((section, idx) => (
-            <section
-              id={section.id}
+          page.facts.map((fact, idx) => (
+            <div
               class:list={[
-                'space-y-4 scroll-mt-24',
-                idx > 0 ? 'border-t border-hairline pt-10' : '',
+                'py-5 lg:px-5 first:lg:pl-0 last:lg:pr-0 space-y-1',
+                idx < 2 ? 'sm:border-b lg:border-b-0 border-hairline' : '',
+                idx % 2 === 0 ? 'sm:pr-5' : 'sm:pl-5',
               ]}
             >
-              <h2 class="text-[22px] sm:text-[24px] font-semibold tracking-[-0.02em] text-ink">
-                {section.heading}
-              </h2>
-              {section.paragraphs.map((p) => (
-                <p class="text-[15.5px] leading-[1.8] text-ink-secondary">{p}</p>
-              ))}
-            </section>
+              <div class="font-mono text-[11px] uppercase tracking-[0.06em] text-ink-muted">
+                {fact.label}
+              </div>
+              {fact.href ? (
+                <a
+                  href={fact.href}
+                  class="block text-[14px] font-medium text-ink underline underline-offset-4 hover:opacity-75 break-all"
+                >
+                  {fact.value}
+                </a>
+              ) : (
+                <div class="text-[14px] font-medium text-ink">{fact.value}</div>
+              )}
+            </div>
           ))
         }
-      </article>
+      </div>
+
+      <!-- Paddle MoR callout -->
+      <aside class="card border border-hairline p-6 sm:p-7 flex flex-col gap-3">
+        <h2 class="text-[16px] font-semibold text-ink m-0 flex items-center gap-2">
+          <span class="h-2 w-2 rounded-full bg-safe shrink-0" aria-hidden="true" />
+          <span>{page.callout.title}</span>
+        </h2>
+        <p class="text-[14.5px] leading-[1.7] text-ink-secondary m-0 max-w-[820px]">
+          {page.callout.body}
+        </p>
+        {page.callout.links && page.callout.links.length > 0 && (
+          <div class="flex flex-wrap gap-4 pt-1">
+            {page.callout.links.map((link) => (
+              <a
+                href={link.href}
+                target={link.external ? '_blank' : undefined}
+                rel={link.external ? 'noopener noreferrer' : undefined}
+                class="text-[13.5px] font-medium text-ink underline underline-offset-4 hover:opacity-75"
+              >
+                {link.label}{link.external ? ' ↗' : ' →'}
+              </a>
+            ))}
+          </div>
+        )}
+      </aside>
+
+      <!-- Two-column reader -->
+      <div class="grid gap-12 lg:grid-cols-[240px_1fr] lg:items-start lg:gap-16 pt-2">
+        <aside class="lg:sticky lg:top-24 space-y-3">
+          <div class="text-[11.5px] font-semibold uppercase tracking-[0.08em] text-ink-muted">
+            {page.tocTitle}
+          </div>
+          <nav aria-label={page.tocTitle} class="border-l border-hairline pl-4 flex flex-col gap-2.5 text-[13.5px]">
+            {
+              page.sections.map((section) => (
+                <a
+                  href={`#${section.id}`}
+                  class="text-ink-secondary no-underline hover:text-ink transition-colors leading-snug"
+                >
+                  {section.heading}
+                </a>
+              ))
+            }
+          </nav>
+        </aside>
+
+        <article class="max-w-[740px] flex flex-col gap-10">
+          {
+            page.sections.map((section, idx) => (
+              <section
+                id={section.id}
+                class:list={[
+                  'flex flex-col gap-4 scroll-mt-24',
+                  idx > 0 ? 'border-t border-hairline pt-10' : '',
+                ]}
+              >
+                <h2 class="text-[22px] sm:text-[24px] font-semibold tracking-[-0.02em] text-ink m-0">
+                  {section.heading}
+                </h2>
+                {section.paragraphs.map((p) => (
+                  <p
+                    class="text-[15.5px] leading-[1.8] text-ink-secondary m-0"
+                    set:html={formatInlineCode(p)}
+                  />
+                ))}
+                {section.bullets && section.bullets.length > 0 && (
+                  <ul class="list-none p-0 pt-1 flex flex-col gap-3 text-[15px] leading-[1.75] text-ink-secondary m-0">
+                    {section.bullets.map((b) => (
+                      <li class="flex items-start gap-3">
+                        <span class="mt-2.5 h-1.5 w-1.5 rounded-[1px] bg-ink shrink-0" aria-hidden="true" />
+                        <span set:html={formatInlineCode(b)} />
+                      </li>
+                    ))}
+                  </ul>
+                )}
+                {section.links && section.links.length > 0 && (
+                  <div class="flex flex-wrap gap-4 pt-1">
+                    {section.links.map((link) => (
+                      <a
+                        href={link.href}
+                        target={link.external ? '_blank' : undefined}
+                        rel={link.external ? 'noopener noreferrer' : undefined}
+                        class="inline-flex items-center gap-1.5 text-[14.5px] font-medium text-ink underline underline-offset-4 hover:opacity-75 transition-opacity"
+                      >
+                        <span>{link.label}</span>
+                        {link.external && <span aria-hidden="true">↗</span>}
+                      </a>
+                    ))}
+                  </div>
+                )}
+              </section>
+            ))
+          }
+        </article>
+      </div>
+
+      <!-- Related policies -->
+      <section class="border-t border-hairline pt-10 flex flex-col gap-4">
+        <h2 class="text-[12px] font-semibold uppercase tracking-[0.08em] text-ink-muted m-0">
+          {page.relatedLinksHeading}
+        </h2>
+        <div class="grid gap-3 sm:grid-cols-3">
+          {
+            relatedItems.map((item) => (
+              <a
+                href={item.href}
+                class="rounded-2xl border border-hairline bg-surface px-5 py-3.5 text-[14px] font-medium text-ink no-underline hover:border-strong transition-colors flex items-center justify-between"
+              >
+                <span>{item.label}</span>
+                <span aria-hidden="true">→</span>
+              </a>
+            ))
+          }
+        </div>
+      </section>
     </div>
   </main>
 

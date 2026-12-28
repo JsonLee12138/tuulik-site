@@ -19,7 +19,13 @@ export const ja: SiteCopy = {
       "Tuulik プライバシーポリシーおよび Google API Services User Data Policy（Limited Use）準拠声明。ローカルファースト保存、OSキーチェーン暗号化、メール中継サーバーなし、オフにできるクラッシュ診断。",
     termsTitle: "利用規約 — Tuulik",
     termsDescription:
-      "Tuulik デスクトップメールクライアントのオープンソースライセンス（GPL-3.0）および利用規約。",
+      "Tuulik デスクトップ版の GPL-3.0-only ライセンス、Paddle Merchant of Record 決済規約、およびフェアユースポリシー。",
+    refundTitle: "返金ポリシー（14日間） — Tuulik",
+    refundDescription:
+      "任意の Tuulik Cloud AI（Paddle.com 決済）に関する14日間の返金ポリシーおよび解約方法のご案内。",
+    sponsorTitle: "オープンソースを支援 — Tuulik",
+    sponsorDescription:
+      "GPL-3.0 デスクトップメールクライアント Tuulik の開発を任意で支援するページです。Tuulik Cloud AI および Paddle 決済とは完全に独立しています。",
     keywords:
       "Tuulik, AI メールクライアント, ローカルAI メール, プライバシー メールソフト, メール翻訳, Gmail デスクトップ, Outlook クライアント, 無料メールクライアント, Mac メール, Windows メール, オープンソース",
     ogImageAlt: "Tuulik — 静かなメール、ローカルAIの安心感",
@@ -37,6 +43,7 @@ export const ja: SiteCopy = {
     logoAlt: "Tuulik ロゴ",
     home: "ホーム",
     features: "機能",
+    pricing: "料金",
     safety: "プライバシー",
     download: "ダウンロード",
     changelog: "更新履歴",
@@ -234,7 +241,7 @@ export const ja: SiteCopy = {
         privacy: {
           index: "04",
           title: "プライバシーはローカルに。アプリ無料、AIは自由に選択。",
-          body: "メール中継サーバーを使わず、TLS/SSL でメールプロバイダへ直接接続。内蔵ローカル AI やお手持ちの API キーは無料で利用でき、設定の手間を省きたい方向けにマネージド AI サービス（有料・任意）も準備中です。",
+          body: "メール中継サーバーを使わず、TLS/SSL でメールプロバイダへ直接接続。内蔵ローカル AI やお手持ちの API キーは無料で利用でき、設定の手間を省きたい方向けに任意の Tuulik Cloud AI も提供しています。",
           deviceLabel: "あなたのPC",
           deviceSub: "ローカル保存 · OSキーチェーン暗号化",
           badge: "直接暗号化接続 · メール中継サーバー 0",
@@ -249,10 +256,11 @@ export const ja: SiteCopy = {
             freeBadge: "無料・OSS",
             freeBody:
               "すべての基本機能、内蔵ローカルモデル、お持ちの API キー連携を GPL-3.0 のもと無料で利用できます。",
-            managedTitle: "公式マネージド AI（任意）",
-            managedBadge: "近日公開予定",
+            managedTitle: "任意の Tuulik Cloud AI",
+            managedBadge: "月額 ¥680〜",
             managedBody:
-              "モデル導入やキー管理なしで、要約・翻訳・下書き作成をすぐ使える有料オプションです。",
+              "モデル導入やキー管理なしで、要約・翻訳・下書き作成をすぐ使える税別サブスクリプションです（決済時に税額計算）。",
+            managedLinkLabel: "料金を見る",
           },
         },
       },
@@ -277,8 +285,8 @@ export const ja: SiteCopy = {
       eyebrow: "Tuulik を作った理由",
       title: "大切なメールを、ある会社の存続に委ねる必要はありません。",
       paragraphs: [
-        "多くの AI メールサービスは、メール全体を開発元のクラウドへ預けることと、サーバー費用を賄う高額な月額課金を前提としています。私はその逆――自分の PC の上で静かに働き、許可しない限りメールが外に出ない道具が欲しかったのです。",
-        "Tuulik はメールプロバイダへ直接接続し、メールを預かる中継サーバーを持たないため、万が一更新が止まってもあなたの受信トレイはそのまま使い続けられます。アプリ本体はこれからも無料・オープンソースで提供し、任意で選べる公式マネージド AI が長期的な開発を支えます。",
+        "多くの AI メールサービスは、メール全体を開発元のクラウドへ預けることと、サーバー費用を賄う高額な月額課金を前提としています。モデルが高価だった時期にはそれなりに合理的でした。でも今は実行のコストが大きく下がり、自分の判断と確認権を外部クラウドに預け切る理由は薄れています。",
+        "Tuulik はメールプロバイダへ直接接続し、メールを預かる中継サーバーを持たないため、万が一更新が止まってもあなたの受信トレイはそのまま使い続けられます。アプリ本体はこれからも無料・オープンソースで提供し、任意で選べる Tuulik Cloud AI がキー管理の手間を省きつつ長期的な開発を支えます。",
       ],
       signature: "— JsonLee12138（Tuulik 開発者）",
     },
@@ -287,7 +295,11 @@ export const ja: SiteCopy = {
       items: [
         {
           q: "Tuulik は無料ですか？",
-          a: "はい。デスクトップアプリ本体は GPL-3.0 ライセンスのもと完全無料でオープンソースです。内蔵のローカル AI やご自身の API キーも無料で利用できます。設定の手間を省きたい方向けに、任意の有料マネージド AI サービスも今後提供予定です。",
+          a: "はい。デスクトップアプリ本体は GPL-3.0-only ライセンスのもと完全無料でオープンソースです。内蔵のローカル AI やご自身の API キーも無料で利用できます。設定の手間を省きたい方向けに、任意の有料 Tuulik Cloud AI（月額 ¥680〜・税別・いつでも解約可能）も提供しています。",
+          link: {
+            label: "料金を見る",
+            href: "/ja/pricing/",
+          },
         },
         {
           q: "スマートフォン版はありますか？",
@@ -320,24 +332,31 @@ export const ja: SiteCopy = {
       ],
     },
   },
-  support: {
-    eyebrow: "オープンソース · GPL-3.0",
-    title: "開発を支援する",
-    description:
-      "Tuulik のデスクトップ版は無料で公開しています。受信トレイが少しでも静かになったら、コーヒー1杯分の応援をいただけると励みになります。",
+  sponsorPage: {
+    eyebrow: "オープンソース · GPL-3.0-only",
+    title: "オープンソース版を独立したまま保つ",
+    subtitle:
+      "Tuulik のデスクトップ版は GPL-3.0-only で無料公開しています。受信トレイのノイズが少しでも減ったと感じたら、継続メンテナンスへの任意の応援をいただけると励みになります。",
+    separationTitle: "商用課金および Paddle とは完全に独立しています",
+    separationBody:
+      "任意の寄付・支援は GPL-3.0-only のオープンソース版開発を応援するためのものです。商用利用権やホスト型 AI クレジットは付与されず、Tuulik Cloud AI の有料プランとは一切無関係であり、Paddle.com を通じて処理されません。",
+    pricingRedirectLabel: "設定不要のホスト型 AI・適格請求書・14日間返金ポリシーをお求めの場合：",
+    pricingRedirectCta: "Tuulik Cloud AI の料金を見る",
+    channelsTitle: "任意の支援チャネル",
+    kofiTitle: "Ko-fi",
+    kofiBody:
+      "Ko-fi を通じた一回限りの任意の応援で、無料オープンソースのデスクトップアプリ開発を支えていただけます。",
     kofiCta: "Ko-fi で応援する",
-    kofiNote: "Ko-fi 経由の任意のご支援です。マネージド AI は別途オプションとして提供予定です。",
-    wechatTrigger: "",
-    wechatModalTitle: "",
-    wechatHint: "",
+    wechatTitle: "",
+    wechatBody: "",
     wechatAlt: "",
-    closeLabel: "閉じる",
+    wechatCaption: "",
   },
   downloadPage: {
     eyebrow: "デスクトップ版リリース",
     title: "Tuulik をダウンロード",
     subtitle:
-      "macOS・Windows・Linux 向けの無料オープンソース版。マネージド AI（任意）は近日公開予定、iOS / Android 版は計画中です。",
+      "macOS・Windows・Linux 向けの無料オープンソース版。任意の Tuulik Cloud AI は料金ページでご確認いただけます。iOS / Android 版は計画中です。",
     channelStable: "安定版",
     channelBeta: "Beta プレビュー",
     publishedLabel: "公開日",
@@ -448,10 +467,20 @@ export const ja: SiteCopy = {
     eyebrow: "法務・コンプライアンス",
     title: "プライバシーポリシー",
     subtitle:
-      "Tuulik デスクトップメールクライアントが、お客様の端末上でメールおよび Google アカウントデータをどのようにアクセス・利用・保存・保持・削除するかを説明します。",
-    effectiveDate: "最終更新日：2026年12月24日",
+      "Tuulik デスクトップメールクライアント、公式サイト、および任意の Tuulik Cloud AI におけるデータの取り扱いについて説明します。",
+    effectiveDate: "最終更新日：2026年12月28日",
     limitedUseBadge: "Google API Services User Data Policy（Limited Use）準拠",
     tocTitle: "目次",
+    facts: [
+      { label: "データ管理者", value: "Junsong Li（Tuulik / JsonLee12138）" },
+      { label: "事業形態", value: "Individual / Sole Proprietor" },
+      { label: "国 / 地域", value: "China" },
+      {
+        label: "連絡先",
+        value: "lijunsong2@gmail.com",
+        href: "mailto:lijunsong2@gmail.com",
+      },
+    ],
     overview: {
       title: "プライバシーとセキュリティの要点",
       items: [
@@ -476,9 +505,9 @@ export const ja: SiteCopy = {
     sections: [
       {
         id: "overview",
-        heading: "1. 概要・提供者・ローカルファースト構成",
+        heading: "1. 概要・データ管理者・ローカルファースト構成",
         paragraphs: [
-          "本プライバシーポリシーは、オープンソースのデスクトップメールクライアント Tuulik および公式サイト https://tuulik.jsonlee12138.com/（利用規約：https://tuulik.jsonlee12138.com/terms/）に適用されます。開発・運営は JsonLee12138（連絡先：lijunsong2@gmail.com）が行っています。macOS・Windows・Linux 向けに公開されており（iOS・Android 版は計画中）、公式サイトの閲覧やダウンロードにアカウント登録は不要です。",
+          "本プライバシーポリシーは、オープンソースのデスクトップメールクライアント Tuulik、任意の Tuulik Cloud AI ゲートウェイ、および公式サイト https://tuulik.jsonlee12138.com/（料金：https://tuulik.jsonlee12138.com/ja/pricing/、利用規約：https://tuulik.jsonlee12138.com/ja/terms/）に適用されます。開発・運営は中国を拠点とする個人事業主 Junsong Li（Tuulik / GitHub: JsonLee12138、連絡先：lijunsong2@gmail.com）が行っています。公式サイトの閲覧やダウンロードにアカウント登録は不要です。",
           "Tuulik はお客様のPC上で直接動作し、TLS/SSL で暗号化された通信によりメールプロバイダへ直接接続します。メール中継サーバー、行動分析ツール、広告トラッカー、またはメールや OAuth 認証情報を保持するリモートデータベースは運用していません。クラッシュ修正のための任意・匿名化済みエラー診断（Sentry）については第5条で説明しており、「設定 → プライバシー」からいつでも無効化できます。",
         ],
       },
@@ -518,16 +547,48 @@ export const ja: SiteCopy = {
       },
       {
         id: "sharing-ai",
-        heading: "5. 第三者共有・クラッシュ診断・任意のAIサービス",
+        heading: "5. 第三者共有・クラッシュ診断・任意の Tuulik Cloud AI",
         paragraphs: [
           "Tuulik はメール内容および Google ユーザーデータを広告主、データブローカー、分析事業者その他いかなる第三者にも販売・貸与・開示・共有しません。",
           "任意のクラッシュ・エラー診断（Sentry）：v1.4.0 以降、レート制限された単一 Rust 経路より PII を除去した診断イベントを Sentry へ送信します。送信内容は許可リスト上のエラーコード、アプリバージョン、OS種別のみであり、件名・本文・添付・メールアドレス・OAuth トークンは厳格に除外されます。「設定 → プライバシー」からいつでもオフにできます（初期値：オン）。",
-          "標準のルール分類（L0）およびローカルモデル（L1 Laya ONNX / 内蔵 llama-server Qwen モデル）は端末内で完結します。ユーザーが外部 AI API、ローカル CLI、または将来の公式マネージド AI サービス（任意）を明示的に設定し、手動で要約・翻訳・下書きを要求した場合に限り、その1件の処理に必要な内容が指定先へ送信されます。Google ユーザーデータを AI 学習に利用することはありません。",
+          "標準のルール分類（L0）およびローカルモデル（L1 Laya ONNX / 内蔵 llama-server Qwen モデル）は端末内で完結します。ユーザーが外部 AI API、ローカル CLI、または任意の Tuulik Cloud AI を明示的に有効化して要約・翻訳・下書きを要求した場合に限り、その1件の処理に必要な最小限のマスク済みコンテキストがゲートウェイおよび上流モデルへ送信されます。",
+          "Tuulik Cloud AI はサーバーにメール本文を保存せず、Google ユーザーデータを AI 学習に一切利用しません（Google Limited Use 準拠）。認証・不正利用防止・契約確認のため、注文/サブスクリプションID・ステータス・有効期限・購入者メール・ハッシュ化コード等の最小限の非メールメタデータのみを保持します。",
+        ],
+      },
+      {
+        id: "payment-data",
+        heading: "6. 決済・請求データの取り扱い（Paddle.com）",
+        paragraphs: [
+          "開発者はお客様のクレジットカード番号、CVV、銀行口座情報を閲覧・収集・保存しません。",
+          "決済、請求先住所、税金計算、および請求書発行は Merchant of Record である Paddle.com が同社のプライバシーポリシーに従って処理します。当方バックエンドは権限付与に必要な非機密 Webhook 情報（取引/購読ID・状態・有効期限・購入者メール）のみを受信します。",
+        ],
+        links: [
+          {
+            label: "Paddle プライバシーポリシー",
+            href: "https://www.paddle.com/legal/privacy",
+            external: true,
+          },
+          {
+            label: "Paddle 購入者規約",
+            href: "https://www.paddle.com/legal/terms",
+            external: true,
+          },
+        ],
+      },
+      {
+        id: "website-storage",
+        heading: "7. 公式サイトのアクセスログとブラウザ保存領域",
+        paragraphs: [
+          "公式サイトは Cloudflare Workers / Pages で稼働しており、セキュリティおよび地域ルーティングのため基本的な HTTP アクセスログ（IP・パス・時刻・User-Agent）を処理する場合があります。サードパーティのクロスサイト広告 Cookie は使用していません。",
+        ],
+        bullets: [
+          "`localStorage`：テーマ設定（`tuulik-theme`）および選択言語（`tuulik-locale`）を保存します。",
+          "`sessionStorage`：リリース情報と地域別料金表示用の国コード（`tuulik-region-country-v1`）を一時キャッシュします。",
         ],
       },
       {
         id: "limited-use",
-        heading: "6. Google API Services User Data Policy（Limited Use）",
+        heading: "8. Google API Services User Data Policy（Limited Use）",
         paragraphs: [
           "Google API から受け取った情報の利用および他アプリへの転送は、Google API Services User Data Policy（Limited Use 要件を含む）を厳格に遵守します。",
         ],
@@ -538,15 +599,16 @@ export const ja: SiteCopy = {
       },
       {
         id: "retention-deletion",
-        heading: "7. データ保持期間・削除・アクセス権の取り消し",
+        heading: "9. データ保持期間・削除・GDPR / CCPA の権利",
         paragraphs: [
-          "保持方針：同期メールと認証情報はすべて端末内のみに保存され、開発者サーバー上にはメールデータを一切保持しません。アカウント削除またはローカルデータ消去により即座に完全削除されます。",
-          "以下のいずれかの方法でいつでも削除・取り消しが可能です：",
+          "ローカルメール保持：同期メールと認証情報はすべて端末内のみに保存され、開発者サーバー上には一切保持しません。アカウント削除またはローカルデータ消去により即座に完全削除されます。",
+          "クラウドメタデータ保持：契約/課金メタデータは有効期間中および法令・税務上必要な期間のみ保持し、不正防止ログは通常30日以内に削除します。",
+          "適用されるプライバシー法（GDPR / CCPA 等）に基づき、lijunsong2@gmail.com へご連絡いただくことで保持メタデータの開示・訂正・削除を申請できます（30日以内に回答します）。",
         ],
         bullets: [
           "アプリ内でのアカウント削除：Tuulik の設定から Gmail アカウントを削除すると、暗号化トークン・キャッシュ・検索インデックスが直ちに消去されます。",
           "ローカルフォルダの手動削除：Tuulik のローカルデータディレクトリを削除することで全オフラインデータが消去されます。",
-          "Google 側での権限取り消し：https://myaccount.google.com/permissions からいつでも取り消せます。ご不明点は lijunsong2@gmail.com までご連絡ください。",
+          "Google 側での権限取り消し：https://myaccount.google.com/permissions からいつでも取り消せます。",
         ],
         link: {
           label: "Google アカウントの権限管理を開く",
@@ -555,10 +617,10 @@ export const ja: SiteCopy = {
       },
       {
         id: "scope-contact",
-        heading: "8. 対象プラットフォーム・改定・お問い合わせ",
+        heading: "10. 対象プラットフォーム・改定・お問い合わせ",
         paragraphs: [
-          "現在はデスクトップ版（macOS・Windows・Linux）を対象としています。今後のモバイル版（iOS・Android）でも同一のローカルファースト暗号化方針を継承します。重要な変更は https://tuulik.jsonlee12138.com/privacy/ にて更新日とともに公表します。",
-          "本ポリシーや Google API データの取り扱いに関するご質問は、開発者 JsonLee12138（lijunsong2@gmail.com）までお問い合わせください。",
+          "現在はデスクトップ版（macOS・Windows・Linux）を対象としています。今後のモバイル版（iOS・Android）でも同一のローカルファースト暗号化方針を継承します。重要な変更は https://tuulik.jsonlee12138.com/ja/privacy/ にて更新日とともに公表します。",
+          "本ポリシーや Google API データの取り扱いに関するご質問は、Junsong Li（Tuulik / JsonLee12138、lijunsong2@gmail.com）までお問い合わせください。",
         ],
         link: {
           label: "lijunsong2@gmail.com へメールする",
@@ -566,43 +628,233 @@ export const ja: SiteCopy = {
         },
       },
     ],
+    relatedLinksHeading: "関連ページ",
   },
   termsPage: {
     eyebrow: "法務",
     title: "利用規約",
-    subtitle: "Tuulik デスクトップアプリおよび本公式サイトのご利用条件です。",
-    effectiveDate: "最終更新日：2026年12月9日",
+    subtitle:
+      "Tuulik デスクトップアプリ、公式サイト、および任意の有料 Tuulik Cloud AI サービスのご利用条件です。",
+    effectiveDate: "最終更新日：2026年12月28日",
+    tocTitle: "目次",
+    facts: [
+      { label: "運営者", value: "Junsong Li（Tuulik / JsonLee12138）" },
+      { label: "事業形態", value: "Individual / Sole Proprietor" },
+      { label: "国 / 地域", value: "China" },
+      {
+        label: "連絡先",
+        value: "lijunsong2@gmail.com",
+        href: "mailto:lijunsong2@gmail.com",
+      },
+    ],
+    callout: {
+      title: "Merchant of Record — Paddle.com",
+      body: "Our order process is conducted by our online reseller Paddle.com. Paddle.com is the Merchant of Record for all our orders. Paddle provides all customer service inquiries and handles returns. Purchases are also governed by the Paddle Buyer Terms.",
+      links: [
+        {
+          label: "Paddle Buyer Terms",
+          href: "https://www.paddle.com/legal/terms",
+          external: true,
+        },
+        {
+          label: "返金ポリシー（14日間）",
+          href: "/ja/refund/",
+        },
+      ],
+    },
     sections: [
       {
-        id: "license",
-        heading: "1. オープンソースライセンス",
+        id: "operator-license",
+        heading: "1. 運営者情報・オープンソースと有料サービスの境界",
         paragraphs: [
-          "Tuulik デスクトップアプリおよび Rust コアは GNU General Public License v3.0（GPL-3.0-only）の下で公開されています。同ライセンスの条件に従い、ソースコードの閲覧・ビルド・改変・再配布が可能です。",
+          "Tuulik（https://tuulik.jsonlee12138.com）は中国を拠点とする個人事業主 Junsong Li（Tuulik / GitHub: JsonLee12138、連絡先：lijunsong2@gmail.com）が運営しています。",
+          "本規約ではオープンソースソフトウェアと任意の商用サービスを明確に区分します：",
+        ],
+        bullets: [
+          "Tuulik デスクトップアプリおよび Rust コア：GNU General Public License v3.0（GPL-3.0-only）の下で公開される無料オープンソースソフトウェアです。ローカル同期・内蔵ローカル AI・BYOK は無料で利用できます。",
+          "Tuulik Cloud AI（任意の有料サービス）：設定不要の分類・要約・翻訳・下書きを提供する独立したホスト型 AI ゲートウェイであり、本規約が適用されます。",
+          "公式サイト（`tuulik-site`）：MIT ライセンスの下で公開されています。",
+        ],
+      },
+      {
+        id: "mor",
+        heading: "2. Merchant of Record（Paddle.com）",
+        paragraphs: [
+          "Our order process is conducted by our online reseller Paddle.com. Paddle.com is the Merchant of Record for all our orders. Paddle provides all customer service inquiries and handles returns. Purchases are also governed by the Paddle Buyer Terms https://www.paddle.com/legal/terms.",
+        ],
+        links: [
+          {
+            label: "Paddle Buyer Terms",
+            href: "https://www.paddle.com/legal/terms",
+            external: true,
+          },
+          {
+            label: "Paddle Privacy Policy",
+            href: "https://www.paddle.com/legal/privacy",
+            external: true,
+          },
+        ],
+      },
+      {
+        id: "billing-renewal",
+        heading: "3. 料金・自動更新サブスクリプション・解約",
+        paragraphs: [
+          "料金ページ（https://tuulik.jsonlee12138.com/ja/pricing/）の表示価格はすべて税別です（Tax-exclusive）。適用される VAT / 売上税 / JCT は決済画面で Paddle.com が請求先住所に基づき自動計算し加算します。",
+          "サブスクリプションは月額または年額の前払いで解約するまで自動更新されます。価格改定がある場合は次回更新前に事前通知を行います。",
+        ],
+        bullets: [
+          "解約方法：注文領収書メール内の Paddle Customer Portal リンク、または lijunsong2@gmail.com へのメールでいつでも解約できます。",
+          "解約後の扱い：次回以降の請求は停止され、現在の請求期間終了まで利用できます。返金は14日間の返金ポリシーに従います。",
+          "期限終了後：ローカルデスクトップアプリ、IMAP/SMTP、ローカル AI、BYOK は制限なく継続利用できます。",
+        ],
+        links: [
+          { label: "料金を見る", href: "/ja/pricing/" },
+          { label: "返金ポリシー（14日間）", href: "/ja/refund/" },
+        ],
+      },
+      {
+        id: "fair-use",
+        heading: "4. フェアユースポリシー（FUP）",
+        paragraphs: [
+          "安定したサービス提供のため、Tuulik Cloud AI は3段階の利用枠（`Normal` → `Light Mode` → `Limit Reached`）を適用します。以下の不正利用が確認された場合、利用を停止または終了することがあります：",
+        ],
+        bullets: [
+          "自動化スクリプトやボットによる過剰なリクエスト・攻撃行為。",
+          "Tuulik クライアント外からの汎用 LLM プロキシとしての不正利用。",
+          "レート制限・認証・課金機構のリバースエンジニアリングや回避行為。",
+          "サブスクリプション・コード・アクセス権の転売または第三者との共有。",
+          "違法・権利侵害・詐欺的な目的での利用。",
         ],
       },
       {
         id: "user-responsibility",
-        heading: "2. ローカル動作とユーザーの責任",
+        heading: "5. ローカル動作・ユーザー承認・免責事項",
         paragraphs: [
           "Tuulik はお客様の端末上で動作し、サードパーティのメールプロバイダ（Gmail、Outlook、iCloud、Yahoo!メール、Fastmail、Naver、NetEase、QQメールなど）およびお客様が設定した AI サービスへ直接接続します。",
-          "端末のセキュリティ管理、各メールサービスの規約遵守、および完全削除や送信など元に戻せない操作の事前確認はお客様の責任となります。",
-        ],
-      },
-      {
-        id: "beta-disclaimer",
-        heading: "3. 免責事項",
-        paragraphs: [
-          "本ソフトウェアは「現状有姿（AS IS）」で提供され、商品性や特定目的適合性を含めいかなる保証も行いません。重要なメールは常にメールプロバイダ側でバックアップを保持してください。",
+          "端末のセキュリティ管理、各メールサービスの規約遵守、および一括整理・完全削除・送信などの不可逆操作の事前承認はお客様の責任となります。",
+          "本ソフトウェアおよび Tuulik Cloud AI は「現状有姿（AS IS）」および「提供可能な状態（AS AVAILABLE）」で提供され、商品性・特定目的適合性を含めいかなる保証も行いません。重要なメールは常にメールプロバイダ側でバックアップしてください。",
         ],
       },
       {
         id: "contact",
-        heading: "4. お問い合わせ",
+        heading: "6. 規約の更新とお問い合わせ",
         paragraphs: [
-          "本規約や Tuulik に関するお問い合わせは lijunsong2@gmail.com または GitHub Issues（https://github.com/JsonLee12138/Tuulik/issues）までご連絡ください。",
+          "重要な改定は https://tuulik.jsonlee12138.com/ja/terms/ にて発効日とともに公表します。",
+          "本規約や Tuulik Cloud AI に関するお問い合わせは Junsong Li（lijunsong2@gmail.com）または GitHub Issues（https://github.com/JsonLee12138/Tuulik/issues）までご連絡ください。",
+        ],
+        links: [
+          {
+            label: "lijunsong2@gmail.com へメールする",
+            href: "mailto:lijunsong2@gmail.com",
+          },
+          {
+            label: "GitHub Issues",
+            href: "https://github.com/JsonLee12138/Tuulik/issues",
+            external: true,
+          },
         ],
       },
     ],
+    relatedLinksHeading: "関連ページ",
+  },
+  refundPage: {
+    eyebrow: "決済・返品",
+    title: "返金ポリシー",
+    subtitle:
+      "任意の Tuulik Cloud AI における14日間の返金ポリシーおよびサブスクリプション解約手順です。",
+    effectiveDate: "最終更新日：2026年12月28日",
+    tocTitle: "目次",
+    facts: [
+      { label: "返金期間", value: "購入から14日間" },
+      { label: "Merchant of Record", value: "Paddle.com" },
+      { label: "運営者", value: "Junsong Li（Tuulik）" },
+      {
+        label: "サポート",
+        value: "lijunsong2@gmail.com",
+        href: "mailto:lijunsong2@gmail.com",
+      },
+    ],
+    callout: {
+      title: "Paddle Buyer Terms に準拠",
+      body: "Tuulik Cloud AI のご注文はすべて Merchant of Record である Paddle.com が処理します。返金対応は14日間の返金ポリシーおよび Paddle Buyer Terms（EU/UK の法定撤回権を含む）に準拠します。",
+      links: [
+        {
+          label: "Paddle Buyer Terms",
+          href: "https://www.paddle.com/legal/terms",
+          external: true,
+        },
+        {
+          label: "料金を見る",
+          href: "/ja/pricing/",
+        },
+      ],
+    },
+    sections: [
+      {
+        id: "window",
+        heading: "1. 14日間の返金ポリシー",
+        paragraphs: [
+          "Paddle.com を通じて決済された Tuulik Cloud AI のご注文には、Paddle Buyer Terms および適用される消費者保護法（EU/UK の法定撤回権を含む）に準拠した14日間の返金ポリシーが適用されます。",
+          "ご満足いただけない場合、取引日から14暦日以内に返金をご請求いただけます。",
+        ],
+      },
+      {
+        id: "how-to-request",
+        heading: "2. 返金のご申請方法",
+        paragraphs: ["以下のいずれかの方法で申請できます："],
+        bullets: [
+          "Paddle セルフサービス：注文領収書メール内の Customer Portal / サポートリンクから直接申請できます。",
+          "メール連絡：Paddle の取引ID（Transaction ID）と購入時のメールアドレスを添えて lijunsong2@gmail.com までご連絡ください。",
+        ],
+        links: [
+          {
+            label: "lijunsong2@gmail.com へメールする",
+            href: "mailto:lijunsong2@gmail.com",
+          },
+        ],
+      },
+      {
+        id: "timelines",
+        heading: "3. 返金処理の目安",
+        paragraphs: ["承認後、Paddle.com より元のお支払い方法へ返金されます："],
+        bullets: [
+          "クレジットカード / デビットカード：通常 3〜5 営業日（カード会社により最大 5〜10 営業日）。",
+          "PayPal：通常48時間以内。",
+        ],
+      },
+      {
+        id: "cancellation",
+        heading: "4. 自動更新サブスクリプションの解約",
+        paragraphs: [
+          "月額・年額プランは領収書メール内の Paddle Customer Portal または lijunsong2@gmail.com へのご連絡でいつでも解約できます。",
+        ],
+        bullets: [
+          "解約すると次回以降の自動課金は直ちに停止します。",
+          "課金から14日以内の場合は第1条に基づき返金を申請できます。",
+          "14日を過ぎた場合は次回請求を行わず、現在の請求期間終了まで利用を継続できます。",
+          "解約・終了後も GPL-3.0-only の無料デスクトップアプリ、ローカル AI、BYOK は通常通り利用できます。",
+        ],
+      },
+      {
+        id: "fair-use-exceptions",
+        heading: "5. 不正防止および法令遵守",
+        paragraphs: [
+          "返金適格性は Paddle Buyer Terms（https://www.paddle.com/legal/terms）に従います。反復的な返金乱用やフェアユースポリシー違反・不正チャージバックが確認された場合、適用法令の許す範囲で審査・対応する場合があります。",
+        ],
+        links: [
+          {
+            label: "Paddle Buyer Terms",
+            href: "https://www.paddle.com/legal/terms",
+            external: true,
+          },
+          {
+            label: "利用規約",
+            href: "/ja/terms/",
+          },
+        ],
+      },
+    ],
+    relatedLinksHeading: "関連ページ",
   },
   footer: {
     logoAlt: "Tuulik マーク",
@@ -616,16 +868,21 @@ export const ja: SiteCopy = {
     },
     links: {
       features: "機能",
+      pricing: "料金",
       download: "デスクトップ版をダウンロード",
       changelog: "更新履歴",
       privacy: "プライバシーポリシー",
       terms: "利用規約",
+      refund: "返金ポリシー",
+      sponsor: "スポンサー",
       github: "GitHub",
       releases: "リリース",
       issues: "Issue 報告",
       email: "lijunsong2@gmail.com",
     },
-    license: "GPL-3.0 オープンソース · macOS・Windows・Linux 対応",
-    copyright: "© 2026 JsonLee12138 · Tuulik",
+    morNotice:
+      "Tuulik Cloud AI の決済・請求書・返金は Paddle.com（Merchant of Record）が処理します。",
+    license: "GPL-3.0-only オープンソース · macOS・Windows・Linux 対応",
+    copyright: "© 2026 Junsong Li (JsonLee12138) · Tuulik",
   },
 };

@@ -5,6 +5,7 @@ import ProviderGlyph from "./ProviderGlyph";
 
 interface FeatureShowcaseProps {
   copy: SiteCopy["home"]["features"];
+  pricingHref?: string;
 }
 
 type TierKey = "instant" | "digest" | "silent";
@@ -16,7 +17,7 @@ const TIER_DOT: Record<TierKey, string> = {
   silent: "bg-silent",
 };
 
-export default function FeatureShowcase({ copy }: FeatureShowcaseProps) {
+export default function FeatureShowcase({ copy, pricingHref = "/pricing/" }: FeatureShowcaseProps) {
   const { triage, language, approval, privacy } = copy.pillars;
 
   const [tierFilter, setTierFilter] = useState<"all" | TierKey>("all");
@@ -529,7 +530,7 @@ export default function FeatureShowcase({ copy }: FeatureShowcaseProps) {
                   {privacy.tiers.freeBody}
                 </p>
               </div>
-              <div className="rounded-2xl border border-hairline bg-elevated p-4 space-y-1.5">
+              <div className="rounded-2xl border border-hairline bg-elevated p-4 space-y-2">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="text-[13.5px] font-semibold text-ink">
                     {privacy.tiers.managedTitle}
@@ -541,6 +542,13 @@ export default function FeatureShowcase({ copy }: FeatureShowcaseProps) {
                 <p className="text-[12.5px] leading-[1.55] text-ink-secondary">
                   {privacy.tiers.managedBody}
                 </p>
+                <a
+                  href={pricingHref}
+                  className="inline-flex items-center gap-1 text-[12.5px] font-medium text-ink underline underline-offset-4 hover:opacity-75 transition-opacity"
+                >
+                  <span>{privacy.tiers.managedLinkLabel}</span>
+                  <span aria-hidden="true">→</span>
+                </a>
               </div>
             </div>
           </div>

@@ -18,6 +18,7 @@ const showStars = stars >= 100;
 
 const homeUrl = localePath(locale);
 const featuresHref = subpath ? `${homeUrl}#features` : '#features';
+const pricingHref = localePath(locale, 'pricing');
 const downloadHref = localePath(locale, 'download');
 const changelogHref = localePath(locale, 'changelog');
 const privacyHref = localePath(locale, 'privacy');
@@ -43,8 +44,8 @@ const privacyHref = localePath(locale, 'privacy');
       <span class="text-[16px] font-semibold tracking-[-0.02em]">Tuulik</span>
     </a>
 
-    <!-- Primary Nav (5 items: Home · Features · Download · Changelog · Privacy & Security) -->
-    <nav class="hidden lg:flex items-center gap-6 text-[14px]" aria-label="Main navigation">
+    <!-- Primary Nav (6 items: Home · Features · Pricing · Download · Changelog · Privacy & Security) -->
+    <nav class="hidden lg:flex items-center gap-5 text-[14px]" aria-label="Main navigation">
       <a
         href={homeUrl}
         data-nav-key="home"
@@ -64,6 +65,16 @@ const privacyHref = localePath(locale, 'privacy');
         class="nav-link no-underline text-ink-secondary hover:text-ink transition-colors whitespace-nowrap py-0.5"
       >
         {copy.nav.features}
+      </a>
+      <a
+        href={pricingHref}
+        aria-current={subpath === 'pricing' ? 'page' : undefined}
+        class:list={[
+          'nav-link no-underline transition-colors whitespace-nowrap py-0.5',
+          subpath === 'pricing' ? 'text-ink font-semibold' : 'text-ink-secondary hover:text-ink',
+        ]}
+      >
+        {copy.nav.pricing}
       </a>
       <a
         href={downloadHref}
@@ -261,6 +272,16 @@ const privacyHref = localePath(locale, 'privacy');
         {copy.nav.features}
       </a>
       <a
+        href={pricingHref}
+        aria-current={subpath === 'pricing' ? 'page' : undefined}
+        class:list={[
+          'rounded-xl border border-hairline px-3.5 py-2.5 no-underline transition-colors',
+          subpath === 'pricing' ? 'bg-subtle text-ink font-semibold' : 'bg-surface text-ink-secondary',
+        ]}
+      >
+        {copy.nav.pricing}
+      </a>
+      <a
         href={downloadHref}
         aria-current={subpath === 'download' ? 'page' : undefined}
         class:list={[
@@ -285,7 +306,7 @@ const privacyHref = localePath(locale, 'privacy');
         href={privacyHref}
         aria-current={subpath === 'privacy' ? 'page' : undefined}
         class:list={[
-          'col-span-2 rounded-xl border border-hairline px-3.5 py-2.5 no-underline transition-colors',
+          'rounded-xl border border-hairline px-3.5 py-2.5 no-underline transition-colors',
           subpath === 'privacy' ? 'bg-subtle text-ink font-semibold' : 'bg-surface text-ink-secondary',
         ]}
       >

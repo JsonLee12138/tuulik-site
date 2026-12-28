@@ -1,5 +1,5 @@
 ---
-import { getCopy, type Locale } from '../i18n';
+import { getCopy, localePath, type Locale } from '../i18n';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Header from './Header.astro';
 import Footer from './Footer.astro';
@@ -18,6 +18,12 @@ function formatInlineCode(text: string): string {
 const { locale } = Astro.props;
 const copy = getCopy(locale);
 const page = copy.privacyPage;
+
+const relatedItems = [
+  { label: copy.nav.pricing, href: localePath(locale, 'pricing') },
+  { label: copy.footer.links.terms, href: localePath(locale, 'terms') },
+  { label: copy.footer.links.refund, href: localePath(locale, 'refund') },
+];
 ---
 
 <BaseLayout
@@ -41,6 +47,35 @@ const page = copy.privacyPage;
         </p>
         <p class="font-mono text-[13px] text-ink-muted pt-1">{page.effectiveDate}</p>
       </header>
+
+      <!-- Data controller facts strip -->
+      <div class="grid sm:grid-cols-2 lg:grid-cols-4 border-y border-hairline divide-y sm:divide-y-0 lg:divide-x divide-hairline">
+        {
+          page.facts.map((fact, idx) => (
+            <div
+              class:list={[
+                'py-5 lg:px-5 first:lg:pl-0 last:lg:pr-0 space-y-1',
+                idx < 2 ? 'sm:border-b lg:border-b-0 border-hairline' : '',
+                idx % 2 === 0 ? 'sm:pr-5' : 'sm:pl-5',
+              ]}
+            >
+              <div class="font-mono text-[11px] uppercase tracking-[0.06em] text-ink-muted">
+                {fact.label}
+              </div>
+              {fact.href ? (
+                <a
+                  href={fact.href}
+                  class="block text-[14px] font-medium text-ink underline underline-offset-4 hover:opacity-75 break-all"
+                >
+                  {fact.value}
+                </a>
+              ) : (
+                <div class="text-[14px] font-medium text-ink">{fact.value}</div>
+              )}
+            </div>
+          ))
+        }
+      </div>
 
       <!-- Open Editorial Manifesto Strip (NO grey rounded cards) -->
       <section aria-labelledby="privacy-overview-title" class="space-y-6">
@@ -162,11 +197,46 @@ const page = copy.privacyPage;
                     </a>
                   </div>
                 )}
+                {section.links && section.links.length > 0 && (
+                  <div class="flex flex-wrap gap-4 pt-1">
+                    {section.links.map((link) => (
+                      <a
+                        href={link.href}
+                        target={link.external ? '_blank' : undefined}
+                        rel={link.external ? 'noopener noreferrer' : undefined}
+                        class="inline-flex items-center gap-1.5 text-[14.5px] font-medium text-ink underline underline-offset-4 hover:opacity-75 transition-opacity"
+                      >
+                        <span>{link.label}</span>
+                        {link.external && <span aria-hidden="true">↗</span>}
+                      </a>
+                    ))}
+                  </div>
+                )}
               </section>
             ))
           }
         </article>
       </div>
+
+      <!-- Related policies -->
+      <section class="border-t border-hairline pt-10 space-y-4">
+        <h2 class="text-[12px] font-semibold uppercase tracking-[0.08em] text-ink-muted m-0">
+          {page.relatedLinksHeading}
+        </h2>
+        <div class="grid gap-3 sm:grid-cols-3">
+          {
+            relatedItems.map((item) => (
+              <a
+                href={item.href}
+                class="rounded-2xl border border-hairline bg-surface px-5 py-3.5 text-[14px] font-medium text-ink no-underline hover:border-strong transition-colors flex items-center justify-between"
+              >
+                <span>{item.label}</span>
+                <span aria-hidden="true">→</span>
+              </a>
+            ))
+          }
+        </div>
+      </section>
     </div>
   </main>
 

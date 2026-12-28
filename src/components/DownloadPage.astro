@@ -7,7 +7,6 @@ import Header from './Header.astro';
 import Footer from './Footer.astro';
 import DownloadCenter from './DownloadCenter';
 import SmartDownloadButton from './SmartDownloadButton';
-import SupportSection from './SupportSection.astro';
 
 interface Props {
   locale: Locale;
@@ -60,8 +59,6 @@ const downloadHref = localePath(locale, 'download');
         initialData={initialData}
         downloadHref={downloadHref}
       />
-
-      <SupportSection locale={locale} variant="compact" />
     </div>
   </main>
 

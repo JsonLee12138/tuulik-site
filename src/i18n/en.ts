@@ -19,7 +19,13 @@ export const en: SiteCopy = {
       "Tuulik Privacy Policy and Google API Services User Data Policy (Limited Use) disclosure. Local-first storage, OS Keychain encryption, zero mail relay, and toggleable crash diagnostics.",
     termsTitle: "Terms of Service — Tuulik",
     termsDescription:
-      "Terms of Service and open-source GPL-3.0 licensing terms for the Tuulik desktop email client.",
+      "Terms of Service, GPL-3.0-only open-source license, Paddle Merchant of Record billing terms, and Fair Use Policy for Tuulik.",
+    refundTitle: "Refund Policy (14 Days) — Tuulik",
+    refundDescription:
+      "14-day refund policy and subscription cancellation rules for optional Tuulik Cloud AI orders processed by Paddle.com.",
+    sponsorTitle: "Sponsor Open Source — Tuulik",
+    sponsorDescription:
+      "Voluntary sponsorship to support the GPL-3.0 open-source Tuulik desktop email client. Separate from Tuulik Cloud AI and not processed through Paddle.",
     keywords:
       "Tuulik, private AI email client, Gmail desktop client, Outlook desktop client, free email client, local AI email, email translation, privacy email client, IMAP client for Mac, Windows email client, open source email client",
     ogImageAlt: "Tuulik — Quiet email, powered by private AI",
@@ -37,6 +43,7 @@ export const en: SiteCopy = {
     logoAlt: "Tuulik logo",
     home: "Home",
     features: "Features",
+    pricing: "Pricing",
     safety: "Privacy & Security",
     download: "Download",
     changelog: "Changelog",
@@ -235,7 +242,7 @@ export const en: SiteCopy = {
         privacy: {
           index: "04",
           title: "Private by design. Free app, your choice of AI.",
-          body: "Tuulik connects straight to your mailbox over encrypted TLS/SSL with no email relay servers. Run built-in local AI or your own API key for free — and when you'd rather skip setup, an optional Managed AI service is on the way.",
+          body: "Tuulik connects straight to your mailbox over encrypted TLS/SSL with no email relay servers. Run built-in local AI or your own API key for free — or choose optional Tuulik Cloud AI when you want zero-setup summaries, translation, and drafts.",
           deviceLabel: "Your computer",
           deviceSub: "Local mail store · OS keychain encryption",
           badge: "Direct encrypted link · 0 mail relay servers",
@@ -250,10 +257,11 @@ export const en: SiteCopy = {
             freeBadge: "Free · Open source",
             freeBody:
               "Every core email feature, built-in local models, and bring-your-own API keys are free to use under GPL-3.0.",
-            managedTitle: "Optional Managed AI Service",
-            managedBadge: "Coming soon",
+            managedTitle: "Optional Tuulik Cloud AI",
+            managedBadge: "From $4.99/mo",
             managedBody:
-              "Paid zero-setup cloud AI for anyone who wants instant summaries, translation, and drafting without configuring models or keys.",
+              "Zero-setup cloud AI for instant triage, summaries, translation, and drafting without managing models or keys.",
+            managedLinkLabel: "View pricing",
           },
         },
       },
@@ -278,8 +286,8 @@ export const en: SiteCopy = {
       eyebrow: "Why I built Tuulik",
       title: "Your inbox shouldn't depend on a startup staying alive.",
       paragraphs: [
-        "Most AI email apps ask you to hand over your entire correspondence to a third-party cloud, then charge a steep monthly fee to cover their server bills. I wanted the opposite: an app that feels calm and genuinely helpful on my own laptop, where my mail never leaves my computer unless I ask.",
-        "Because Tuulik runs directly against your mail provider with no mail-relay servers to keep alive, it won't shut down on your inbox even if I ever stopped updating it. The desktop app stays free and open source; optional paid Managed AI will help fund long-term development for people who prefer zero setup.",
+        "Most AI email apps ask you to hand over your entire correspondence to a third-party cloud, then charge a steep monthly fee to cover their server bills. That made some sense when models were expensive. It makes less sense now that execution is cheap and the real bottleneck is your own judgment and approval.",
+        "Because Tuulik runs directly against your mail provider with no mail-relay servers to keep alive, it won't shut down on your inbox even if I ever stopped updating it. The desktop app stays free and open source; optional paid Tuulik Cloud AI funds ongoing maintenance for people who would rather not manage keys or local models.",
       ],
       signature: "— JsonLee12138, creator of Tuulik",
     },
@@ -288,7 +296,11 @@ export const en: SiteCopy = {
       items: [
         {
           q: "Is Tuulik free?",
-          a: "Yes. The Tuulik desktop app is completely free and open source under GPL-3.0, and you can use built-in local AI or connect your own API key at no cost. For people who want zero-setup AI without downloading models or managing keys, an optional paid Managed AI service is coming soon.",
+          a: "Yes. The Tuulik desktop app is completely free and open source under GPL-3.0-only, and you can use built-in local AI or connect your own API key at no cost. For people who want zero-setup AI without downloading models or managing keys, optional Tuulik Cloud AI plans start at $4.99/month plus applicable tax (cancel anytime).",
+          link: {
+            label: "View Pricing",
+            href: "/pricing/",
+          },
         },
         {
           q: "What about my phone — is there a mobile app?",
@@ -321,25 +333,32 @@ export const en: SiteCopy = {
       ],
     },
   },
-  support: {
-    eyebrow: "Open Source · GPL-3.0",
-    title: "Support Tuulik",
-    description:
-      "Tuulik's desktop app is free and open source. If it brought a little calm to your day, you're welcome to buy me a coffee to support ongoing development.",
+  sponsorPage: {
+    eyebrow: "Open Source · GPL-3.0-only",
+    title: "Keep the open-source app weird and independent",
+    subtitle:
+      "The Tuulik desktop email client is free under GPL-3.0-only. If it saved you an hour of inbox noise and you want to support independent maintenance, you can leave a voluntary tip here.",
+    separationTitle: "Separate from commercial billing & Paddle",
+    separationBody:
+      "Voluntary tips and sponsorships only support the GPL-3.0-only open-source desktop client. They do not grant any commercial entitlements, hosted AI credits, or service-level commitments, are completely unrelated to Tuulik Cloud AI paid plans, and are not processed through Paddle.com.",
+    pricingRedirectLabel:
+      "Looking for zero-config hosted AI with a compliant tax invoice and 14-day refund policy?",
+    pricingRedirectCta: "View Tuulik Cloud AI pricing",
+    channelsTitle: "Voluntary sponsorship channel",
+    kofiTitle: "Ko-fi",
+    kofiBody:
+      "Leave an optional one-time tip on Ko-fi to thank the creator for maintaining the free, open-source Tuulik desktop app.",
     kofiCta: "Support on Ko-fi",
-    kofiNote:
-      "Optional one-time tip via Ko-fi. Managed AI will arrive separately as an optional service.",
-    wechatTrigger: "",
-    wechatModalTitle: "",
-    wechatHint: "",
+    wechatTitle: "",
+    wechatBody: "",
     wechatAlt: "",
-    closeLabel: "Close",
+    wechatCaption: "",
   },
   downloadPage: {
     eyebrow: "Desktop Releases",
     title: "Download Tuulik",
     subtitle:
-      "Free, open-source desktop installers for macOS, Windows, and Linux. Optional Managed AI is coming soon; mobile apps for iOS and Android are planned.",
+      "Free, open-source desktop installers for macOS, Windows, and Linux. Optional Tuulik Cloud AI is available on the Pricing page; mobile apps for iOS and Android are planned.",
     channelStable: "Stable",
     channelBeta: "Beta Preview",
     publishedLabel: "Published",
@@ -450,10 +469,20 @@ export const en: SiteCopy = {
     eyebrow: "Legal & Compliance",
     title: "Privacy Policy",
     subtitle:
-      "How the Tuulik desktop email client accesses, uses, stores, retains, and deletes your email and Google Account data on your local device.",
-    effectiveDate: "Last updated: December 24, 2026",
+      "How the Tuulik desktop email client, official website, and optional Tuulik Cloud AI service access, use, store, retain, and delete your data.",
+    effectiveDate: "Last updated: December 28, 2026",
     limitedUseBadge: "Google API Services User Data Policy (Limited Use) Compliant",
     tocTitle: "Contents",
+    facts: [
+      { label: "Data Controller", value: "Junsong Li (Tuulik / JsonLee12138)" },
+      { label: "Entity Type", value: "Individual / Sole Proprietor" },
+      { label: "Country", value: "China" },
+      {
+        label: "Contact",
+        value: "lijunsong2@gmail.com",
+        href: "mailto:lijunsong2@gmail.com",
+      },
+    ],
     overview: {
       title: "Privacy & security, in plain words",
       items: [
@@ -478,10 +507,10 @@ export const en: SiteCopy = {
     sections: [
       {
         id: "overview",
-        heading: "1. Overview, Application Identity & Local-First Architecture",
+        heading: "1. Overview, Data Controller & Local-First Architecture",
         paragraphs: [
-          "This Privacy Policy applies to the Tuulik desktop email client and its official website at https://tuulik.jsonlee12138.com/, developed and maintained by JsonLee12138 (contact: lijunsong2@gmail.com). Tuulik is publicly downloadable desktop software for macOS, Windows, and Linux (mobile apps for iOS and Android are planned for future release) with no website login required to browse product information, documentation, downloads, Privacy Policy, or Terms of Service (https://tuulik.jsonlee12138.com/terms/).",
-          "Tuulik operates directly on your local computer and connects straight to your email providers over encrypted TLS/SSL connections. Tuulik does not run any cloud email proxy, behavioral analytics service, advertising tracker, or remote database containing your emails or OAuth credentials. To fix crashes and reliability issues, Tuulik includes optional, PII-scrubbed error diagnostics via Sentry (described in Section 5), which you can disable at any time in Settings → Privacy.",
+          "This Privacy Policy applies to the Tuulik desktop email client, optional Tuulik Cloud AI hosted gateway, and the official website at https://tuulik.jsonlee12138.com/, operated by Junsong Li (operating as Tuulik / GitHub: JsonLee12138), an Individual / Sole Proprietor based in China (contact: lijunsong2@gmail.com). Tuulik is publicly downloadable desktop software for macOS, Windows, and Linux (mobile apps for iOS and Android are planned for future release) with no website login required to browse product information, pricing (https://tuulik.jsonlee12138.com/pricing/), documentation, downloads, Privacy Policy, Refund Policy, or Terms of Service (https://tuulik.jsonlee12138.com/terms/).",
+          "Tuulik operates directly on your local computer and connects straight to your email providers over encrypted TLS/SSL connections. Tuulik does not run any cloud email proxy, behavioral analytics service, advertising tracker, or remote database storing your emails or OAuth credentials. Optional, PII-scrubbed error diagnostics via Sentry are described in Section 5 and can be disabled at any time in Settings → Privacy.",
         ],
       },
       {
@@ -520,16 +549,48 @@ export const en: SiteCopy = {
       },
       {
         id: "sharing-ai",
-        heading: "5. Data Sharing, Crash Diagnostics & Optional AI Services",
+        heading: "5. Data Sharing, Crash Diagnostics & Optional Tuulik Cloud AI",
         paragraphs: [
           "Tuulik never sells, rents, discloses, or transfers your email content or Google user data to advertisers, data brokers, analytics vendors, or third parties.",
           "Optional Crash & Error Diagnostics (Sentry): Starting in v1.4.0, Tuulik sends PII-scrubbed diagnostic events via a single rate-limited Rust egress using Sentry. Events contain only allowlisted error codes, application version, and operating system metadata. Email subjects, bodies, attachments, sender/recipient addresses, and OAuth tokens are strictly stripped and never transmitted. You can disable diagnostics at any time in Settings → Privacy (default enabled).",
-          "Default on-device triage (L0 deterministic rules and optional local Laya ONNX classifier / local Qwen model via llama-server) executes completely offline on your hardware. Only if you explicitly configure an external generative AI API endpoint, local CLI, or future optional Managed AI service and manually invoke summarization, translation, or draft assistance is the specific selected message sent for that request. Tuulik never uses Google user data to train AI or machine learning models.",
+          "Default on-device triage (L0 deterministic rules and optional local Laya ONNX classifier / local Qwen model via llama-server) executes completely offline on your hardware. Only if you explicitly enable and invoke an external generative AI API endpoint, local CLI, or the optional Tuulik Cloud AI service for a specific summary, translation, or reply draft is the minimal redacted email context required for that single request sent to the hosted gateway and upstream inference provider.",
+          "Tuulik Cloud AI never stores your email bodies on developer servers and never uses your correspondence or Google user data to train AI or machine learning models, in strict compliance with Google API Services User Data Policy (Limited Use). For authentication, abuse prevention, and entitlement verification, the gateway stores only minimal non-email metadata: order/subscription ID, plan status, expiry timestamp, buyer email, and hashed redemption codes (when applicable).",
+        ],
+      },
+      {
+        id: "payment-data",
+        heading: "6. Payment & Billing Data Processing (Paddle.com)",
+        paragraphs: [
+          "When you purchase optional Tuulik Cloud AI, payments, billing addresses, tax calculations, and compliant invoices are processed by our Merchant of Record, Paddle.com. The developer does NOT access, collect, or store your full credit/debit card numbers, CVV codes, or bank account credentials.",
+          "Paddle.com processes your payment and tax data under its own Privacy Policy. Our backend receives only non-sensitive webhook metadata (transaction/subscription ID, status, plan, expiry date, and buyer email) to provision and maintain your entitlement.",
+        ],
+        links: [
+          {
+            label: "Paddle Privacy Policy",
+            href: "https://www.paddle.com/legal/privacy",
+            external: true,
+          },
+          {
+            label: "Paddle Buyer Terms",
+            href: "https://www.paddle.com/legal/terms",
+            external: true,
+          },
+        ],
+      },
+      {
+        id: "website-storage",
+        heading: "7. Website Access Logs & Browser Storage",
+        paragraphs: [
+          "The official website runs on Cloudflare Workers and Pages. Cloudflare may process basic HTTP access logs (IP address, request path, timestamp, and user-agent) for security, DDoS protection, and regional routing. This website uses zero third-party cross-site advertising or tracking cookies.",
+        ],
+        bullets: [
+          "`localStorage`: stores your theme preference (`tuulik-theme`) and manually selected language (`tuulik-locale`).",
+          "`sessionStorage`: caches release metadata and the detected country code (`tuulik-region-country-v1`) for automatic regional pricing display.",
         ],
       },
       {
         id: "limited-use",
-        heading: "6. Google API Services User Data Policy (Limited Use)",
+        heading: "8. Google API Services User Data Policy (Limited Use)",
         paragraphs: [
           "Tuulik's use and transfer to any other app of information received from Google APIs will adhere to the Google API Services User Data Policy, including the Limited Use requirements.",
         ],
@@ -540,15 +601,16 @@ export const en: SiteCopy = {
       },
       {
         id: "retention-deletion",
-        heading: "7. Data Retention, Deletion & Revoking Access",
+        heading: "9. Data Retention, Deletion & GDPR / CCPA Rights",
         paragraphs: [
-          "Retention Schedule: Because Tuulik stores all synchronized messages and tokens strictly on your local computer and operates no remote mail storage servers, Tuulik retains zero copies of your Google user data on developer infrastructure. Local cached data remains on your device only until you remove the account or uninstall/delete the local application database.",
-          "You can delete your data or revoke access at any time using any of the following steps:",
+          "Local Mail Retention: All synchronized messages and tokens stay strictly on your local computer with zero mail retained on developer infrastructure. Local cached data remains on your device only until you remove the account or delete the local database.",
+          "Cloud Metadata Retention: Non-email subscription/entitlement metadata and minimal gateway request logs for abuse prevention are retained only while your entitlement is active and as required for accounting, tax, or legal obligations (typically up to 30 days for operational rate-limit logs and longer only where required by law).",
+          "Depending on your jurisdiction (including GDPR in the EEA/UK and CCPA/CPRA in California), you have the right to request access, correction, portability, or deletion of personal metadata we hold about you. Send requests to lijunsong2@gmail.com; we respond within 30 days.",
         ],
         bullets: [
           "In-app Account Deletion: Removing a Gmail account in Tuulik Settings immediately purges its encrypted OAuth tokens and deletes its synced messages and FTS5 index entries from local SQLite storage.",
           "Manual Wipe: Deleting Tuulik's local application data folder permanently removes all cached messages and encrypted credential files from your machine.",
-          "Google OAuth Revocation: You may revoke Tuulik's access to your Google Account at any time via your Google Account Permissions page (https://myaccount.google.com/permissions). You may also email lijunsong2@gmail.com for assistance with data removal questions.",
+          "Google OAuth Revocation: You may revoke Tuulik's access to your Google Account at any time via your Google Account Permissions page (https://myaccount.google.com/permissions).",
         ],
         link: {
           label: "Manage Google Account Permissions",
@@ -557,10 +619,10 @@ export const en: SiteCopy = {
       },
       {
         id: "scope-contact",
-        heading: "8. Platform Scope, Policy Updates & Contact",
+        heading: "10. Platform Scope, Policy Updates & Contact",
         paragraphs: [
           "Tuulik currently supports Desktop platforms (macOS, Windows, and Linux). Upcoming Mobile releases (iOS and Android) will use the same local-first encrypted architecture and remain governed by this Privacy Policy. Material changes to this policy will be posted on https://tuulik.jsonlee12138.com/privacy/ with an updated revision date.",
-          "If you have any questions about this Privacy Policy, Google API data handling, or your privacy rights, contact the developer JsonLee12138 directly at lijunsong2@gmail.com.",
+          "If you have any questions about this Privacy Policy, Google API data handling, or your privacy rights, contact Junsong Li (Tuulik / JsonLee12138) directly at lijunsong2@gmail.com.",
         ],
         link: {
           label: "Contact lijunsong2@gmail.com",
@@ -568,43 +630,235 @@ export const en: SiteCopy = {
         },
       },
     ],
+    relatedLinksHeading: "Related policies",
   },
   termsPage: {
     eyebrow: "Legal",
     title: "Terms of Service",
-    subtitle: "Terms governing your use of the Tuulik desktop application and website.",
-    effectiveDate: "Last updated: December 9, 2026",
+    subtitle:
+      "Terms governing the Tuulik desktop email client, official website, and optional paid Tuulik Cloud AI service.",
+    effectiveDate: "Last updated: December 28, 2026",
+    tocTitle: "Contents",
+    facts: [
+      { label: "Operator", value: "Junsong Li (Tuulik / JsonLee12138)" },
+      { label: "Entity Type", value: "Individual / Sole Proprietor" },
+      { label: "Country", value: "China" },
+      {
+        label: "Contact",
+        value: "lijunsong2@gmail.com",
+        href: "mailto:lijunsong2@gmail.com",
+      },
+    ],
+    callout: {
+      title: "Merchant of Record — Paddle.com",
+      body: "Our order process is conducted by our online reseller Paddle.com. Paddle.com is the Merchant of Record for all our orders. Paddle provides all customer service inquiries and handles returns. Purchases are also governed by the Paddle Buyer Terms.",
+      links: [
+        {
+          label: "Paddle Buyer Terms",
+          href: "https://www.paddle.com/legal/terms",
+          external: true,
+        },
+        {
+          label: "Refund Policy (14 days)",
+          href: "/refund/",
+        },
+      ],
+    },
     sections: [
       {
-        id: "license",
-        heading: "1. Open-Source License",
+        id: "operator-license",
+        heading: "1. Operator Identity, Open-Source & Paid Service Boundary",
         paragraphs: [
-          "The Tuulik desktop application and Rust core are open-source software licensed under the GNU General Public License v3.0 (GPL-3.0-only). You may inspect, compile, modify, and redistribute the source code in accordance with the terms of the GPL-3.0 license.",
+          "Tuulik (https://tuulik.jsonlee12138.com) is operated by Junsong Li (operating as Tuulik / GitHub: JsonLee12138), an Individual / Sole Proprietor located in China (contact: lijunsong2@gmail.com).",
+          "These Terms draw a clear line between our open-source software and our optional commercial service:",
+        ],
+        bullets: [
+          "Tuulik Desktop App & Rust Core: free, open-source software licensed under the GNU General Public License v3.0 (GPL-3.0-only). Local sync, built-in local AI, and bring-your-own API key (BYOK) usage remain free under GPL-3.0-only.",
+          "Tuulik Cloud AI (Optional Paid Service): an independent, optional hosted AI gateway providing zero-config triage, summaries, translation, and reply drafts, governed by these Terms of Service.",
+          "Official Website (`tuulik-site`): licensed separately under the MIT License.",
+        ],
+      },
+      {
+        id: "mor",
+        heading: "2. Merchant of Record (Paddle.com)",
+        paragraphs: [
+          "Our order process is conducted by our online reseller Paddle.com. Paddle.com is the Merchant of Record for all our orders. Paddle provides all customer service inquiries and handles returns. Purchases are also governed by the Paddle Buyer Terms https://www.paddle.com/legal/terms.",
+        ],
+        links: [
+          {
+            label: "Paddle Buyer Terms",
+            href: "https://www.paddle.com/legal/terms",
+            external: true,
+          },
+          {
+            label: "Paddle Privacy Policy",
+            href: "https://www.paddle.com/legal/privacy",
+            external: true,
+          },
+        ],
+      },
+      {
+        id: "billing-renewal",
+        heading: "3. Pricing, Auto-Renewing Subscriptions & Cancellation",
+        paragraphs: [
+          "All listed Tuulik Cloud AI prices on https://tuulik.jsonlee12138.com/pricing/ exclude applicable local taxes (tax-exclusive). Applicable VAT, Sales Tax, or JCT is calculated and added at checkout by Paddle.com based on your billing location.",
+          "Subscriptions are billed in advance on a recurring monthly or yearly cycle and renew automatically until cancelled. If pricing changes for an active plan, we will provide advance notice before the next renewal date.",
+        ],
+        bullets: [
+          "How to cancel: You may cancel anytime via the Paddle Customer Portal link in your order receipt email, or by emailing lijunsong2@gmail.com.",
+          "Effect of cancellation: No future billing cycles will be charged after cancellation. You retain access until the end of the current paid period. Eligible refunds are governed by our 14-day Refund Policy (/refund/).",
+          "After expiry: Your local desktop app, IMAP/SMTP mailboxes, local AI, and BYOK features continue to work with zero lock-in.",
+        ],
+        links: [
+          { label: "View Pricing", href: "/pricing/" },
+          { label: "Refund Policy (14 days)", href: "/refund/" },
+        ],
+      },
+      {
+        id: "fair-use",
+        heading: "4. Fair Use Policy (FUP)",
+        paragraphs: [
+          "To keep Tuulik Cloud AI reliable and fairly priced for all users, usage is subject to reasonable automated quotas and our three-state Fair Use Policy (`Normal` → `Light Mode` → `Limit Reached`). We may suspend or revoke access without refund in cases of abuse, including:",
+        ],
+        bullets: [
+          "Automated scraping, high-frequency bot flooding, or scripted abuse of the hosted gateway.",
+          "Using Tuulik Cloud AI as a general-purpose LLM proxy outside the Tuulik desktop client.",
+          "Reverse-engineering, tampering with, or attempting to bypass rate limits, authentication, or billing controls.",
+          "Reselling, sharing, or redistributing subscriptions, activation tokens, or API access.",
+          "Any unlawful, infringing, harmful, or deceptive use.",
         ],
       },
       {
         id: "user-responsibility",
-        heading: "2. Local Operation & User Responsibility",
+        heading: "5. Local Operation, Approvals & Email Disclaimer",
         paragraphs: [
           "Tuulik operates locally on your computer and connects directly to third-party email providers (such as Gmail, Outlook, iCloud, Fastmail, Yahoo, Naver, NetEase, and QQ Mail) and optional AI providers configured by you.",
-          "You are responsible for maintaining the security of your device, complying with the acceptable use terms of your email providers, and reviewing any destructive actions (such as permanent deletion or sending messages) before confirming them.",
-        ],
-      },
-      {
-        id: "beta-disclaimer",
-        heading: "3. Pre-Release & Warranty Disclaimer",
-        paragraphs: [
-          'Tuulik is provided "as is" without warranty of any kind, express or implied, including merchantability or fitness for a particular purpose. Early releases may evolve rapidly; always back up critical correspondence on your mail provider.',
+          "You are responsible for maintaining the security of your device, complying with the terms of your email providers, and carefully reviewing every destructive or irreversible action (such as bulk cleanup, permanent deletion, or sending email) inside Tuulik's human approval cards before confirming.",
+          'Both the software and optional Tuulik Cloud AI are provided "AS IS" and "AS AVAILABLE" without warranty of any kind, express or implied, including merchantability, fitness for a particular purpose, or uninterrupted availability. Always retain critical correspondence backups with your mail provider.',
         ],
       },
       {
         id: "contact",
-        heading: "4. Contact",
+        heading: "6. Governing Changes & Contact",
         paragraphs: [
-          "Questions regarding these Terms of Service or the Tuulik project may be directed to lijunsong2@gmail.com or via GitHub Issues at https://github.com/JsonLee12138/Tuulik/issues.",
+          "We may update these Terms as the product evolves; material updates will be published at https://tuulik.jsonlee12138.com/terms/ with a new effective date.",
+          "Questions regarding these Terms of Service or Tuulik Cloud AI may be directed to Junsong Li at lijunsong2@gmail.com or via GitHub Issues at https://github.com/JsonLee12138/Tuulik/issues.",
+        ],
+        links: [
+          {
+            label: "Contact lijunsong2@gmail.com",
+            href: "mailto:lijunsong2@gmail.com",
+          },
+          {
+            label: "GitHub Issues",
+            href: "https://github.com/JsonLee12138/Tuulik/issues",
+            external: true,
+          },
         ],
       },
     ],
+    relatedLinksHeading: "Related policies",
+  },
+  refundPage: {
+    eyebrow: "Billing & Returns",
+    title: "Refund Policy",
+    subtitle:
+      "Clear 14-day refund policy and subscription cancellation instructions for optional Tuulik Cloud AI purchases.",
+    effectiveDate: "Last updated: December 28, 2026",
+    tocTitle: "Contents",
+    facts: [
+      { label: "Refund Window", value: "14 days from purchase" },
+      { label: "Merchant of Record", value: "Paddle.com" },
+      { label: "Operator", value: "Junsong Li (Tuulik)" },
+      {
+        label: "Support Email",
+        value: "lijunsong2@gmail.com",
+        href: "mailto:lijunsong2@gmail.com",
+      },
+    ],
+    callout: {
+      title: "Aligned with Paddle Buyer Terms",
+      body: "All Tuulik Cloud AI orders are processed by Paddle.com as our Merchant of Record. Returns and refunds follow our 14-day refund policy and the Paddle Buyer Terms (including statutory consumer withdrawal rights in the EU/UK).",
+      links: [
+        {
+          label: "Paddle Buyer Terms",
+          href: "https://www.paddle.com/legal/terms",
+          external: true,
+        },
+        {
+          label: "View Pricing",
+          href: "/pricing/",
+        },
+      ],
+    },
+    sections: [
+      {
+        id: "window",
+        heading: "1. 14-Day Refund Policy",
+        paragraphs: [
+          "We offer a 14-day refund policy on Tuulik Cloud AI orders processed through Paddle.com, consistent with the Paddle Buyer Terms and applicable statutory consumer protection rights (including EU and UK right of withdrawal).",
+          "If Tuulik Cloud AI is not the right fit for your workflow, you may request a refund within 14 calendar days of the transaction date.",
+        ],
+      },
+      {
+        id: "how-to-request",
+        heading: "2. How to Request a Refund",
+        paragraphs: ["You can request a refund in either of the following ways:"],
+        bullets: [
+          "Self-service via Paddle: Open your Paddle order receipt email and use the Customer Portal / support link to submit a refund request directly to Paddle.com.",
+          "By email: Write to lijunsong2@gmail.com with your Paddle Transaction ID and the email address used at checkout, and we will assist promptly.",
+        ],
+        links: [
+          {
+            label: "Email lijunsong2@gmail.com",
+            href: "mailto:lijunsong2@gmail.com",
+          },
+        ],
+      },
+      {
+        id: "timelines",
+        heading: "3. Refund Processing Timelines",
+        paragraphs: [
+          "Approved refunds are issued back to your original payment method by Paddle.com:",
+        ],
+        bullets: [
+          "Credit / debit cards: typically 3–5 business days (up to 5–10 business days depending on your card issuer).",
+          "PayPal: typically within 48 hours of approval.",
+        ],
+      },
+      {
+        id: "cancellation",
+        heading: "4. Cancelling Auto-Renewing Subscriptions",
+        paragraphs: [
+          "You may cancel your monthly or yearly Tuulik Cloud AI subscription at any time via the Paddle Customer Portal (linked from your receipt email) or by emailing lijunsong2@gmail.com.",
+        ],
+        bullets: [
+          "Cancellation stops all future renewal charges immediately.",
+          "If you cancel within 14 days of your charge, you may request a refund under Section 1 above.",
+          "If you cancel after the 14-day window, no further charges occur and your Tuulik Cloud AI access remains active until the end of your current paid billing period.",
+          "After cancellation or expiry, your free GPL-3.0-only desktop client, local AI, and BYOK settings continue working normally.",
+        ],
+      },
+      {
+        id: "fair-use-exceptions",
+        heading: "5. Fraud Prevention & Legal Compliance",
+        paragraphs: [
+          "Refund eligibility remains subject to the Paddle Buyer Terms (https://www.paddle.com/legal/terms). We reserve the right to review repeated refund patterns or accounts suspended for deliberate Fair Use Policy abuse, automated gateway exploitation, or fraudulent chargebacks, strictly as permitted by applicable law.",
+        ],
+        links: [
+          {
+            label: "Paddle Buyer Terms",
+            href: "https://www.paddle.com/legal/terms",
+            external: true,
+          },
+          {
+            label: "Terms of Service",
+            href: "/terms/",
+          },
+        ],
+      },
+    ],
+    relatedLinksHeading: "Related policies",
   },
   footer: {
     logoAlt: "Tuulik mark",
@@ -618,16 +872,21 @@ export const en: SiteCopy = {
     },
     links: {
       features: "Features",
+      pricing: "Pricing",
       download: "Download Desktop",
       changelog: "Changelog",
       privacy: "Privacy Policy",
       terms: "Terms of Service",
+      refund: "Refund Policy",
+      sponsor: "Sponsor",
       github: "GitHub",
       releases: "Releases",
       issues: "Issues",
       email: "lijunsong2@gmail.com",
     },
-    license: "Open-source under GPL-3.0 · Desktop for macOS, Windows & Linux",
-    copyright: "© 2026 JsonLee12138 · Tuulik",
+    morNotice:
+      "Orders, invoicing, and returns for Tuulik Cloud AI are handled by Paddle.com (Merchant of Record).",
+    license: "Open-source under GPL-3.0-only · Desktop for macOS, Windows & Linux",
+    copyright: "© 2026 Junsong Li (JsonLee12138) · Tuulik",
   },
 };
