@@ -31,10 +31,10 @@ export const PRICING_BY_CURRENCY: Record<PricingCurrencyCode, CurrencyPricingCon
     channel: "paddle",
     billingModel: "subscription",
     regionLabel: {
-      en: "US / Global",
-      zh: "美国 / 全球默认",
-      ja: "米国 / グローバル",
-      ko: "미국 / 글로벌",
+      en: "USD",
+      zh: "美元",
+      ja: "米ドル",
+      ko: "미국 달러",
     },
     taxMode: "exclusive",
     plans: [
@@ -48,10 +48,10 @@ export const PRICING_BY_CURRENCY: Record<PricingCurrencyCode, CurrencyPricingCon
     channel: "paddle",
     billingModel: "subscription",
     regionLabel: {
-      en: "Europe (EUR)",
-      zh: "欧洲（欧元区）",
-      ja: "欧州（ユーロ圏）",
-      ko: "유럽 (유로존)",
+      en: "EUR",
+      zh: "欧元",
+      ja: "ユーロ",
+      ko: "유로",
     },
     taxMode: "exclusive",
     plans: [
@@ -65,10 +65,10 @@ export const PRICING_BY_CURRENCY: Record<PricingCurrencyCode, CurrencyPricingCon
     channel: "paddle",
     billingModel: "subscription",
     regionLabel: {
-      en: "United Kingdom",
-      zh: "英国",
-      ja: "英国",
-      ko: "영국",
+      en: "GBP",
+      zh: "英镑",
+      ja: "英ポンド",
+      ko: "영국 파운드",
     },
     taxMode: "exclusive",
     plans: [
@@ -82,10 +82,10 @@ export const PRICING_BY_CURRENCY: Record<PricingCurrencyCode, CurrencyPricingCon
     channel: "paddle",
     billingModel: "subscription",
     regionLabel: {
-      en: "Japan",
-      zh: "日本",
-      ja: "日本",
-      ko: "일본",
+      en: "JPY",
+      zh: "日元",
+      ja: "日本円",
+      ko: "일본 엔",
     },
     taxMode: "exclusive",
     plans: [
@@ -99,10 +99,10 @@ export const PRICING_BY_CURRENCY: Record<PricingCurrencyCode, CurrencyPricingCon
     channel: "paddle",
     billingModel: "subscription",
     regionLabel: {
-      en: "South Korea",
-      zh: "韩国",
-      ja: "韓国",
-      ko: "대한민국",
+      en: "KRW",
+      zh: "韩元",
+      ja: "韓国ウォン",
+      ko: "대한민국 원",
     },
     taxMode: "exclusive",
     plans: [
@@ -116,10 +116,10 @@ export const PRICING_BY_CURRENCY: Record<PricingCurrencyCode, CurrencyPricingCon
     channel: "alipay",
     billingModel: "one_time_pass",
     regionLabel: {
-      en: "China Mainland",
-      zh: "中国大陆（支付宝）",
-      ja: "中国本土",
-      ko: "중국 본토",
+      en: "Alipay",
+      zh: "支付宝",
+      ja: "Alipay",
+      ko: "Alipay",
     },
     taxMode: "inclusive",
     plans: [

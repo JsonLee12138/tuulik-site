@@ -50,6 +50,8 @@ export const ko: SiteCopy = {
     privacy: "개인정보",
     installCta: "다운로드",
     languageLabel: "언어",
+    sponsorLabel: "오픈소스 후원",
+    sponsorTooltip: "커피 한 잔 선물하기",
     themeToDark: "다크 모드로 전환",
     themeToLight: "라이트 모드로 전환",
     menu: "메뉴 열기/닫기",
@@ -332,20 +334,41 @@ export const ko: SiteCopy = {
     },
   },
   sponsorPage: {
-    eyebrow: "오픈소스 · GPL-3.0-only",
-    title: "오픈소스 앱을 독립적으로 유지하기",
+    eyebrow: "독립 개발 · GPL-3.0-only",
+    title: "Tuulik을 조용하고 로컬하게, 독립적으로 유지하기.",
     subtitle:
-      "Tuulik 데스크톱 앱은 GPL-3.0-only로 무료 공개됩니다. 받은편지함 잡음을 줄이는 데 도움이 되었다면 이곳에서 자유롭게 후원을 남길 수 있습니다.",
+      "클라우드 종속이나 투자 압박 없이 이메일 앱을 만드는 것은 의도된 선택입니다. 데스크톱 앱, 로컬 AI, BYOK는 영구 무료입니다. Tuulik이 조금 더 조용한 아침을 돌려주었다면 여기서 부담 없이 커피 한 잔을 선물해 주세요.",
+    whatItFundsTitle: "커피 한 잔이 실제로 쓰이는 곳",
+    whatItFunds: [
+      {
+        title: "로컬 우선 오픈소스 코어",
+        body: "직접 IMAP 동기화, SQLite + FTS5 검색, OS 키체인 암호화, 승인 카드를 GPL-3.0-only로 계속 유지합니다.",
+      },
+      {
+        title: "멀티 플랫폼 빌드 및 서명",
+        body: "macOS, Windows, Linux 설치 파일 유지와 향후 Apple 공증·배포 비용을 안정적으로 감당합니다.",
+      },
+      {
+        title: "서두르지 않는 단단한 완성도",
+        body: "작은 불편을 고치고 분류 규칙을 다듬는 데 집중하며, 잡음만 늘리는 기능은 과감히 덜어냅니다.",
+      },
+    ],
+    freeWaysTitle: "결제 없이도 큰 힘이 되는 방법",
+    freeWays: [
+      { label: "GitHub에서 Star 누르기", href: "https://github.com/JsonLee12138/Tuulik" },
+      { label: "버그 또는 아이디어 제보", href: "https://github.com/JsonLee12138/Tuulik/issues" },
+    ],
     separationTitle: "상업 결제 및 Paddle과 완전히 분리되어 있습니다",
     separationBody:
       "자발적 후원은 GPL-3.0-only 오픈소스 데스크톱 클라이언트 개발만을 응원하기 위한 것입니다. 상업적 혜택이나 호스팅 AI 크레딧을 제공하지 않으며, Tuulik Cloud AI 유료 요금제와 무관하고 Paddle.com을 통해 처리되지 않습니다.",
     pricingRedirectLabel: "무설정 호스팅 AI, 세금 영수증 및 14일 환불 정책이 필요하신가요?",
     pricingRedirectCta: "Tuulik Cloud AI 요금 보기",
     channelsTitle: "자발적 후원 채널",
-    kofiTitle: "Ko-fi",
+    kofiTitle: "Ko-fi에서 커피 한 잔 선물하기",
     kofiBody:
-      "Ko-fi를 통한 일회성 자율 후원으로 무료 오픈소스 데스크톱 앱의 지속적인 개발을 응원해 주세요.",
-    kofiCta: "Ko-fi로 응원하기",
+      "Ko-fi를 통한 일회성 자율 후원입니다. 구독이나 회원가입 없이 오픈소스 앱의 지속적인 개발을 응원할 수 있습니다.",
+    kofiCta: "커피 한 잔 선물하기",
+    kofiCaption: "일회성 자율 후원 · 상업적 혜택 없음",
     wechatTitle: "",
     wechatBody: "",
     wechatAlt: "",
@@ -452,8 +475,9 @@ export const ko: SiteCopy = {
     bundledBadge: "빌드 스냅샷",
     prereleaseBadge: "Beta",
     stableBadge: "안정판",
-    showAllLabel: "Beta 및 유지보수 기록 보기 ({count})",
-    hideAllLabel: "Beta 및 유지보수 기록 숨기기",
+    filterStable: "안정판",
+    filterAll: "전체",
+    filterBeta: "Beta",
     viewOnGithub: "GitHub에서 릴리스 보기",
     emptyState: "아직 변경 기록이 없습니다.",
     sectionLabels: {

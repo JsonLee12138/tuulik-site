@@ -22,6 +22,14 @@ const pricingHref = localePath(locale, 'pricing');
 const downloadHref = localePath(locale, 'download');
 const changelogHref = localePath(locale, 'changelog');
 const privacyHref = localePath(locale, 'privacy');
+const sponsorHref = localePath(locale, 'sponsor');
+// Keep compliance & pricing routes free of tipping/sponsor links for Paddle review.
+const isComplianceRoute =
+  subpath === 'pricing' ||
+  subpath === 'terms' ||
+  subpath === 'privacy' ||
+  subpath === 'refund';
+const showSponsorIcon = !isComplianceRoute;
 ---
 
 <header
@@ -134,6 +142,46 @@ const privacyHref = localePath(locale, 'privacy');
           {showStars ? stars : ''}
         </span>
       </a>
+
+      {
+        showSponsorIcon && (
+          <a
+            href={sponsorHref}
+            data-header-sponsor
+            aria-label={copy.nav.sponsorLabel}
+            aria-describedby="header-sponsor-tooltip"
+            class="sponsor-trigger hidden md:inline-flex h-8 w-8 items-center justify-center rounded-full border border-hairline bg-surface text-ink-secondary no-underline hover:border-strong hover:text-ink transition-colors"
+          >
+            <svg
+              class="sponsor-coffee-icon h-4 w-4 shrink-0 overflow-visible"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path class="coffee-steam-1" d="M6 2.5v2" />
+              <path class="coffee-steam-2" d="M10 1.5v2.5" />
+              <path class="coffee-steam-3" d="M14 2.5v2" />
+              <path d="M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1" />
+            </svg>
+            <span
+              id="header-sponsor-tooltip"
+              role="tooltip"
+              class="sponsor-tooltip inline-flex items-center gap-1.5 rounded-full bg-brand-fill px-3 py-1.5 text-[12px] font-medium text-brand-on shadow-[var(--shadow-pill)] whitespace-nowrap"
+            >
+              <span
+                class="absolute -top-1 left-1/2 -translate-x-1/2 h-2 w-2 rotate-45 bg-brand-fill rounded-[1px]"
+                aria-hidden="true"
+              />
+              <span class="relative h-1.5 w-1.5 rounded-full bg-instant shrink-0" aria-hidden="true" />
+              <span class="relative">{copy.nav.sponsorTooltip}</span>
+            </span>
+          </a>
+        )
+      }
 
       <!-- Locale dropdown (4 locales) -->
       <details data-locale-menu class="relative hidden sm:block">
@@ -334,17 +382,46 @@ const privacyHref = localePath(locale, 'privacy');
           })
         }
       </div>
-      <a
-        href="https://github.com/JsonLee12138/Tuulik"
-        target="_blank"
-        rel="noopener noreferrer"
-        class="text-[12.5px] font-mono text-ink-secondary no-underline"
-      >
-        GitHub
-        <span data-github-stars class:list={[!showStars && 'hidden']}>
-          {showStars ? ` ★ ${stars}` : ''}
-        </span>
-      </a>
+      <div class="flex items-center gap-3">
+        {
+          showSponsorIcon && (
+            <a
+              href={sponsorHref}
+              data-header-sponsor
+              aria-label={copy.nav.sponsorLabel}
+              class="inline-flex items-center gap-1.5 text-[12.5px] font-medium text-ink-secondary hover:text-ink no-underline"
+            >
+              <svg
+                class="h-3.5 w-3.5 shrink-0 overflow-visible"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path class="coffee-steam-1" d="M6 2.5v2" />
+                <path class="coffee-steam-2" d="M10 1.5v2.5" />
+                <path class="coffee-steam-3" d="M14 2.5v2" />
+                <path d="M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1" />
+              </svg>
+              <span>{copy.nav.sponsorLabel}</span>
+            </a>
+          )
+        }
+        <a
+          href="https://github.com/JsonLee12138/Tuulik"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="text-[12.5px] font-mono text-ink-secondary no-underline"
+        >
+          GitHub
+          <span data-github-stars class:list={[!showStars && 'hidden']}>
+            {showStars ? ` ★ ${stars}` : ''}
+          </span>
+        </a>
+      </div>
     </div>
   </div>
 </header>

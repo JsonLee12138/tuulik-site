@@ -2,15 +2,22 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {
   FALLBACK_CURRENCY,
+  currencyToRegion,
   isAutomatedUserAgent,
   isChinaMainlandTimeZone,
   isHkTwMoLanguage,
   mapCountryToCurrency,
   mapTimeZoneToCurrency,
   normalizeCountryCode,
+  normalizeCurrencyCode,
   resolveCurrencyFromTimeZone,
   resolvePricingCurrency,
 } from "../src/lib/pricing-region.ts";
+import { getCnPricingCopy } from "../src/i18n/pricing/cn-overrides.ts";
+import { enPricing } from "../src/i18n/pricing/en.ts";
+import { jaPricing } from "../src/i18n/pricing/ja.ts";
+import { koPricing } from "../src/i18n/pricing/ko.ts";
+import { zhPricing } from "../src/i18n/pricing/zh.ts";
 
 test("normalizeCountryCode filters empty, malformed, and sentinel codes", () => {
   assert.equal(normalizeCountryCode("cn"), "CN");
@@ -130,4 +137,40 @@ test("isAutomatedUserAgent catches crawlers, headless browsers, webdriver, and P
     isAutomatedUserAgent("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) Safari/605.1.15", false),
     false,
   );
+});
+
+test("currencyToRegion and normalizeCurrencyCode map valid currencies cleanly", () => {
+  assert.equal(currencyToRegion("CNY"), "cn");
+  assert.equal(currencyToRegion("USD"), "global");
+  assert.equal(currencyToRegion("EUR"), "global");
+  assert.equal(currencyToRegion("JPY"), "global");
+  assert.equal(currencyToRegion("KRW"), "global");
+  assert.equal(currencyToRegion("GBP"), "global");
+
+  assert.equal(normalizeCurrencyCode("cny"), "CNY");
+  assert.equal(normalizeCurrencyCode(" USD "), "USD");
+  assert.equal(normalizeCurrencyCode("AUD"), null);
+  assert.equal(normalizeCurrencyCode(null), null);
+});
+
+test("getCnPricingCopy provides single-track Alipay copy with zero cross-region labels", () => {
+  const cases = [
+    ["zh", zhPricing],
+    ["en", enPricing],
+    ["ja", jaPricing],
+    ["ko", koPricing],
+  ];
+  for (const [locale, base] of cases) {
+    const cnCopy = getCnPricingCopy(locale, base);
+    const serialized = JSON.stringify(cnCopy);
+    assert.equal(serialized.includes("海外"), false, `${locale} CN copy must not mention 海外`);
+    assert.equal(
+      serialized.includes("中国大陆"),
+      false,
+      `${locale} CN copy must not mention 中国大陆`,
+    );
+    assert.equal(serialized.includes("国内"), false, `${locale} CN copy must not mention 国内`);
+    assert.equal(serialized.includes("Paddle"), false, `${locale} CN copy must not mention Paddle`);
+    assert.equal(cnCopy.morBox.linksLabel.paddleTerms, "");
+  }
 });

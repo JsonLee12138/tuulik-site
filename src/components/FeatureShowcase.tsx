@@ -1,12 +1,29 @@
 import { useState } from "react";
 import { Check, Languages, Laptop, Lock, RotateCcw, ShieldCheck, Sparkles, X } from "lucide-react";
-import type { SiteCopy } from "../i18n";
+import type { Locale, SiteCopy } from "../i18n";
+import { PRICING_BY_CURRENCY } from "../i18n/pricing-data";
+import { useDetectedRegion } from "../lib/region-client";
 import ProviderGlyph from "./ProviderGlyph";
 
 interface FeatureShowcaseProps {
+  locale: Locale;
   copy: SiteCopy["home"]["features"];
   pricingHref?: string;
 }
+
+const STARTING_PRICE_BADGE: Record<Locale, (price: string, isOneTime: boolean) => string> = {
+  en: (price, isOneTime) => (isOneTime ? `From ${price}/30d` : `From ${price}/mo`),
+  zh: (price) => `${price}/月起`,
+  ja: (price, isOneTime) => (isOneTime ? `${price}/30日〜` : `月額 ${price}〜`),
+  ko: (price, isOneTime) => (isOneTime ? `${price}/30일~` : `월 ${price}~`),
+};
+
+const CN_MANAGED_BODY: Record<Locale, string> = {
+  en: "Zero-setup cloud AI for triage, summaries, translation, and drafts via one-time pass (no auto-renewal).",
+  zh: "免配置开箱即用云端摘要、翻译与草稿生成，一次性时长卡、到期不自动续费。",
+  ja: "設定不要のクラウド要約・翻訳・下書きを買い切りパスで利用できます（自動更新なし）。",
+  ko: "설정 없이 바로 쓰는 클라우드 요약·번역·초안 작성을 기간제 패스로 제공합니다(자동 갱신 없음).",
+};
 
 type TierKey = "instant" | "digest" | "silent";
 type LangTab = "original" | "translated" | "reply";
@@ -17,8 +34,21 @@ const TIER_DOT: Record<TierKey, string> = {
   silent: "bg-silent",
 };
 
-export default function FeatureShowcase({ copy, pricingHref = "/pricing/" }: FeatureShowcaseProps) {
+export default function FeatureShowcase({
+  locale,
+  copy,
+  pricingHref = "/pricing/",
+}: FeatureShowcaseProps) {
   const { triage, language, approval, privacy } = copy.pillars;
+  const { currency, region } = useDetectedRegion();
+  const isCn = region === "cn";
+  const activePricing = PRICING_BY_CURRENCY[currency];
+  const startingPrice = activePricing.plans[0]?.price ?? "$4.99";
+  const managedBadgeText = STARTING_PRICE_BADGE[locale](
+    startingPrice,
+    activePricing.billingModel === "one_time_pass",
+  );
+  const managedBodyText = isCn ? CN_MANAGED_BODY[locale] : privacy.tiers.managedBody;
 
   const [tierFilter, setTierFilter] = useState<"all" | TierKey>("all");
   const [learnedTier, setLearnedTier] = useState<TierKey>(triage.learnDefaultTier);
@@ -530,18 +560,20 @@ export default function FeatureShowcase({ copy, pricingHref = "/pricing/" }: Fea
                   {privacy.tiers.freeBody}
                 </p>
               </div>
-              <div className="rounded-2xl border border-hairline bg-elevated p-4 space-y-2">
+              <div
+                data-region-sensitive
+                data-currency-sensitive
+                className="rounded-2xl border border-hairline bg-elevated p-4 space-y-2"
+              >
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="text-[13.5px] font-semibold text-ink">
                     {privacy.tiers.managedTitle}
                   </span>
                   <span className="rounded-full border border-hairline bg-surface px-2 py-0.5 text-[11px] font-medium text-ink-secondary shrink-0">
-                    {privacy.tiers.managedBadge}
+                    {managedBadgeText}
                   </span>
                 </div>
-                <p className="text-[12.5px] leading-[1.55] text-ink-secondary">
-                  {privacy.tiers.managedBody}
-                </p>
+                <p className="text-[12.5px] leading-[1.55] text-ink-secondary">{managedBodyText}</p>
                 <a
                   href={pricingHref}
                   className="inline-flex items-center gap-1 text-[12.5px] font-medium text-ink underline underline-offset-4 hover:opacity-75 transition-opacity"

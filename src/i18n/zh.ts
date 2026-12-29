@@ -22,7 +22,7 @@ export const zh: SiteCopy = {
       "Tuulik 桌面端开源许可（GPL-3.0-only）、可选 Tuulik Cloud AI 服务条款、Paddle Merchant of Record 声明与公平使用政策。",
     refundTitle: "退款政策（14 天） — Tuulik",
     refundDescription:
-      "可选 Tuulik Cloud AI 的 14 天退款政策、海外订阅取消规则与中国大陆一次性时长卡售后说明。",
+      "可选 Tuulik Cloud AI 的 14 天退款政策与订阅取消规则，订单由 Paddle.com 处理。",
     sponsorTitle: "赞助开源项目 — Tuulik",
     sponsorDescription:
       "自愿赞助支持 GPL-3.0 开源桌面邮件客户端 Tuulik 的持续开发；与 Tuulik Cloud AI 商业计费及 Paddle 完全隔离。",
@@ -50,6 +50,8 @@ export const zh: SiteCopy = {
     privacy: "隐私政策",
     installCta: "下载",
     languageLabel: "语言",
+    sponsorLabel: "赞助开源",
+    sponsorTooltip: "请作者喝杯咖啡",
     themeToDark: "切换深色模式",
     themeToLight: "切换浅色模式",
     menu: "切换导航菜单",
@@ -257,8 +259,8 @@ export const zh: SiteCopy = {
             freeBody:
               "全部核心邮箱功能、内置本地模型与自配 API Key 均可基于 GPL-3.0 协议免费使用。",
             managedTitle: "可选 Tuulik Cloud AI",
-            managedBadge: "¥9.90/月起",
-            managedBody: "免配置开箱即用云端摘要、翻译与草稿生成；中国大陆一次性时长卡不自动续费。",
+            managedBadge: "$4.99/月起",
+            managedBody: "免配置开箱即用云端摘要、翻译与草稿生成，按需订阅、随时取消。",
             managedLinkLabel: "查看定价",
           },
         },
@@ -293,7 +295,7 @@ export const zh: SiteCopy = {
       items: [
         {
           q: "Tuulik 免费吗？怎么收费？",
-          a: "Tuulik 桌面端完全免费，并以 GPL-3.0-only 协议开源；你可以使用内置的本地 AI 或自行配置 API Key，同样免费。面向不想折腾模型下载与 Key 配置的用户，我们也提供可选的 Tuulik Cloud AI（中国大陆支付宝一次性时长卡 ¥9.90/月起，实付最终价、无自动续费；海外通过 Paddle.com 提供税外加订阅与 14 天退款）。",
+          a: "Tuulik 桌面端完全免费，并以 GPL-3.0-only 协议开源；你可以使用内置的本地 AI 或自行配置 API Key，同样免费。面向不想折腾模型下载与 Key 配置的用户，我们也提供可选的 Tuulik Cloud AI，具体价格与计费方式请查看定价页。",
           link: {
             label: "查看定价详情",
             href: "/zh/pricing/",
@@ -331,19 +333,41 @@ export const zh: SiteCopy = {
     },
   },
   sponsorPage: {
-    eyebrow: "开源项目 · GPL-3.0-only",
-    title: "让开源客户端继续独立地跑下去",
+    eyebrow: "独立维护 · GPL-3.0-only",
+    title: "让 Tuulik 继续安静、本地、独立地跑下去。",
     subtitle:
-      "Tuulik 桌面客户端基于 GPL-3.0-only 免费发布。如果它真的帮你省下了一点对抗收件箱杂音的精力，欢迎在这里随手赞助，支持独立维护。",
+      "做一个不绑架云端、不靠融资讲故事的邮箱客户端，是有意为之的选择。桌面端、本地 AI 与自配 Key 永远免费。如果 Tuulik 真的帮你换来过一个清静的早晨，欢迎随手请我喝杯咖啡——没有特权、没有负担。",
+    whatItFundsTitle: "这杯咖啡实际在支持什么",
+    whatItFunds: [
+      {
+        title: "本地优先的开源核心",
+        body: "IMAP 直连同步、SQLite + FTS5 离线全文搜索、系统钥匙串加密与人工审批卡片，持续以 GPL-3.0-only 免费开源。",
+      },
+      {
+        title: "多平台打包与签名维护",
+        body: "保持 macOS、Windows 与 Linux 三端安装包稳定可复现，用于发版构建与未来的 Apple 公证签名成本。",
+      },
+      {
+        title: "不赶热点的克制打磨",
+        body: "把时间留给修复细节瑕疵、优化分级规则，并拒绝那些只会制造噪音的冗余功能。",
+      },
+    ],
+    freeWaysTitle: "不花钱也同样帮大忙",
+    freeWays: [
+      { label: "去 GitHub 点个 Star", href: "https://github.com/JsonLee12138/Tuulik" },
+      { label: "提交问题或建议", href: "https://github.com/JsonLee12138/Tuulik/issues" },
+    ],
     separationTitle: "与商业计费及 Paddle 完全隔离说明",
     separationBody:
       "本页的自愿赞赏与赞助仅用于支持 GPL-3.0-only 开源客户端本体持续开发，不兑换任何商业权益、托管 AI 额度或服务承诺，与 Tuulik Cloud AI 付费服务完全无关，且不通过 Paddle.com 处理。",
     pricingRedirectLabel: "如果你需要的是免配置托管 AI 服务、合规发票与售后保障：",
     pricingRedirectCta: "前往查看 Tuulik Cloud AI 定价",
     channelsTitle: "自愿赞助方式",
-    kofiTitle: "Ko-fi（海外赞助）",
-    kofiBody: "通过 Ko-fi 进行一次性自愿打赏，支持免费开源桌面客户端的长期维护。",
-    kofiCta: "前往 Ko-fi 支持",
+    kofiTitle: "在 Ko-fi 请我喝杯咖啡",
+    kofiBody:
+      "通过 Ko-fi 送出一笔一次性自愿打赏，无需订阅、无需注册，纯粹支持开源桌面端的长期维护。",
+    kofiCta: "请作者喝杯咖啡",
+    kofiCaption: "一次性自愿打赏 · 不含商业权益",
     wechatTitle: "微信赞赏码",
     wechatBody: "使用微信扫一扫自愿赞赏，感谢你对开源项目的支持。",
     wechatAlt: "JsonLee 的微信赞赏码",
@@ -450,8 +474,9 @@ export const zh: SiteCopy = {
     bundledBadge: "构建快照数据",
     prereleaseBadge: "Beta",
     stableBadge: "正式版",
-    showAllLabel: "显示 Beta 与工程维护记录（{count}）",
-    hideAllLabel: "收起 Beta 与工程维护记录",
+    filterStable: "正式版",
+    filterAll: "全部",
+    filterBeta: "Beta",
     viewOnGithub: "在 GitHub 查看发行页",
     emptyState: "暂无更新记录。",
     sectionLabels: {
@@ -554,10 +579,10 @@ export const zh: SiteCopy = {
       },
       {
         id: "payment-data",
-        heading: "6. 支付与账单数据处理（Paddle.com 与支付宝）",
+        heading: "6. 支付与账单数据处理（Paddle.com）",
         paragraphs: [
           "开发者不接触、不收集、不存储你的完整银行卡号、CVV 安全码或银行账户凭据。",
-          "海外订单、账单地址、全球税费计算与合规发票由我们的 Merchant of Record（Paddle.com）依据其隐私政策处理，后端仅通过 Webhook 接收非敏感的交易/订阅状态与购买邮箱以发放权益。中国大陆一次性时长卡支付凭据由支付宝（Alipay）按其隐私政策独立处理。",
+          "订单、账单地址、税费计算与合规发票由我们的 Merchant of Record（Paddle.com）依据其隐私政策处理，后端仅通过 Webhook 接收非敏感的交易/订阅状态与购买邮箱以发放权益。",
         ],
         links: [
           {
@@ -693,14 +718,13 @@ export const zh: SiteCopy = {
       },
       {
         id: "billing-renewal",
-        heading: "3. 定价、自动续费、一次性时长卡与取消条款",
+        heading: "3. 定价、自动续费与取消条款",
         paragraphs: [
-          "定价页（https://tuulik.jsonlee12138.com/zh/pricing/）展示的海外 USD / EUR / GBP / JPY / KRW 订阅价格均为不含税价（Tax-exclusive），适用 VAT / Sales Tax / JCT 由 Paddle.com 在结账页按账单地区自动计算并叠加；中国大陆支付宝一次性时长卡标价为最终实付价，不另加税。",
+          "定价页（https://tuulik.jsonlee12138.com/zh/pricing/）展示的订阅价格均为不含税价（Tax-exclusive），适用 VAT / Sales Tax / JCT 由 Paddle.com 在结账页按账单地区自动计算并叠加。",
         ],
         bullets: [
-          "海外市场（Paddle 自动续费订阅）：按月或按年预付并自动续费，直至你取消。价格如调整将提前通知；你随时可通过订单收据邮件中的 Paddle Customer Portal 或发送邮件至 lijunsong2@gmail.com 取消。取消后下周期不再扣款，权益保留至当前账期结束，符合条件的退款按 14 天退款政策处理。",
-          "中国大陆（支付宝一次性时长卡）：提供 30 天 / 90 天 / 365 天固定时长卡，无自动续费，到期后不会扣款。",
-          "到期后：无论是否续费，桌面端本地邮箱同步、本地 AI 与 BYOK 功能均不受限制，继续免费可用。",
+          "自动续费订阅（Paddle.com）：按月或按年预付并自动续费，直至你取消。价格如调整将提前通知；你随时可通过订单收据邮件中的 Paddle Customer Portal 或发送邮件至 lijunsong2@gmail.com 取消。取消后下周期不再扣款，权益保留至当前账期结束，符合条件的退款按 14 天退款政策处理。",
+          "到期或取消后：桌面端本地邮箱同步、本地 AI 与 BYOK 功能均不受限制，继续免费可用。",
         ],
         links: [
           { label: "查看定价", href: "/zh/pricing/" },
@@ -755,8 +779,7 @@ export const zh: SiteCopy = {
   refundPage: {
     eyebrow: "账单与售后",
     title: "退款政策",
-    subtitle:
-      "说明可选 Tuulik Cloud AI 的 14 天退款政策、海外自动续费取消规则与中国大陆一次性时长卡售后流程。",
+    subtitle: "说明可选 Tuulik Cloud AI 的 14 天退款政策与订阅取消规则。",
     effectiveDate: "最近更新：2026 年 12 月 28 日",
     tocTitle: "目录",
     facts: [
@@ -771,7 +794,7 @@ export const zh: SiteCopy = {
     ],
     callout: {
       title: "与 Paddle Buyer Terms 保持一致",
-      body: "海外 Tuulik Cloud AI 订单均由 Paddle.com 作为 Merchant of Record 处理。退款政策严格遵循 14 天退款标准及 Paddle Buyer Terms（含欧盟/英国法定消费者撤回权）。",
+      body: "Tuulik Cloud AI 订单均由 Paddle.com 作为 Merchant of Record 处理。退款政策严格遵循 14 天退款标准及 Paddle Buyer Terms（含欧盟/英国法定消费者撤回权）。",
       links: [
         {
           label: "Paddle Buyer Terms",
@@ -818,14 +841,13 @@ export const zh: SiteCopy = {
       },
       {
         id: "cancellation",
-        heading: "4. 海外自动续费取消与中国大陆时长卡售后",
+        heading: "4. 订阅取消与到期说明",
         paragraphs: [
-          "海外 Paddle 订阅用户可随时通过收据邮件中的 Customer Portal 或致信 lijunsong2@gmail.com 取消续费。",
+          "Paddle 订阅用户可随时通过收据邮件中的 Customer Portal 或致信 lijunsong2@gmail.com 取消续费。",
         ],
         bullets: [
           "取消后下个账期不再扣费。",
           "当前周期扣费 14 天内可按本政策申请退款；超过 14 天后权益持续保留至当前账期结束。",
-          "中国大陆支付宝一次性时长卡到期不会自动扣费；如遇重复扣款、兑换码无法激活或服务异常，请附订单截图邮件联系 lijunsong2@gmail.com 协助核实处理。",
           "取消或到期后，开源桌面客户端、本地 AI 与 BYOK 功能不受任何影响。",
         ],
       },
@@ -874,8 +896,7 @@ export const zh: SiteCopy = {
       issues: "问题反馈",
       email: "lijunsong2@gmail.com",
     },
-    morNotice:
-      "Tuulik Cloud AI 海外订单、发票与退款由 Paddle.com（Merchant of Record）处理；中国大陆支持支付宝一次性时长卡。",
+    morNotice: "Tuulik Cloud AI 订单、发票与退款由 Paddle.com（Merchant of Record）处理。",
     license: "基于 GPL-3.0-only 开源 · 支持 macOS、Windows、Linux",
     copyright: "© 2026 Junsong Li (JsonLee12138) · Tuulik",
   },

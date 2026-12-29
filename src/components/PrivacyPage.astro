@@ -145,6 +145,7 @@ const relatedItems = [
               page.sections.map((section) => (
                 <a
                   href={`#${section.id}`}
+                  data-region-sensitive={section.id === 'payment-data' ? '' : undefined}
                   class="text-ink-secondary no-underline hover:text-ink transition-colors leading-snug"
                 >
                   {section.heading}
@@ -160,6 +161,7 @@ const relatedItems = [
             page.sections.map((section, idx) => (
               <section
                 id={section.id}
+                data-region-sensitive={section.id === 'payment-data' ? '' : undefined}
                 class:list={[
                   'space-y-4 scroll-mt-24',
                   idx > 0 ? 'border-t border-hairline pt-10' : '',
@@ -198,7 +200,10 @@ const relatedItems = [
                   </div>
                 )}
                 {section.links && section.links.length > 0 && (
-                  <div class="flex flex-wrap gap-4 pt-1">
+                  <div
+                    data-legal-payment-links={section.id === 'payment-data' ? '' : undefined}
+                    class="flex flex-wrap gap-4 pt-1"
+                  >
                     {section.links.map((link) => (
                       <a
                         href={link.href}
@@ -242,3 +247,8 @@ const relatedItems = [
 
   <Footer locale={locale} subpath="privacy" />
 </BaseLayout>
+
+<script>
+  import { initLegalRegionOverrides } from '../lib/legal-cn-overrides';
+  initLegalRegionOverrides('privacy');
+</script>

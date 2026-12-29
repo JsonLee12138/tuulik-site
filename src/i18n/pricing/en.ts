@@ -11,7 +11,7 @@ export const enPricing: PricingCopy = {
     titleLine1: "The app is $0 forever.",
     titleLine2: "Pay only for hosted convenience.",
     subtitle:
-      "Old AI email apps made sense when models were expensive and scarce: you handed over your whole inbox and paid a steep monthly bill. There is a simple trade here now. Execution got cheap; your judgment is the bottleneck. Keep the desktop app, local AI, and your own API keys for $0. Pay for Tuulik Cloud AI only when you would rather not babysit keys or local weights.",
+      "If you already have an API key or run local models, you pay $0 — the desktop app, local AI, and BYOK are free forever. Tuulik Cloud AI is strictly for skipping key setup, provider billing, and 4 GB local model downloads.",
     badges: [
       "Plus applicable tax",
       "Cancel anytime",

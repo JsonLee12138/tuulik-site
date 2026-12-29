@@ -126,7 +126,7 @@ const communityLinks = [
           <span aria-hidden="true">·</span>
           <span>{copy.footer.copyright}</span>
         </div>
-        <p class="m-0 text-[12px] text-ink-muted">{copy.footer.morNotice}</p>
+        <p data-footer-billing-notice data-region-sensitive class="m-0 text-[12px] text-ink-muted">{copy.footer.morNotice}</p>
       </div>
 
       <div class="inline-flex flex-wrap items-center rounded-full border border-hairline bg-surface p-0.5 self-start sm:self-auto">
@@ -153,3 +153,39 @@ const communityLinks = [
     </div>
   </div>
 </footer>
+
+<script>
+  import { getCnLegalCopy } from '../lib/legal-cn-overrides';
+  import { REGION_EVENT, resolveClientRegion } from '../lib/region-client';
+  import type { Locale } from '../i18n/types';
+
+  const noticeEl = document.querySelector<HTMLElement>('[data-footer-billing-notice]');
+  if (noticeEl) {
+    const lang = (document.documentElement.lang || 'en').toLowerCase();
+    const locale: Locale = lang.startsWith('zh')
+      ? 'zh'
+      : lang.startsWith('ja')
+        ? 'ja'
+        : lang.startsWith('ko')
+          ? 'ko'
+          : 'en';
+    const cnNotice = getCnLegalCopy(locale).footerBillingNotice;
+
+    const applyFooterRegion = (region: string) => {
+      if (region === 'cn') {
+        noticeEl.textContent = cnNotice;
+      }
+    };
+
+    if (document.documentElement.dataset.region === 'cn') {
+      applyFooterRegion('cn');
+    }
+
+    window.addEventListener(REGION_EVENT, (event) => {
+      const region = (event as CustomEvent<{ region?: string }>).detail?.region;
+      if (region) applyFooterRegion(region);
+    });
+
+    resolveClientRegion().then((state) => applyFooterRegion(state.region));
+  }
+</script>

@@ -50,6 +50,8 @@ export const ja: SiteCopy = {
     privacy: "プライバシー",
     installCta: "ダウンロード",
     languageLabel: "言語",
+    sponsorLabel: "オープンソースを応援",
+    sponsorTooltip: "コーヒーを1杯おごる",
     themeToDark: "ダークモードに切替",
     themeToLight: "ライトモードに切替",
     menu: "メニューを切替",
@@ -333,20 +335,41 @@ export const ja: SiteCopy = {
     },
   },
   sponsorPage: {
-    eyebrow: "オープンソース · GPL-3.0-only",
-    title: "オープンソース版を独立したまま保つ",
+    eyebrow: "個人開発 · GPL-3.0-only",
+    title: "Tuulik を静かでローカルなまま、独立して育て続ける。",
     subtitle:
-      "Tuulik のデスクトップ版は GPL-3.0-only で無料公開しています。受信トレイのノイズが少しでも減ったと感じたら、継続メンテナンスへの任意の応援をいただけると励みになります。",
+      "クラウド囲い込みや投資家のプレッシャーに頼らずメールアプリを作るのは、意図的な選択です。デスクトップ版・ローカル AI・BYOK は永久無料。もし少し静かな朝を取り戻す役に立ったなら、ここでコーヒーを1杯おごってください。",
+    whatItFundsTitle: "1杯のコーヒーが実際に支えるもの",
+    whatItFunds: [
+      {
+        title: "ローカルファーストの OSS コア",
+        body: "直接 IMAP 同期、SQLite + FTS5 検索、OS キーチェーン暗号化、承認カードを GPL-3.0-only で維持します。",
+      },
+      {
+        title: "マルチプラットフォーム配布と署名",
+        body: "macOS・Windows・Linux のビルド保守や、今後の Apple 公証・配布基盤の維持費用にあてます。",
+      },
+      {
+        title: "焦らず丁寧に磨く開発時間",
+        body: "細かな使い勝手の修正や分類精度の改善に時間をかけ、ノイズを増やすだけの機能は作らない姿勢を守ります。",
+      },
+    ],
+    freeWaysTitle: "お金を使わなくても大きな応援になります",
+    freeWays: [
+      { label: "GitHub で Star を付ける", href: "https://github.com/JsonLee12138/Tuulik" },
+      { label: "不具合やアイデアを報告", href: "https://github.com/JsonLee12138/Tuulik/issues" },
+    ],
     separationTitle: "商用課金および Paddle とは完全に独立しています",
     separationBody:
       "任意の寄付・支援は GPL-3.0-only のオープンソース版開発を応援するためのものです。商用利用権やホスト型 AI クレジットは付与されず、Tuulik Cloud AI の有料プランとは一切無関係であり、Paddle.com を通じて処理されません。",
     pricingRedirectLabel: "設定不要のホスト型 AI・適格請求書・14日間返金ポリシーをお求めの場合：",
     pricingRedirectCta: "Tuulik Cloud AI の料金を見る",
     channelsTitle: "任意の支援チャネル",
-    kofiTitle: "Ko-fi",
+    kofiTitle: "Ko-fi でコーヒーを1杯おごる",
     kofiBody:
-      "Ko-fi を通じた一回限りの任意の応援で、無料オープンソースのデスクトップアプリ開発を支えていただけます。",
-    kofiCta: "Ko-fi で応援する",
+      "Ko-fi を通じた一回限りの任意の応援です。定期課金やアカウント登録は不要で、オープンソース開発を純粋に応援できます。",
+    kofiCta: "コーヒーをおごる",
+    kofiCaption: "一回限りの任意の応援 · 商用特典なし",
     wechatTitle: "",
     wechatBody: "",
     wechatAlt: "",
@@ -453,8 +476,9 @@ export const ja: SiteCopy = {
     bundledBadge: "ビルド時スナップショット",
     prereleaseBadge: "Beta",
     stableBadge: "安定版",
-    showAllLabel: "Beta・メンテナンス記録を表示（{count}）",
-    hideAllLabel: "Beta・メンテナンス記録を隠す",
+    filterStable: "安定版",
+    filterAll: "すべて",
+    filterBeta: "Beta",
     viewOnGithub: "GitHub でリリースを見る",
     emptyState: "更新履歴はまだありません。",
     sectionLabels: {

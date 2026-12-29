@@ -1,25 +1,25 @@
 import type { PricingCopy } from "./types";
 
+// Default single-track SSR copy (Global / Paddle). CN Alipay overrides live in ./cn-overrides.ts.
 export const zhPricing: PricingCopy = {
   meta: {
     title: "定价 — Tuulik 与可选官方托管 AI",
     description:
-      "Tuulik 桌面端、本地 AI、自带 API Key（BYOK）与本地 MCP 服务基于 GPL-3.0-only 永久免费。可选 Tuulik Cloud AI：中国大陆支付宝一次性时长卡 ¥9.90/月起（实付最终价、不自动续费）；海外 Paddle 订阅为税外加（结账页按地区计税、14 天退款）。",
+      "Tuulik 桌面端、本地 AI、自带 API Key（BYOK）与本地 MCP 服务基于 GPL-3.0-only 永久免费。可选 Tuulik Cloud AI 月付 $4.99 / 年付 $39.99 起（不含税，结账页由 Paddle.com 按地区计税、14 天退款）。",
   },
   hero: {
     eyebrow: "坦诚定价 · 开源本体永久免费",
-    titleLine1: "桌面客户端永久 ¥0。",
+    titleLine1: "桌面客户端永久 $0。",
     titleLine2: "只为省心的托管路由付费。",
     subtitle:
-      "早年的 AI 邮箱收高额月费、要求你托管全部邮件，当时其实有它的道理：大模型又贵又稀缺。但现在有个简单的转折。执行变便宜了，真正稀缺的是你的判断与把关。所以客户端、本地 AI 与自带 API Key 永久 ¥0；只有当你懒得折腾 Key 和本地模型时，再按需买 Tuulik Cloud AI。",
-    badges: ["海外税外加 · 结账计税", "国内时长卡不自动续费", "海外支持 14 天退款", "无超额账单"],
+      "如果你已经有 API Key 或习惯跑本地模型，一分钱都不用花——桌面客户端、本地 AI 与 BYOK 永久免费。Tuulik Cloud AI 只为不想折腾 Key、账单和本地模型文件的人省点事。",
+    badges: ["不含税（结账计税）", "随时可取消", "14 天退款政策", "Paddle.com 合规发票"],
   },
   currencySelector: {
     autoRegionHint: "页面会根据你所在的地区自动展示对应计费方式与币种。",
     paddleHint:
-      "海外标价不含当地税费，结账页由 Paddle.com（Merchant of Record）按账单地区自动计算并叠加适用 VAT / Sales Tax / JCT。",
-    alipayHint:
-      "中国大陆支持支付宝购买一次性时长卡（月卡 / 季卡 / 年卡），实付最终价，到期不自动扣费。",
+      "标价不含当地税费，结账页由 Paddle.com（Merchant of Record）按账单地区自动计算并叠加适用 VAT / Sales Tax / JCT。",
+    alipayHint: "",
     taxExclusiveBadge: "不含税（结账计税）",
     taxFinalBadge: "实付最终价",
   },
@@ -68,26 +68,24 @@ export const zhPricing: PricingCopy = {
       pass_365: "全年最低月均成本，相当于约 75 折（付 9 个月用 12 个月）。",
     },
     cancelAnytimeNote:
-      "海外订阅默认按周期自动续费；你随时可通过 Paddle 订单收据邮件中的 Customer Portal 或致信 lijunsong2@gmail.com 取消，取消后权益保留至当前账期结束。",
-    noAutoRenewNote:
-      "中国大陆支付宝为一次性时长卡，到期后不自动扣款；本地邮箱功能、本地 AI 与 BYOK 继续照常免费使用。",
+      "订阅默认按周期自动续费；你随时可通过 Paddle 订单收据邮件中的 Customer Portal 或致信 lijunsong2@gmail.com 取消，取消后权益保留至当前账期结束。",
+    noAutoRenewNote: "固定时长卡到期后不自动扣款；本地邮箱功能、本地 AI 与 BYOK 继续照常免费使用。",
     taxNoteExclusive:
       "标价不含当地税费，结账页由 Paddle.com 自动计算并叠加适用 VAT / Sales Tax / JCT。",
-    taxNoteInclusive: "支付宝结账金额即为最终实付价，不另加税。",
+    taxNoteInclusive: "结账金额即为最终实付价，不另加税。",
     ctaLabel: "下载并在 Tuulik 内开通",
-    ctaSubnote:
-      "安装 Tuulik → 设置 › AI › Tuulik Cloud，中国大陆可通过支付宝购买时长卡或兑换码激活，海外通过 Paddle.com 结账。",
+    ctaSubnote: "安装 Tuulik → 设置 › AI › Tuulik Cloud，通过 Paddle.com 结账或使用兑换码激活。",
     deliveryTitle: "如何开通与激活",
     deliverySteps: [
       "下载并安装 macOS、Windows 或 Linux 版 Tuulik。",
       "打开客户端「设置 › AI › Tuulik Cloud」。",
-      "中国大陆使用支付宝购买一次性时长卡（实付价，不自动续费）；海外通过 Paddle.com 结账（结账页自动计税并提供合规发票）即时生效。",
+      "通过 Paddle.com 结账（结账页自动计税并提供合规发票）即时生效。",
     ],
   },
   comparison: {
     heading: "哪些永久免费，托管 AI 多了什么",
     featureCol: "功能能力",
-    freeCol: "免费开源版（¥0）",
+    freeCol: "免费开源版",
     proCol: "Tuulik Cloud AI",
     rows: [
       {
@@ -138,14 +136,14 @@ export const zhPricing: PricingCopy = {
       {
         feature: "合规税务发票与自助账单入口",
         freeValue: "—",
-        proValue: "海外由 Paddle.com 提供",
+        proValue: "Paddle.com 提供",
       },
     ],
   },
   morBox: {
-    eyebrow: "Merchant of Record · 海外税外加",
-    title: "海外订单、税费计算与合规发票由 Paddle.com 处理。",
-    body: "Our order process is conducted by our online reseller Paddle.com. Paddle.com is the Merchant of Record for all our orders. Paddle provides all customer service inquiries and handles returns. 海外 USD / EUR / GBP / JPY / KRW 标价均为不含税价（Tax-exclusive），适用 VAT / Sales Tax / JCT 由 Paddle.com 在结账页自动计算并叠加；中国大陆地区通过支付宝提供一次性时长卡（实付最终价，不自动续费）。",
+    eyebrow: "Merchant of Record · 结账计税",
+    title: "订单、税费计算与合规发票由 Paddle.com 处理。",
+    body: "Our order process is conducted by our online reseller Paddle.com. Paddle.com is the Merchant of Record for all our orders. Paddle provides all customer service inquiries and handles returns. 标价均为不含税价（Tax-exclusive），适用 VAT / Sales Tax / JCT 由 Paddle.com 在结账页自动计算并叠加。",
     linksLabel: {
       terms: "服务条款",
       privacy: "隐私权政策",
@@ -187,17 +185,17 @@ export const zhPricing: PricingCopy = {
       {
         question: "我已经有 API Key 或习惯用本地模型，还需要买吗？",
         answer:
-          "老实说，大概率不需要。你可以 ¥0 接入自己的 API Key 或在本地运行 Laya / Qwen 模型。Tuulik Cloud AI 只适合不想折腾模型文件与 Key 维护的人。",
+          "老实说，大概率不需要。你可以免费接入自己的 API Key 或在本地运行 Laya / Qwen 模型。Tuulik Cloud AI 只适合不想折腾模型文件与 Key 维护的人。",
       },
       {
-        question: "中国大陆时长卡和海外订阅有什么区别？怎么取消？",
+        question: "如何取消自动续费订阅？",
         answer:
-          "中国大陆使用支付宝购买一次性时长卡（月卡 ¥9.90 / 季卡 ¥26.90 / 年卡 ¥89.00），无自动续费，到期后不扣款。海外市场使用 Paddle.com 自动续费订阅，可随时通过订单收据邮件中的 Customer Portal 或致信 lijunsong2@gmail.com 取消。",
+          "订阅默认按周期自动续费。你随时可以通过 Paddle 订单收据邮件中的 Customer Portal 链接，或发邮件至 lijunsong2@gmail.com 取消。取消后下周期不再扣款，当前账期结束前权益依然有效。",
       },
       {
-        question: "海外价格为什么结账时再算税？支持退款吗？",
+        question: "为什么结账时再算税？支持退款吗？",
         answer:
-          "各国税率差异很大（从 0% 到 25% 不等）。海外 5 币种统一采用税外加（Tax-exclusive），由 Paddle.com 在结账页按账单地址精准叠加当地 VAT / Sales Tax / JCT 并开具合规发票，避免低税区用户变相补贴高税区。中国大陆支付宝时长卡为实付最终价。海外 Paddle 订单遵循 14 天退款政策（与 Paddle Buyer Terms 一致）；国内时长卡如遇重复扣款或无法激活，请邮件联系 lijunsong2@gmail.com。",
+          "各国税率差异很大（从 0% 到 25% 不等）。标价采用税外加（Tax-exclusive），由 Paddle.com 在结账页按账单地址精准叠加当地 VAT / Sales Tax / JCT 并开具合规发票，避免低税区用户变相补贴高税区。所有订单遵循 14 天退款政策（与 Paddle Buyer Terms 一致）。",
       },
       {
         question: "开启 Tuulik Cloud AI 后，我的邮件隐私怎么保障？",

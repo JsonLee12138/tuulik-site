@@ -2,6 +2,7 @@
 import "../styles/global.css";
 import releasesData from "../data/releases.json";
 import { LOCALES, getCopy, localePath, type Locale } from "../i18n";
+import { REGION_DETECTION_TABLES } from "../lib/pricing-region";
 import { pickLatestTag, type ReleasesPayload } from "../lib/releases-client";
 
 interface Props {
@@ -93,7 +94,7 @@ const jsonLdGraph = {
 ---
 
 <!doctype html>
-<html lang={copy.htmlLang} data-theme="light">
+<html lang={copy.htmlLang} data-theme="light" data-region="global" data-currency="USD">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -161,6 +162,110 @@ const jsonLdGraph = {
       })();
     </script>
 
+    <script is:inline define:vars={{ regionTables: REGION_DETECTION_TABLES }}>
+      (function () {
+        try {
+          if (navigator.webdriver) return;
+          if (
+            /bot|crawl|spider|slurp|bingpreview|mediapartners|lighthouse|headlesschrome|paddle/i.test(
+              navigator.userAgent || '',
+            )
+          )
+            return;
+
+          function isHkTwMoLang(langs) {
+            if (!Array.isArray(langs)) return false;
+            for (var i = 0; i < langs.length; i++) {
+              var raw = langs[i];
+              if (typeof raw !== 'string') continue;
+              var tag = raw.trim().toLowerCase().replace(/_/g, '-');
+              if (
+                tag === 'zh-hk' ||
+                tag === 'zh-tw' ||
+                tag === 'zh-mo' ||
+                tag === 'zh-hant' ||
+                tag.indexOf('zh-hk-') === 0 ||
+                tag.indexOf('zh-tw-') === 0 ||
+                tag.indexOf('zh-mo-') === 0 ||
+                tag.indexOf('zh-hant-') === 0
+              ) {
+                return true;
+              }
+              if (
+                tag === 'zh-cn' ||
+                tag === 'zh-hans' ||
+                tag.indexOf('zh-cn-') === 0 ||
+                tag.indexOf('zh-hans-') === 0
+              ) {
+                return false;
+              }
+            }
+            return false;
+          }
+
+          function mapTimeZone(tz) {
+            if (!tz) return null;
+            if (regionTables.chinaMainlandTimeZones.indexOf(tz) !== -1) return 'CNY';
+            if (regionTables.japanTimeZones.indexOf(tz) !== -1) return 'JPY';
+            if (regionTables.koreaTimeZones.indexOf(tz) !== -1) return 'KRW';
+            if (regionTables.ukTimeZones.indexOf(tz) !== -1) return 'GBP';
+            if (regionTables.eurTimeZones.indexOf(tz) !== -1) return 'EUR';
+            if (regionTables.usTimeZones.indexOf(tz) !== -1) return 'USD';
+            for (var i = 0; i < regionTables.usTimeZonePrefixes.length; i++) {
+              if (tz.indexOf(regionTables.usTimeZonePrefixes[i]) === 0) return 'USD';
+            }
+            return null;
+          }
+
+          function mapCountry(raw) {
+            if (typeof raw !== 'string') return null;
+            var code = raw.trim().toUpperCase();
+            if (!/^[A-Z]{2}$/.test(code)) return null;
+            if (regionTables.unknownCountryCodes.indexOf(code) !== -1) return null;
+            if (code === 'CN') return 'CNY';
+            if (code === 'JP') return 'JPY';
+            if (code === 'KR') return 'KRW';
+            if (regionTables.gbpCountries.indexOf(code) !== -1) return 'GBP';
+            if (regionTables.eurCountries.indexOf(code) !== -1) return 'EUR';
+            return 'USD';
+          }
+
+          var langs =
+            Array.isArray(navigator.languages) && navigator.languages.length
+              ? navigator.languages
+              : navigator.language
+                ? [navigator.language]
+                : [];
+          var tz = '';
+          try {
+            tz = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
+          } catch {}
+
+          var currency = mapTimeZone(tz);
+          if (currency === 'CNY' && isHkTwMoLang(langs)) {
+            currency = null;
+          }
+
+          if (!currency) {
+            try {
+              var cachedRaw = sessionStorage.getItem('tuulik-region-country-v1');
+              if (cachedRaw) {
+                var parsed = JSON.parse(cachedRaw);
+                if (parsed && typeof parsed === 'object' && 'country' in parsed) {
+                  currency = mapCountry(parsed.country) || 'USD';
+                }
+              }
+            } catch {}
+          }
+
+          if (currency) {
+            document.documentElement.dataset.currency = currency;
+            document.documentElement.dataset.region = currency === 'CNY' ? 'cn' : 'global';
+          }
+        } catch {}
+      })();
+    </script>
+
     {
       locale === 'en' && !skipAutoLocaleRedirect && (
         <script is:inline define:vars={{ supportedLocales: LOCALES }}>
@@ -218,6 +323,9 @@ const jsonLdGraph = {
 
     <script>
       import Lenis from 'lenis';
+      import { resolveClientRegion } from '../lib/region-client';
+
+      resolveClientRegion();
 
       const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       if (!prefersReduced) {

@@ -50,6 +50,8 @@ export const en: SiteCopy = {
     privacy: "Privacy",
     installCta: "Download",
     languageLabel: "Language",
+    sponsorLabel: "Sponsor open source",
+    sponsorTooltip: "Buy me a coffee",
     themeToDark: "Switch to dark theme",
     themeToLight: "Switch to light theme",
     menu: "Toggle navigation menu",
@@ -334,21 +336,42 @@ export const en: SiteCopy = {
     },
   },
   sponsorPage: {
-    eyebrow: "Open Source · GPL-3.0-only",
-    title: "Keep the open-source app weird and independent",
+    eyebrow: "Independent · GPL-3.0-only",
+    title: "Keep Tuulik calm, local, and independent.",
     subtitle:
-      "The Tuulik desktop email client is free under GPL-3.0-only. If it saved you an hour of inbox noise and you want to support independent maintenance, you can leave a voluntary tip here.",
+      "Building an email app without cloud lock-in or investor pressure is a deliberate choice. The desktop client, local AI, and BYOK are free forever. If Tuulik gave you a quieter morning and you feel like buying me a coffee, leave a one-time tip here — zero perks, zero guilt.",
+    whatItFundsTitle: "What a coffee actually supports",
+    whatItFunds: [
+      {
+        title: "Local-first core, free forever",
+        body: "Direct IMAP sync, SQLite + FTS5 search, OS keychain storage, and human approval cards stay open under GPL-3.0-only.",
+      },
+      {
+        title: "Cross-platform builds & signing",
+        body: "Keeping macOS, Windows, and Linux installers healthy, reproducible, and ready for Apple notarization and release hosting.",
+      },
+      {
+        title: "Unrushed, opinionated craft",
+        body: "Time to fix small annoyances, tighten triage rules, and say no to noisy features that do not earn a place in your inbox.",
+      },
+    ],
+    freeWaysTitle: "No tip needed — free ways that help just as much",
+    freeWays: [
+      { label: "Star on GitHub", href: "https://github.com/JsonLee12138/Tuulik" },
+      { label: "Report a bug or idea", href: "https://github.com/JsonLee12138/Tuulik/issues" },
+    ],
     separationTitle: "Separate from commercial billing & Paddle",
     separationBody:
-      "Voluntary tips and sponsorships only support the GPL-3.0-only open-source desktop client. They do not grant any commercial entitlements, hosted AI credits, or service-level commitments, are completely unrelated to Tuulik Cloud AI paid plans, and are not processed through Paddle.com.",
+      "Voluntary tips only support the GPL-3.0-only open-source desktop client. They do not grant any commercial entitlements, hosted AI credits, or service-level commitments, are completely unrelated to Tuulik Cloud AI paid plans, and are not processed through Paddle.com.",
     pricingRedirectLabel:
       "Looking for zero-config hosted AI with a compliant tax invoice and 14-day refund policy?",
     pricingRedirectCta: "View Tuulik Cloud AI pricing",
     channelsTitle: "Voluntary sponsorship channel",
-    kofiTitle: "Ko-fi",
+    kofiTitle: "Buy me a coffee on Ko-fi",
     kofiBody:
-      "Leave an optional one-time tip on Ko-fi to thank the creator for maintaining the free, open-source Tuulik desktop app.",
-    kofiCta: "Support on Ko-fi",
+      "Leave a one-time voluntary tip on Ko-fi. No subscription, no account required — just a quick thank-you to keep the open-source app moving.",
+    kofiCta: "Buy me a coffee",
+    kofiCaption: "One-time voluntary tip · No commercial perks",
     wechatTitle: "",
     wechatBody: "",
     wechatAlt: "",
@@ -455,8 +478,9 @@ export const en: SiteCopy = {
     bundledBadge: "Snapshot bundled at build",
     prereleaseBadge: "Beta",
     stableBadge: "Stable",
-    showAllLabel: "Show beta & maintenance releases ({count})",
-    hideAllLabel: "Hide beta & maintenance releases",
+    filterStable: "Stable",
+    filterAll: "All",
+    filterBeta: "Beta",
     viewOnGithub: "View release on GitHub",
     emptyState: "No release notes available yet.",
     sectionLabels: {

@@ -9,6 +9,7 @@ import {
   buildChangelogFromReleases,
   classifyAsset,
   fetchGitHubReleasesPayload,
+  filterChangelogEntries,
   isBetaNewerThanStable,
   isUserFacingChangelogEntry,
   normalizeRawRelease,
@@ -421,5 +422,52 @@ test("isUserFacingChangelogEntry keeps stable releases and hides CI-only prerele
       sections: { features: ["Added managed AI opt-in"], fixes: [], improvements: [] },
     }),
     true,
+  );
+});
+
+test("filterChangelogEntries strictly separates stable, beta, and all releases", () => {
+  const sample = [
+    {
+      version: "1.4.1-beta.4",
+      tag: "v1.4.1-beta.4",
+      date: "2026-12-28",
+      prerelease: true,
+      releaseUrl: "https://example.com/1.4.1-beta.4",
+      sections: { features: ["Feature in beta"], fixes: [], improvements: [] },
+    },
+    {
+      version: "1.4.0",
+      tag: "v1.4.0",
+      date: "2026-12-22",
+      prerelease: false,
+      releaseUrl: "https://example.com/1.4.0",
+      sections: { features: ["Stable feature"], fixes: [], improvements: [] },
+    },
+    {
+      version: "1.3.1-beta.2",
+      tag: "v1.3.1-beta.2",
+      date: "2026-12-19",
+      prerelease: true,
+      releaseUrl: "https://example.com/1.3.1-beta.2",
+      sections: { features: [], fixes: [], improvements: ["CI chore"] },
+    },
+  ];
+
+  assert.deepEqual(
+    filterChangelogEntries(sample, "stable").map((e) => e.tag),
+    ["v1.4.0"],
+  );
+  assert.deepEqual(
+    filterChangelogEntries(sample, "beta").map((e) => e.tag),
+    ["v1.4.1-beta.4", "v1.3.1-beta.2"],
+  );
+  assert.deepEqual(
+    filterChangelogEntries(sample, "all").map((e) => e.tag),
+    ["v1.4.1-beta.4", "v1.4.0", "v1.3.1-beta.2"],
+  );
+  // Falls back to all entries if there are no stable releases
+  assert.deepEqual(
+    filterChangelogEntries([sample[0]], "stable").map((e) => e.tag),
+    ["v1.4.1-beta.4"],
   );
 });

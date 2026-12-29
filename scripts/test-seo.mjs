@@ -209,10 +209,16 @@ test("Source invariants enforce navigation, Paddle compliance, and SupportSectio
 
   const header = readRepoFile("src/components/Header.astro");
   assert.ok(header.includes("localePath(locale, 'pricing')"), "Header.astro must link to pricing");
+  assert.ok(header.includes("isComplianceRoute"), "Header.astro must guard compliance routes");
+  assert.ok(
+    header.includes("showSponsorIcon"),
+    "Header.astro must hide sponsor coffee icon on compliance routes",
+  );
+  assert.equal(header.includes("ko-fi.com"), false, "Header.astro must not link directly to ko-fi");
   assert.equal(
-    header.includes("localePath(locale, 'sponsor')"),
+    header.includes("wechat-reward.jpg"),
     false,
-    "Header.astro must not put sponsor in top navigation",
+    "Header.astro must not reference wechat-reward.jpg",
   );
 
   const footer = readRepoFile("src/components/Footer.astro");
@@ -374,7 +380,7 @@ test("Built dist/ outputs enforce Paddle compliance, Google Limited Use, sponsor
       }
     }
 
-    // Separate /sponsor/ page checks
+    // Separate /sponsor/ page checks (SSR is single-track global Ko-fi; WeChat renders client-side for CN)
     const sponsorPath = `${builtDir}/${prefix}sponsor/index.html`;
     assert.equal(
       existsSync(new URL(`../${sponsorPath}`, import.meta.url)),
@@ -383,24 +389,61 @@ test("Built dist/ outputs enforce Paddle compliance, Google Limited Use, sponsor
     );
     const sponsorHtml = readRepoFile(sponsorPath);
     assert.ok(sponsorHtml.includes("Paddle"), `${sponsorPath} must state separation from Paddle`);
-    assert.ok(sponsorHtml.includes("ko-fi.com"), `${sponsorPath} must include Ko-fi link`);
-    if (prefix === "zh/") {
+    assert.ok(
+      sponsorHtml.includes("W0Q82DCADL"),
+      `${sponsorPath} must include Tuulik Ko-fi post URL`,
+    );
+    assert.equal(
+      sponsorHtml.includes("Meet-ruum"),
+      false,
+      `${sponsorPath} must not link to Ruum Ko-fi post`,
+    );
+    assert.equal(
+      sponsorHtml.includes("wechat-reward.jpg"),
+      false,
+      `${sponsorPath} static SSR HTML must not include WeChat reward QR`,
+    );
+    const sponsorVisibleHtml = sponsorHtml.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, "");
+    assert.equal(
+      sponsorVisibleHtml.includes("海外"),
+      false,
+      `${sponsorPath} visible HTML must not mention 海外`,
+    );
+    assert.equal(
+      sponsorHtml.includes("中国大陆"),
+      false,
+      `${sponsorPath} must not mention 中国大陆`,
+    );
+    assert.equal(sponsorHtml.includes("Alipay"), false, `${sponsorPath} must not mention Alipay`);
+    assert.equal(
+      sponsorVisibleHtml.includes("CNY"),
+      false,
+      `${sponsorPath} visible HTML must not mention CNY`,
+    );
+    assert.equal(sponsorHtml.includes("支付宝"), false, `${sponsorPath} must not mention 支付宝`);
+
+    // Home and changelog pages include header coffee icon pointing to /sponsor/
+    for (const nonComplianceSlug of ["", "changelog/"]) {
+      const ncPath = `${builtDir}/${prefix}${nonComplianceSlug}index.html`;
+      if (!existsSync(new URL(`../${ncPath}`, import.meta.url))) continue;
+      const ncHtml = readRepoFile(ncPath);
       assert.ok(
-        sponsorHtml.includes("wechat-reward.jpg"),
-        "zh/sponsor/ must include WeChat reward QR",
+        ncHtml.includes("data-header-sponsor"),
+        `${ncPath} must include header sponsor coffee icon`,
       );
-    } else {
+      assert.ok(
+        ncHtml.includes("header-sponsor-tooltip"),
+        `${ncPath} must include animated sponsor tooltip`,
+      );
+      assert.equal(ncHtml.includes("ko-fi.com"), false, `${ncPath} must not contain ko-fi.com`);
       assert.equal(
-        sponsorHtml.includes("wechat-reward.jpg"),
+        ncHtml.includes("wechat-reward.jpg"),
         false,
-        `${sponsorPath} must not include WeChat reward QR`,
+        `${ncPath} must not contain wechat-reward.jpg`,
       );
-      assert.equal(sponsorHtml.includes("Alipay"), false, `${sponsorPath} must not mention Alipay`);
-      assert.equal(sponsorHtml.includes("CNY"), false, `${sponsorPath} must not mention CNY`);
-      assert.equal(sponsorHtml.includes("支付宝"), false, `${sponsorPath} must not mention 支付宝`);
     }
 
-    // 16 pricing + legal compliance routes
+    // 16 pricing + legal compliance routes (SSR 100% single-track Paddle, no sponsor icon, no dual-region labels)
     for (const slug of ["pricing", "terms", "privacy", "refund"]) {
       const htmlPath = `${builtDir}/${prefix}${slug}/index.html`;
       const html = readRepoFile(htmlPath);
@@ -410,15 +453,38 @@ test("Built dist/ outputs enforce Paddle compliance, Google Limited Use, sponsor
         `${htmlPath} must disclose Merchant of Record`,
       );
       assert.equal(
+        html.includes("data-header-sponsor"),
+        false,
+        `${htmlPath} must not render header sponsor coffee icon`,
+      );
+      assert.equal(
+        html.includes("header-sponsor-tooltip"),
+        false,
+        `${htmlPath} must not render header sponsor tooltip`,
+      );
+      assert.equal(
         /coming soon/i.test(html),
         false,
         `${htmlPath} must not contain "coming soon" placeholder`,
       );
+      assert.equal(html.includes("Alipay"), false, `${htmlPath} must not leak Alipay`);
+      assert.equal(html.includes("支付宝"), false, `${htmlPath} must not leak 支付宝`);
+      // Strip <script> so head region bootstrap (CNY) and ja JSON-LD featureList ("海外メール") are excluded
+      const complianceVisibleHtml = html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, "");
+      assert.equal(
+        complianceVisibleHtml.includes("海外"),
+        false,
+        `${htmlPath} visible HTML must not leak 海外`,
+      );
+      assert.equal(html.includes("中国大陆"), false, `${htmlPath} must not leak 中国大陆`);
+      assert.equal(html.includes("国内时长卡"), false, `${htmlPath} must not leak 国内时长卡`);
 
       if (prefix !== "zh/") {
-        assert.equal(html.includes("Alipay"), false, `${htmlPath} must not leak Alipay`);
-        assert.equal(html.includes("CNY"), false, `${htmlPath} must not leak CNY`);
-        assert.equal(html.includes("支付宝"), false, `${htmlPath} must not leak 支付宝`);
+        assert.equal(
+          complianceVisibleHtml.includes("CNY"),
+          false,
+          `${htmlPath} visible HTML must not leak CNY`,
+        );
       }
     }
 

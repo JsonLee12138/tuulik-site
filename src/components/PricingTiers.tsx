@@ -1,127 +1,16 @@
-import { useEffect, useState } from "react";
 import { ArrowRight, Check, Sparkles } from "lucide-react";
 import type { Locale } from "../i18n/types";
 import { PRICING_BY_CURRENCY, type PricingCurrencyCode } from "../i18n/pricing-data";
 import type { PricingCopy } from "../i18n/pricing";
-import {
-  FALLBACK_CURRENCY,
-  isAutomatedUserAgent,
-  normalizeCountryCode,
-  resolveCurrencyFromTimeZone,
-  resolvePricingCurrency,
-} from "../lib/pricing-region";
 
 interface PricingTiersProps {
   locale: Locale;
+  currency: PricingCurrencyCode;
   copy: PricingCopy;
   downloadHref: string;
 }
 
-const REGION_CACHE_KEY = "tuulik-region-country-v1";
-const REGION_FETCH_TIMEOUT_MS = 2000;
-
-function readBrowserTimeZone(): string | null {
-  try {
-    return Intl.DateTimeFormat().resolvedOptions().timeZone || null;
-  } catch {
-    return null;
-  }
-}
-
-function readBrowserLanguages(): readonly string[] {
-  if (typeof navigator === "undefined") {
-    return [];
-  }
-  if (Array.isArray(navigator.languages) && navigator.languages.length > 0) {
-    return navigator.languages;
-  }
-  return navigator.language ? [navigator.language] : [];
-}
-
-function readCachedCountry(): { hit: boolean; country: string | null } {
-  try {
-    const raw = window.sessionStorage.getItem(REGION_CACHE_KEY);
-    if (!raw) {
-      return { hit: false, country: null };
-    }
-    const parsed = JSON.parse(raw) as { country?: unknown } | null;
-    if (parsed && typeof parsed === "object" && "country" in parsed) {
-      return { hit: true, country: normalizeCountryCode(parsed.country) };
-    }
-  } catch {
-    // Ignore storage access or parse errors
-  }
-  return { hit: false, country: null };
-}
-
-function writeCachedCountry(country: string | null): void {
-  try {
-    window.sessionStorage.setItem(REGION_CACHE_KEY, JSON.stringify({ country }));
-  } catch {
-    // Ignore storage quota or privacy-mode errors
-  }
-}
-
-export default function PricingTiers({ locale, copy, downloadHref }: PricingTiersProps) {
-  const [currency, setCurrency] = useState<PricingCurrencyCode>(FALLBACK_CURRENCY);
-
-  useEffect(() => {
-    if (isAutomatedUserAgent(navigator.userAgent, navigator.webdriver)) {
-      return;
-    }
-
-    const timeZone = readBrowserTimeZone();
-    const languages = readBrowserLanguages();
-    const tzCurrency = resolveCurrencyFromTimeZone(timeZone, languages);
-
-    if (tzCurrency !== null) {
-      setCurrency(tzCurrency);
-      return;
-    }
-
-    const cached = readCachedCountry();
-    if (cached.hit) {
-      setCurrency(resolvePricingCurrency({ ipCountry: cached.country, timeZone, languages }));
-      return;
-    }
-
-    let mounted = true;
-    const controller = new AbortController();
-    const timeoutId = window.setTimeout(() => controller.abort(), REGION_FETCH_TIMEOUT_MS);
-
-    fetch("/api/region.json", {
-      cache: "no-store",
-      signal: controller.signal,
-    })
-      .then(async (response) => {
-        if (!response.ok) {
-          throw new Error(`Region endpoint returned ${response.status}`);
-        }
-        const payload = (await response.json()) as { country?: unknown } | null;
-        return normalizeCountryCode(payload?.country);
-      })
-      .then((country) => {
-        writeCachedCountry(country);
-        if (mounted) {
-          setCurrency(resolvePricingCurrency({ ipCountry: country, timeZone, languages }));
-        }
-      })
-      .catch(() => {
-        if (mounted) {
-          setCurrency(resolvePricingCurrency({ ipCountry: null, timeZone, languages }));
-        }
-      })
-      .finally(() => {
-        window.clearTimeout(timeoutId);
-      });
-
-    return () => {
-      mounted = false;
-      window.clearTimeout(timeoutId);
-      controller.abort();
-    };
-  }, []);
-
+export default function PricingTiers({ locale, currency, copy, downloadHref }: PricingTiersProps) {
   const activeConfig = PRICING_BY_CURRENCY[currency];
   const isSubscription = activeConfig.billingModel === "subscription";
   const isTaxExclusive = activeConfig.taxMode === "exclusive";
@@ -138,9 +27,18 @@ export default function PricingTiers({ locale, copy, downloadHref }: PricingTier
   const billingDisclosure = isSubscription
     ? copy.proSection.cancelAnytimeNote
     : copy.proSection.noAutoRenewNote;
+  const localizedLabel = activeConfig.regionLabel[locale];
+  const currencyPill =
+    localizedLabel === activeConfig.code
+      ? activeConfig.code
+      : `${localizedLabel} · ${activeConfig.code}`;
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[0.9fr_1.4fr] lg:items-stretch">
+    <div
+      data-region-sensitive
+      data-currency-sensitive
+      className="grid gap-6 lg:grid-cols-[0.9fr_1.4fr] lg:items-stretch"
+    >
       {/* Free / Open Source Desktop Card */}
       <article className="card border border-hairline p-6 sm:p-8 flex flex-col justify-between gap-7">
         <div className="flex flex-col gap-5">
@@ -194,7 +92,7 @@ export default function PricingTiers({ locale, copy, downloadHref }: PricingTier
                 {taxBadge}
               </span>
               <span className="inline-flex items-center rounded-full border border-hairline bg-surface px-2.5 py-1 font-mono text-[11.5px] text-ink-secondary">
-                {`${activeConfig.regionLabel[locale]} · ${activeConfig.code}`}
+                {currencyPill}
               </span>
             </div>
 
@@ -208,7 +106,7 @@ export default function PricingTiers({ locale, copy, downloadHref }: PricingTier
             </div>
           </div>
 
-          {/* Adaptive Plan Grid: 2 columns for overseas subscription, 3 columns for CN one-time pass */}
+          {/* Adaptive Plan Grid: 2 columns for subscription, 3 columns for one-time pass */}
           <div
             className={`grid gap-3.5 min-h-[168px] ${
               isSubscription ? "sm:grid-cols-2" : "sm:grid-cols-3"

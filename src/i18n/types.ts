@@ -81,6 +81,8 @@ export interface SiteCopy {
     privacy: string;
     installCta: string;
     languageLabel: string;
+    sponsorLabel: string;
+    sponsorTooltip: string;
     themeToDark: string;
     themeToLight: string;
     menu: string;
@@ -254,6 +256,10 @@ export interface SiteCopy {
     eyebrow: string;
     title: string;
     subtitle: string;
+    whatItFundsTitle: string;
+    whatItFunds: Array<{ title: string; body: string }>;
+    freeWaysTitle: string;
+    freeWays: Array<{ label: string; href: string }>;
     separationTitle: string;
     separationBody: string;
     pricingRedirectLabel: string;
@@ -262,6 +268,7 @@ export interface SiteCopy {
     kofiTitle: string;
     kofiBody: string;
     kofiCta: string;
+    kofiCaption: string;
     wechatTitle: string;
     wechatBody: string;
     wechatAlt: string;
@@ -307,8 +314,9 @@ export interface SiteCopy {
     bundledBadge: string;
     prereleaseBadge: string;
     stableBadge: string;
-    showAllLabel: string;
-    hideAllLabel: string;
+    filterStable: string;
+    filterAll: string;
+    filterBeta: string;
     viewOnGithub: string;
     emptyState: string;
     sectionLabels: {

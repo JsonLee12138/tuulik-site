@@ -3,7 +3,7 @@ import { ExternalLink } from "lucide-react";
 import type { SiteCopy } from "../i18n";
 import { renderInlineMarkdown } from "../lib/inline-markdown";
 import { refreshLatestChangelog, type ChangelogEntry } from "../lib/releases-client";
-import { isUserFacingChangelogEntry } from "../lib/releases-core";
+import { filterChangelogEntries, type ChangelogFilter } from "../lib/releases-core";
 
 interface ChangelogListProps {
   copy: SiteCopy["changelogPage"];
@@ -12,7 +12,7 @@ interface ChangelogListProps {
 
 export default function ChangelogList({ copy, initialEntries }: ChangelogListProps) {
   const [entries, setEntries] = useState<ChangelogEntry[]>(initialEntries);
-  const [showAll, setShowAll] = useState(false);
+  const [filter, setFilter] = useState<ChangelogFilter>("stable");
 
   useEffect(() => {
     let cancelled = false;
@@ -26,23 +26,52 @@ export default function ChangelogList({ copy, initialEntries }: ChangelogListPro
     };
   }, [initialEntries]);
 
-  const userFacingEntries = entries.filter(isUserFacingChangelogEntry);
-  const hiddenCount = entries.length - userFacingEntries.length;
-  const visibleEntries = showAll || userFacingEntries.length === 0 ? entries : userFacingEntries;
+  const stableCount = entries.filter((entry) => !entry.prerelease).length;
+  const betaCount = entries.filter((entry) => entry.prerelease).length;
+  const visibleEntries = filterChangelogEntries(entries, filter);
+
+  const tabs: ReadonlyArray<{ key: ChangelogFilter; label: string; count: number }> = [
+    { key: "stable", label: copy.filterStable, count: stableCount },
+    { key: "all", label: copy.filterAll, count: entries.length },
+    { key: "beta", label: copy.filterBeta, count: betaCount },
+  ];
 
   return (
     <div className="space-y-6">
-      {hiddenCount > 0 && userFacingEntries.length > 0 && (
-        <div className="flex justify-end">
-          <button
-            type="button"
-            onClick={() => setShowAll((prev) => !prev)}
-            className="inline-flex items-center rounded-full border border-hairline bg-surface px-3.5 py-1.5 text-[12.5px] font-medium text-ink-secondary hover:border-strong hover:text-ink transition-colors cursor-pointer"
+      {entries.length > 0 && betaCount > 0 && (
+        <div className="flex justify-start">
+          <div
+            role="tablist"
+            aria-label={copy.title}
+            className="inline-flex flex-wrap items-center rounded-full border border-hairline bg-surface p-1 gap-0.5"
           >
-            {showAll
-              ? copy.hideAllLabel
-              : copy.showAllLabel.replace("{count}", String(hiddenCount))}
-          </button>
+            {tabs.map((tab) => {
+              const active = filter === tab.key;
+              return (
+                <button
+                  key={tab.key}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  onClick={() => setFilter(tab.key)}
+                  className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[12.5px] font-medium transition-colors cursor-pointer ${
+                    active
+                      ? "bg-elevated text-ink font-semibold shadow-sm"
+                      : "text-ink-secondary hover:text-ink"
+                  }`}
+                >
+                  <span>{tab.label}</span>
+                  <span
+                    className={`font-mono text-[11px] tabular-nums ${
+                      active ? "text-ink-secondary" : "text-ink-muted"
+                    }`}
+                  >
+                    {tab.count}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
         </div>
       )}
 

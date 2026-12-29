@@ -387,6 +387,22 @@ export function isBetaNewerThanStable(
   return false;
 }
 
+export type ChangelogFilter = "stable" | "all" | "beta";
+
+/**
+ * Filters changelog entries strictly by release channel.
+ * Falls back to all entries for "stable" only when no stable entries exist.
+ */
+export function filterChangelogEntries(
+  entries: readonly ChangelogEntry[],
+  filter: ChangelogFilter,
+): ChangelogEntry[] {
+  if (filter === "all") return [...entries];
+  if (filter === "beta") return entries.filter((entry) => entry.prerelease);
+  const stable = entries.filter((entry) => !entry.prerelease);
+  return stable.length > 0 ? stable : [...entries];
+}
+
 /**
  * Filters out pure CI/maintenance prereleases without user-facing features by default.
  */

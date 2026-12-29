@@ -1,6 +1,22 @@
 import type { PricingCurrencyCode } from "../i18n/pricing-data";
 
+export type PricingRegion = "cn" | "global";
+
 export const FALLBACK_CURRENCY: PricingCurrencyCode = "USD";
+
+const VALID_CURRENCIES: ReadonlySet<string> = new Set(["USD", "EUR", "GBP", "JPY", "KRW", "CNY"]);
+
+export function normalizeCurrencyCode(raw: unknown): PricingCurrencyCode | null {
+  if (typeof raw !== "string") {
+    return null;
+  }
+  const code = raw.trim().toUpperCase();
+  return VALID_CURRENCIES.has(code) ? (code as PricingCurrencyCode) : null;
+}
+
+export function currencyToRegion(currency: PricingCurrencyCode): PricingRegion {
+  return currency === "CNY" ? "cn" : "global";
+}
 
 export interface RegionDetectionInput {
   ipCountry?: string | null;
@@ -118,6 +134,19 @@ const US_TIMEZONE_PREFIXES = [
   "America/North_Dakota/",
   "US/",
 ];
+
+export const REGION_DETECTION_TABLES = {
+  unknownCountryCodes: Array.from(UNKNOWN_COUNTRY_CODES),
+  gbpCountries: Array.from(GBP_COUNTRIES),
+  eurCountries: Array.from(EUR_COUNTRIES),
+  chinaMainlandTimeZones: Array.from(CHINA_MAINLAND_TIMEZONES),
+  japanTimeZones: Array.from(JAPAN_TIMEZONES),
+  koreaTimeZones: Array.from(KOREA_TIMEZONES),
+  ukTimeZones: Array.from(UK_TIMEZONES),
+  eurTimeZones: Array.from(EUR_TIMEZONES),
+  usTimeZones: Array.from(US_TIMEZONES),
+  usTimeZonePrefixes: [...US_TIMEZONE_PREFIXES],
+} as const;
 
 const AUTOMATED_UA_PATTERN =
   /bot|crawl|spider|slurp|bingpreview|mediapartners|lighthouse|headlesschrome|paddle/i;

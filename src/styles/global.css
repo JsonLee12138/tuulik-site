@@ -106,6 +106,105 @@
   transform: scaleX(1);
 }
 
+/* Zero-FOUC reveal for region- and currency-sensitive elements */
+@keyframes regionFallbackReveal {
+  to {
+    opacity: 1;
+  }
+}
+
+html[data-region="cn"]:not([data-region-ready="true"]) [data-region-sensitive],
+html[data-currency]:not([data-currency="USD"]):not([data-region-ready="true"])
+  [data-currency-sensitive] {
+  opacity: 0;
+  animation: regionFallbackReveal 0s linear 600ms forwards;
+}
+
+/* Subtle coffee steam animation for header sponsor icon */
+@keyframes coffeeSteam {
+  0% {
+    opacity: 0;
+    transform: translateY(1.5px);
+  }
+  35% {
+    opacity: 0.9;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-2.5px);
+  }
+}
+
+.coffee-steam-1,
+.coffee-steam-2,
+.coffee-steam-3 {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: coffeeSteam 2.1s ease-in-out infinite;
+}
+
+.coffee-steam-2 {
+  animation-delay: 0.55s;
+}
+
+.coffee-steam-3 {
+  animation-delay: 1.1s;
+}
+
+/* Header sponsor coffee trigger & animated spring tooltip */
+.sponsor-trigger {
+  position: relative;
+}
+
+.sponsor-coffee-icon {
+  transition:
+    transform 220ms cubic-bezier(0.34, 1.56, 0.64, 1),
+    color 180ms ease;
+}
+
+.sponsor-tooltip {
+  position: absolute;
+  top: calc(100% + 10px);
+  left: 50%;
+  z-index: 60;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translate(-50%, -6px) scale(0.92);
+  transition:
+    opacity 180ms ease,
+    transform 240ms cubic-bezier(0.34, 1.56, 0.64, 1),
+    visibility 180ms ease;
+}
+
+.sponsor-trigger:hover .sponsor-coffee-icon,
+.sponsor-trigger:focus-visible .sponsor-coffee-icon {
+  transform: translateY(-0.5px) rotate(-4deg);
+  color: var(--tier-instant);
+}
+
+.sponsor-trigger:hover .sponsor-tooltip,
+.sponsor-trigger:focus-visible .sponsor-tooltip {
+  opacity: 1;
+  visibility: visible;
+  transform: translate(-50%, 0) scale(1);
+}
+
+@keyframes sponsorEnter {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.sponsor-enter {
+  animation: sponsorEnter 420ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
 @media (prefers-reduced-motion: reduce) {
   body,
   .btn-primary,
@@ -119,5 +218,34 @@
   .btn-primary:active,
   .btn-secondary:active {
     transform: none !important;
+  }
+
+  .coffee-steam-1,
+  .coffee-steam-2,
+  .coffee-steam-3 {
+    animation: none !important;
+    opacity: 0.75;
+    transform: none;
+  }
+
+  .sponsor-coffee-icon,
+  .sponsor-tooltip {
+    transition: opacity 120ms ease !important;
+    transform: none !important;
+  }
+
+  .sponsor-tooltip {
+    transform: translate(-50%, 0) !important;
+  }
+
+  .sponsor-trigger:hover .sponsor-tooltip,
+  .sponsor-trigger:focus-visible .sponsor-tooltip {
+    transform: translate(-50%, 0) !important;
+  }
+
+  .sponsor-enter {
+    animation: none !important;
+    opacity: 1;
+    transform: none;
   }
 }
